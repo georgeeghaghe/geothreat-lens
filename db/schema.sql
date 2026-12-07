@@ -33,3 +33,22 @@ CREATE TABLE IF NOT EXISTS findings (
 
 CREATE INDEX IF NOT EXISTS idx_scans_vendor ON scans(vendor_id, scanned_at);
 CREATE INDEX IF NOT EXISTS idx_findings_scan ON findings(scan_id);
+
+-- Breach watch: local cache of the Have I Been Pwned breach catalogue
+CREATE TABLE IF NOT EXISTS breach_feed (
+    name          TEXT PRIMARY KEY,       -- HIBP stable identifier
+    title         TEXT NOT NULL,
+    domain        TEXT,
+    breach_date   TEXT,
+    added_date    TEXT,
+    pwn_count     INTEGER DEFAULT 0,
+    data_classes  TEXT,                   -- JSON array
+    is_verified   INTEGER DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS idx_breach_feed_added ON breach_feed(added_date);
+
+-- Small key/value store for app state such as feed refresh times
+CREATE TABLE IF NOT EXISTS app_meta (
+    key    TEXT PRIMARY KEY,
+    value  TEXT
+);

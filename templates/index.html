@@ -51,6 +51,50 @@
   </form>
 </section>
 
+<section class="news" id="breach-watch">
+  <div class="news-head">
+    <div>
+      <p class="eyebrow"><i class="live"></i> Breach watch</p>
+      <h2>Latest breaches</h2>
+      <p class="muted small">The five most recent breaches added to Have I Been Pwned. If one matches a vendor you monitor, it is flagged on your Vendors page.</p>
+    </div>
+    {% if news_updated %}<span class="muted small">Updated {{ news_updated | ago }}</span>{% endif %}
+  </div>
+
+  {% if news %}
+  <div class="news-list">
+    {% for b in news %}
+    <a class="news-item" href="{{ b.url }}" target="_blank" rel="noopener">
+      <div class="news-rank">{{ loop.index }}</div>
+      <div class="news-body">
+        <div class="news-top">
+          <h3>{{ b.title }}</h3>
+          <span class="news-added">Added {{ b.added_date | ago }}</span>
+        </div>
+        <p class="news-meta">
+          {% if b.domain %}<span>{{ b.domain }}</span>{% endif %}
+          <span>Breached {{ b.breach_date }}</span>
+          <span><b>{{ b.pwn_count | compact }}</b> accounts</span>
+          {% if not b.is_verified %}<span class="unverified">Unverified</span>{% endif %}
+        </p>
+        <div class="news-tags">
+          {% for c in b.data_classes[:5] %}<span class="tag {{ 'hot' if c in ['Passwords','Credit cards','Bank account numbers','Government issued IDs','Health records','Passport numbers','Social security numbers'] }}">{{ c }}</span>{% endfor %}
+          {% if b.data_classes | length > 5 %}<span class="tag">+{{ b.data_classes | length - 5 }} more</span>{% endif %}
+        </div>
+      </div>
+      <svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty news-empty">
+    No breach data saved yet. It downloads automatically when this computer is online; refresh the page in a moment.
+  </div>
+  {% endif %}
+
+  <p class="attribution">Breach data from <a href="https://haveibeenpwned.com" target="_blank" rel="noopener">Have I Been Pwned</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Saved locally and refreshed once a day.</p>
+</section>
+
 <section class="how" id="how">
   <h2>How it works</h2>
   <div class="steps">

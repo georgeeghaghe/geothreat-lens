@@ -21,7 +21,8 @@ class Config:
     DEBUG = os.getenv("FLASK_DEBUG", "0") == "1"
 
     # Storage
-    DATABASE_PATH = os.getenv("DATABASE_PATH", os.path.join(BASE_DIR, "geothreat.db"))
+    # "or" also covers an empty DATABASE_PATH= line in .env
+    DATABASE_PATH = os.getenv("DATABASE_PATH") or os.path.join(BASE_DIR, "geothreat.db")
 
     # OSINT sources
     HIBP_USER_AGENT = os.getenv("HIBP_USER_AGENT", "GeoThreatLens-OSINT")

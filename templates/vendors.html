@@ -11,6 +11,15 @@
   <a class="btn" href="{{ url_for('index') }}">+ New assessment</a>
 </section>
 
+{% if matches %}
+<section class="match-alert">
+  <b>⚠ {{ matches | length }} of your vendors appear{{ 's' if matches | length == 1 }} in a recent breach</b>
+  {% for m in matches %}
+  <p><span>{{ m.vendor }}</span> matches <a href="{{ m.url }}" target="_blank" rel="noopener">{{ m.title }}</a>, added {{ m.added_date | ago }}, {{ m.pwn_count | compact }} accounts.</p>
+  {% endfor %}
+</section>
+{% endif %}
+
 <section class="stats">
   {% set high = vendors | selectattr('level', 'equalto', 'high') | list %}
   {% set alerts = vendors | map(attribute='alerts') | sum(start=[]) %}

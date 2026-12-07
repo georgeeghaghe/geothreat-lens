@@ -371,3 +371,40 @@ h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.08; margin: 0 0 20p
   .exec-kpis { grid-template-columns: 1fr; }
 }
 .tabs ~ section.panel { margin-bottom: 64px; }
+
+/* ---------- Breach watch ---------- */
+.news { padding: 8px 0 56px; }
+.news-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.news-head h2 { font-size: 1.8rem; margin: 0 0 6px; letter-spacing: -.5px; }
+.news-head p.muted { margin: 0; max-width: 640px; }
+.eyebrow .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--high, #ef4444); margin-right: 6px; vertical-align: middle; animation: blink 1.6s infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.news-list { display: flex; flex-direction: column; gap: 12px; }
+.news-item {
+  display: flex; gap: 18px; align-items: flex-start; padding: 18px 20px; border-radius: 14px;
+  border: 1px solid var(--line); background: rgba(17,25,48,.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: border-color .2s, transform .2s, background .2s;
+}
+.news-item:hover { border-color: rgba(56,189,248,.45); background: rgba(17,25,48,.75); transform: translateX(3px); }
+.news-rank { flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: #c7d2ea; }
+.news-item:first-child .news-rank { background: var(--grad); border-color: transparent; color: #fff; }
+.news-body { flex: 1; min-width: 0; }
+.news-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.news-top h3 { margin: 0; font-size: 1.05rem; }
+.news-added { font-size: .8rem; color: #7dd3fc; white-space: nowrap; }
+.news-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 10px; color: var(--muted); font-size: .85rem; }
+.news-meta b { color: var(--text); }
+.news-meta .unverified { color: var(--medium, #f59e0b); }
+.news-tags .tag { margin-bottom: 0; }
+.tag.hot { color: #fca5a5; border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.08); }
+.news-arrow { flex-shrink: 0; width: 18px; height: 18px; margin-top: 8px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .2s; }
+.news-item:hover .news-arrow { stroke: var(--cyan); }
+.news-empty { text-align: center; padding: 28px; }
+.attribution { margin: 16px 0 0; font-size: .78rem; color: #6b7a9c; }
+.attribution a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+
+.match-alert { margin: 0 0 20px; padding: 16px 20px; border-radius: 14px; border: 1px solid rgba(239,68,68,.45); background: rgba(239,68,68,.08); }
+.match-alert b { color: #fca5a5; }
+.match-alert p { margin: 8px 0 0; color: #d5ddef; font-size: .92rem; }
+.match-alert span { font-weight: 600; }
+.match-alert a { color: var(--cyan); }
