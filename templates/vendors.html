@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Vendors · GeoThreatLens∞{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Vendor portfolio</p>
+    <h1 class="page-title">Your vendors</h1>
+    <p class="lead small">Every vendor you have assessed, re-scanned weekly. Click a vendor to see its scores, AI reports, monitoring and prediction.</p>
+  </div>
+  <a class="btn" href="{{ url_for('index') }}">+ New assessment</a>
+</section>
+
+<section class="stats">
+  {% set high = vendors | selectattr('level', 'equalto', 'high') | list %}
+  {% set alerts = vendors | map(attribute='alerts') | sum(start=[]) %}
+  <div class="stat"><span>Vendors monitored</span><b>{{ vendors | length }}</b></div>
+  <div class="stat"><span>High risk</span><b class="t-high">{{ high | length }}</b></div>
+  <div class="stat"><span>Alerts this week</span><b class="t-medium">{{ alerts | length }}</b></div>
+  <div class="stat"><span>Average score</span><b>{{ ((vendors | sum(attribute='overall')) / (vendors | length)) | round | int }}</b></div>
+</section>
+
+<section class="panel table-panel">
+  <table class="vtable">
+    <thead>
+      <tr><th>Vendor</th><th>Sector</th><th>Crown jewels</th><th>Risk score</th><th>Change</th><th>12-week trend</th><th>Last scan</th></tr>
+    </thead>
+    <tbody>
+      {% for v in vendors %}
+      <tr onclick="location.href='{{ url_for('vendor_overview', vid=v.id) }}'">
+        <td><a class="vlink" href="{{ url_for('vendor_overview', vid=v.id) }}">{{ v.domain }}</a></td>
+        <td>{{ v.sector }}</td>
+        <td>{% for c in v.crown_jewels %}<span class="tag">{{ c }}</span>{% endfor %}</td>
+        <td><span class="score-pill {{ v.level }}">{{ v.overall }}</span></td>
+        <td class="delta {{ 'up' if v.delta > 0 else 'down' if v.delta < 0 else '' }}">
+          {% if v.delta > 0 %}▲ {{ v.delta }}{% elif v.delta < 0 %}▼ {{ -v.delta }}{% else %}–{% endif %}
+        </td>
+        <td>
+          {% set pts = sparkline(v.history) %}
+          {% if pts %}<svg class="spark {{ v.level }}" viewBox="0 0 120 32"><polyline points="{{ pts }}"/></svg>
+          {% else %}<span class="muted">New</span>{% endif %}
+        </td>
+        <td class="muted">{{ v.last_scan }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Prediction · {{ v.domain }} · GeoThreatLens∞{% endblock %}
+
+{% block content %}
+{% include "_vendor_header.html" %}
+
+{% if ready %}
+<div class="grid-2 wide-left">
+  <section class="panel">
+    <div class="report-head">
+      <div>
+        <h2 class="panel-title">30-day risk trajectory</h2>
+        <p class="muted small">Solid line: weekly history. Dotted line: predicted score.</p>
+      </div>
+      <span class="badge conf">Confidence {{ (v.prediction.confidence * 100) | round | int }}%</span>
+    </div>
+    <div class="chart-box"><canvas id="predChart"></canvas></div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">Model output</h2>
+    <ul class="kv">
+      <li><span>Score today</span><b class="t-{{ v.level }}">{{ v.overall }}</b></li>
+      <li><span>Predicted in 30 days</span><b class="t-{{ risk_level(forecast.in_30_days) }}">{{ forecast.in_30_days }}</b></li>
+      <li><span>Trend</span><b>{{ '+' if forecast.slope_per_week > 0 }}{{ forecast.slope_per_week }} / week</b></li>
+      <li><span>Model</span><b>Linear regression</b></li>
+    </ul>
+
+    <h3 class="sub">Anomaly detection</h3>
+    {% if v.prediction.anomaly %}
+      <div class="alert"><b>Anomaly detected</b><p>{{ v.prediction.anomaly_text }}</p></div>
+    {% else %}
+      <p class="empty ok">No anomaly. Recent changes match this vendor's normal pattern.</p>
+    {% endif %}
+    <p class="muted small">Isolation forest over weekly score changes.</p>
+  </section>
+</div>
+{% else %}
+<section class="panel gated">
+  <svg class="gated-mark" viewBox="0 0 200 100" aria-hidden="true">
+    <path pathLength="100" d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
+  </svg>
+  <h2>Monitoring active, insufficient data yet</h2>
+  <p class="muted">Prediction unlocks after {{ min_weeks }} weekly scans. This vendor has {{ v.scan_count }}.</p>
+  <div class="progress"><i style="width: {{ (v.scan_count / min_weeks * 100) | round | int }}%"></i></div>
+  <p class="muted small">{{ min_weeks - v.scan_count }} more weeks of history needed</p>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if ready %}
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+  predictionChart('predChart', {{ v.history | tojson }}, {{ forecast.points | tojson }});
+</script>
+{% endif %}
+{% endblock %}

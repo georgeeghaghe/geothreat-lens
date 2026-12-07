@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ v.domain }} · GeoThreatLens∞{% endblock %}
+
+{% block content %}
+{% include "_vendor_header.html" %}
+
+<div class="grid-2">
+  <section class="panel">
+    <h2 class="panel-title">Risk dimensions</h2>
+    <p class="muted small">Each source scored 0 to 100. Higher means more risk.</p>
+    <div class="dims">
+      {% for key, label, source in dimensions %}
+      {% set d = v.dimensions[key] %}
+      <div class="dim">
+        <div class="dim-top">
+          <span><b>{{ label }}</b> <em>{{ source }}</em></span>
+          <span class="score-pill {{ risk_level(d.score) }}">{{ d.score }}</span>
+        </div>
+        <div class="bar"><i class="{{ risk_level(d.score) }}" style="width: {{ d.score }}%"></i></div>
+        <p class="finding">{{ d.finding }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">Business impact</h2>
+    <p class="muted small">The same technical findings matter more when the vendor touches what you value most.</p>
+    <div class="formula">
+      <div><span>Technical score</span><b>{{ v.base_score }}</b><em>average of 5 dimensions</em></div>
+      <div class="op">×</div>
+      <div><span>Sector weight</span><b>{{ v.sector_weight }}</b><em>{{ v.sector }}</em></div>
+      <div class="op">×</div>
+      <div><span>Crown jewel weight</span><b>{{ v.crown_weight }}</b><em>{{ v.crown_jewels | join(', ') }}</em></div>
+      <div class="result {{ v.level }}"><span>Business risk</span><b>{{ v.overall }}</b><em>capped at 100</em></div>
+    </div>
+
+    <h3 class="sub">Quick read</h3>
+    <p class="exec-snippet">{{ v.reports.executive }}</p>
+    <a class="link" href="{{ url_for('vendor_reports', vid=v.id) }}">Read all four AI reports →</a>
+  </section>
+</div>
+{% endblock %}

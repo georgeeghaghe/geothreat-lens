@@ -40,13 +40,17 @@
       <span>GeoThreatLens<span class="inf">∞</span></span>
     </a>
     <nav class="nav-links">
-      <a href="{{ url_for('index') }}#assess">Assess</a>
+      <a href="{{ url_for('index') }}" class="{{ 'on' if not active }}">New assessment</a>
+      <a href="{{ url_for('vendors') }}" class="{{ 'on' if active == 'vendors' }}">Vendors</a>
       <a href="{{ url_for('index') }}#how">How it works</a>
       <a class="nav-cta" href="https://github.com/georgeeghaghe/geothreat-lens" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </header>
 
   <main>
+    {% if using_sample_data and active == 'vendors' %}
+    <div class="sample-banner">Sample data. These fictional vendors show how each page will look; real scan results replace them phase by phase.</div>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
 
@@ -64,7 +68,8 @@
 
       <div class="footer-col">
         <h4>Product</h4>
-        <a href="{{ url_for('index') }}#assess">Assess a vendor</a>
+        <a href="{{ url_for('index') }}">New assessment</a>
+        <a href="{{ url_for('vendors') }}">Vendor portfolio</a>
         <a href="{{ url_for('index') }}#how">How it works</a>
         <a href="{{ url_for('health') }}">System status</a>
       </div>
@@ -89,5 +94,6 @@
       <span class="status"><i></i> v0.1 &middot; Local instance</span>
     </div>
   </footer>
+  {% block scripts %}{% endblock %}
 </body>
 </html>
