@@ -1,59 +1,79 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GeoThreatLens∞</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #f4f7fb; color: #16213a; margin: 0; }
-    main { max-width: 560px; margin: 48px auto; padding: 0 20px; }
-    h1 { margin: 0; font-size: 2rem; }
-    .tag { color: #5a6782; margin: 4px 0 28px; }
-    form { background: #fff; border: 1px solid #d9e1ee; border-radius: 10px; padding: 24px; }
-    label { display: block; font-weight: 600; margin: 16px 0 6px; }
-    label:first-child { margin-top: 0; }
-    input[type=text], input[type=email], select {
-      width: 100%; padding: 10px; border: 1px solid #c5cfdf; border-radius: 6px; box-sizing: border-box; font-size: 1rem;
-    }
-    .checks label { display: inline-flex; gap: 6px; font-weight: 400; margin: 0 16px 0 0; }
-    .hint { color: #5a6782; font-size: .85rem; margin-top: 4px; }
-    button { margin-top: 22px; width: 100%; padding: 12px; background: #1f5bb8; color: #fff; border: 0;
-             border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
-    footer { text-align: center; color: #5a6782; font-size: .85rem; margin: 28px 0; }
-    footer a { color: inherit; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>GeoThreatLens∞</h1>
-    <p class="tag">AI-powered vendor risk intelligence</p>
+{% extends "base.html" %}
 
-    <form method="post" action="/scan">
-      <label for="domain">Vendor domain</label>
-      <input type="text" id="domain" name="domain" placeholder="acmecorp.com" required>
+{% block content %}
+<section class="hero" id="assess">
+  <div class="hero-copy">
+    <p class="eyebrow">Open source &middot; Local-first &middot; Free</p>
+    <h1>Know your vendor's risk <span class="grad">before it becomes yours.</span></h1>
+    <p class="lead">
+      GeoThreatLens∞ scores a vendor's security posture from public OSINT, weights it by what
+      matters to your business, and explains it for engineers, executives and procurement.
+    </p>
+    <ul class="chips">
+      <li><b>5</b> OSINT sources</li>
+      <li><b>3</b> audience reports</li>
+      <li>PDF &amp; JSON export</li>
+    </ul>
+  </div>
 
-      <label for="sector">Sector</label>
-      <select id="sector" name="sector" required>
-        {% for s in sectors %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
-      </select>
+  <form class="card" method="post" action="/scan">
+    <div class="card-head">
+      <h2>New assessment</h2>
+      <span class="badge">Live OSINT</span>
+    </div>
 
-      <label>Crown jewels</label>
-      <div class="checks">
-        {% for c in crown_jewels %}
-        <label><input type="checkbox" name="crown_jewels" value="{{ c }}"> {{ c }}</label>
-        {% endfor %}
-      </div>
+    <label for="domain">Vendor domain</label>
+    <input type="text" id="domain" name="domain" placeholder="acmecorp.com" autocomplete="off" required>
 
-      <label for="alert_email">Alert email (optional)</label>
-      <input type="email" id="alert_email" name="alert_email" placeholder="you@company.com">
-      <p class="hint">Only used to notify you if the score changes by more than 10 points. No login needed.</p>
+    <label for="sector">Sector</label>
+    <select id="sector" name="sector" required>
+      {% for s in sectors %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+    </select>
 
-      <button type="submit">Assess vendor</button>
-    </form>
-  </main>
-  <footer>
-    GeoThreatLens∞ &middot; George Eghaghe &middot;
-    <a href="https://github.com/georgeeghaghe/geothreat-lens">github.com/georgeeghaghe/geothreat-lens</a> &middot; MIT Licence
-  </footer>
-</body>
-</html>
+    <span class="label">Crown jewels</span>
+    <div class="pills">
+      {% for c in crown_jewels %}
+      <label class="pill">
+        <input type="checkbox" name="crown_jewels" value="{{ c }}">
+        <span>{{ c }}</span>
+      </label>
+      {% endfor %}
+    </div>
+
+    <label for="alert_email">Alert email <em>optional</em></label>
+    <input type="email" id="alert_email" name="alert_email" placeholder="you@company.com">
+    <p class="hint">Only used if the weekly score moves by more than 10 points.</p>
+
+    <button type="submit">
+      Assess vendor
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </form>
+</section>
+
+<section class="how" id="how">
+  <h2>How it works</h2>
+  <div class="steps">
+    <article>
+      <span class="num">01</span>
+      <h3>Collect</h3>
+      <p>Breach history, open ports, TLS grade, known CVEs and leaked credential indicators, queried in parallel.</p>
+    </article>
+    <article>
+      <span class="num">02</span>
+      <h3>Score</h3>
+      <p>Five dimensions from 0 to 100, multiplied by your sector and crown jewels into one business risk score.</p>
+    </article>
+    <article>
+      <span class="num">03</span>
+      <h3>Explain</h3>
+      <p>Technical findings, an executive summary, procurement questions and a numbered remediation list.</p>
+    </article>
+    <article>
+      <span class="num">04</span>
+      <h3>Monitor</h3>
+      <p>Weekly re-scans with an alert when the score shifts, and trend prediction once history builds up.</p>
+    </article>
+  </div>
+</section>
+{% endblock %}

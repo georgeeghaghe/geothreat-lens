@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="George Eghaghe">
+  <meta name="description" content="Open-source, local-first vendor risk intelligence.">
+  <title>{% block title %}GeoThreatLens∞{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <!-- Animated background: faded infinity mark, colour glows and grid -->
+  <div class="bg" aria-hidden="true">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="grid"></div>
+    <svg class="bg-infinity" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="infGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="50%" stop-color="#8b5cf6"/>
+          <stop offset="100%" stop-color="#38bdf8"/>
+        </linearGradient>
+      </defs>
+      <path class="inf-base" pathLength="100"
+            d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
+      <path class="inf-flow" pathLength="100"
+            d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
+      <path class="inf-flow inf-flow-2" pathLength="100"
+            d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
+    </svg>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="{{ url_for('index') }}">
+      <svg class="brand-mark" viewBox="0 0 200 100" aria-hidden="true">
+        <path d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
+      </svg>
+      <span>GeoThreatLens<span class="inf">∞</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="{{ url_for('index') }}#assess">Assess</a>
+      <a href="{{ url_for('index') }}#how">How it works</a>
+      <a class="nav-cta" href="https://github.com/georgeeghaghe/geothreat-lens" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="{{ url_for('index') }}">
+          <svg class="brand-mark" viewBox="0 0 200 100" aria-hidden="true">
+            <path d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
+          </svg>
+          <span>GeoThreatLens<span class="inf">∞</span></span>
+        </a>
+        <p>Open-source vendor risk intelligence. Local-first: your scans stay on your machine.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="{{ url_for('index') }}#assess">Assess a vendor</a>
+        <a href="{{ url_for('index') }}#how">How it works</a>
+        <a href="{{ url_for('health') }}">System status</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="https://github.com/georgeeghaghe/geothreat-lens" target="_blank" rel="noopener">Source code</a>
+        <a href="https://github.com/georgeeghaghe/geothreat-lens/blob/main/docs/architecture.pdf" target="_blank" rel="noopener">Architecture</a>
+        <a href="https://github.com/georgeeghaghe/geothreat-lens/issues" target="_blank" rel="noopener">Report an issue</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Project</h4>
+        <a href="https://github.com/georgeeghaghe/geothreat-lens/blob/main/LICENSE" target="_blank" rel="noopener">MIT Licence</a>
+        <span>No login. No tracking.</span>
+        <span>Public OSINT sources only.</span>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 GeoThreatLens∞. Open source under the MIT Licence.</span>
+      <span class="status"><i></i> v0.1 &middot; Local instance</span>
+    </div>
+  </footer>
+</body>
+</html>
