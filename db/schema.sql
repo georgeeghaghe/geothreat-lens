@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS scans (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     vendor_id      INTEGER NOT NULL REFERENCES vendors(id) ON DELETE CASCADE,
     scan_type      TEXT NOT NULL DEFAULT 'manual',   -- manual or weekly
+    status         TEXT NOT NULL DEFAULT 'complete', -- running, complete or failed
     overall_score  REAL,                             -- final score after business impact multiplier
     scanned_at     TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -26,7 +27,9 @@ CREATE TABLE IF NOT EXISTS findings (
     scan_id       INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE,
     source        TEXT NOT NULL,          -- hibp, ssllabs, shodan, nvd, dehashed
     dimension     TEXT NOT NULL,          -- breach, tls, ports, cves, credentials
-    score         REAL,                   -- 0 to 100 risk for this dimension
+    score         REAL,                   -- 0 to 100 risk for this dimension, NULL if the source failed
+    finding       TEXT,                   -- one-line summary shown on the Overview tab
+    error         TEXT,                   -- why the source failed, if it did
     raw_json      TEXT,                   -- summarised source response, no credentials
     collected_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );

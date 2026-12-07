@@ -13,6 +13,12 @@
     <span class="badge">GPT-4o · Phase 3</span>
   </div>
 
+  {% if not v.reports %}
+  <div class="gated inline">
+    <h2>AI reports arrive in Phase 3</h2>
+    <p class="muted">GPT-4o will turn this vendor's findings into a technical report, an executive summary, procurement questions and a remediation list.</p>
+  </div>
+  {% else %}
   <div class="seg" role="tablist">
     <button class="on" data-pane="technical">Technical</button>
     <button data-pane="executive">Executive summary</button>
@@ -44,6 +50,7 @@
     <h3 class="sub">Priority actions</h3>
     <ol class="steps-list">{% for r in v.reports.remediation %}<li><span>{{ loop.index }}</span>{{ r }}</li>{% endfor %}</ol>
   </div>
+  {% endif %}
 </section>
 {% endblock %}
 

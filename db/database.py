@@ -29,12 +29,28 @@ def close_db(exc=None):
         db.close()
 
 
+# Columns added after Day 1. Older databases get them on start-up.
+MIGRATIONS = [
+    ("scans", "status", "TEXT NOT NULL DEFAULT 'complete'"),
+    ("findings", "finding", "TEXT"),
+    ("findings", "error", "TEXT"),
+]
+
+
+def _migrate(conn):
+    for table, column, definition in MIGRATIONS:
+        existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        if column not in existing:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+
+
 def init_db(app):
-    """Create tables on first run and register the teardown handler."""
+    """Create tables on first run, upgrade older databases, register teardown."""
     conn = sqlite3.connect(app.config["DATABASE_PATH"])
     try:
         with open(SCHEMA_PATH, encoding="utf-8") as f:
             conn.executescript(f.read())
+        _migrate(conn)
         conn.commit()
     finally:
         conn.close()

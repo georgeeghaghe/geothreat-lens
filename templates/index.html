@@ -22,29 +22,31 @@
       <span class="badge">Live OSINT</span>
     </div>
 
+    {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+
     <label for="domain">Vendor domain</label>
-    <input type="text" id="domain" name="domain" placeholder="acmecorp.com" autocomplete="off" required>
+    <input type="text" id="domain" name="domain" placeholder="acmecorp.com" autocomplete="off" required value="{{ form.get('domain', '') }}">
 
     <label for="sector">Sector</label>
     <select id="sector" name="sector" required>
-      {% for s in sectors %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+      {% for s in sectors %}<option value="{{ s }}" {{ 'selected' if form.get('sector') == s }}>{{ s }}</option>{% endfor %}
     </select>
 
     <span class="label">Crown jewels</span>
     <div class="pills">
       {% for c in crown_jewels %}
       <label class="pill">
-        <input type="checkbox" name="crown_jewels" value="{{ c }}">
+        <input type="checkbox" name="crown_jewels" value="{{ c }}" {{ 'checked' if c in (form.getlist('crown_jewels') if form.getlist is defined else []) }}>
         <span>{{ c }}</span>
       </label>
       {% endfor %}
     </div>
 
     <label for="alert_email">Alert email <em>optional</em></label>
-    <input type="email" id="alert_email" name="alert_email" placeholder="you@company.com">
+    <input type="email" id="alert_email" name="alert_email" placeholder="you@company.com" value="{{ form.get('alert_email', '') }}">
     <p class="hint">Only used if the weekly score moves by more than 10 points.</p>
 
-    <button type="submit">
+    <button type="submit" onclick="this.classList.add('busy')">
       Assess vendor
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </button>

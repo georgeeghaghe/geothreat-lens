@@ -13,7 +13,7 @@
       <span class="risk-label {{ v.level }}">{{ v.level | capitalize }} risk</span>
       {% if v.delta %}<span class="delta {{ 'up' if v.delta > 0 else 'down' }}">{{ '▲' if v.delta > 0 else '▼' }} {{ v.delta | abs }} since last week</span>{% endif %}
     </div>
-    <p class="muted small">Last scan {{ v.last_scan }} · {{ v.scan_count }} scans on record</p>
+    <p class="muted small">Last scan {{ v.last_scan }} · {{ v.scan_count }} scan{{ 's' if v.scan_count != 1 }} on record</p>
   </div>
   <div class="exports">
     <button class="btn ghost" disabled title="PDF report arrives in Phase 3">PDF report <em>Phase 3</em></button>

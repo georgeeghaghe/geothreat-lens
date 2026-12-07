@@ -14,10 +14,36 @@
       <div class="dim">
         <div class="dim-top">
           <span><b>{{ label }}</b> <em>{{ source }}</em></span>
-          <span class="score-pill {{ risk_level(d.score) }}">{{ d.score }}</span>
+          {% if d.score is none %}<span class="score-pill pending">–</span>
+          {% else %}<span class="score-pill {{ risk_level(d.score) }}">{{ d.score | round | int }}</span>{% endif %}
         </div>
-        <div class="bar"><i class="{{ risk_level(d.score) }}" style="width: {{ d.score }}%"></i></div>
-        <p class="finding">{{ d.finding }}</p>
+        <div class="bar">{% if d.score is not none %}<i class="{{ risk_level(d.score) }}" style="width: {{ [d.score, 2] | max }}%"></i>{% endif %}</div>
+        <p class="finding {{ 'pending' if d.pending }}">{{ d.finding }}</p>
+        {% if key == 'tls' and d.evidence and d.evidence.endpoints %}
+        <details class="evidence">
+          <summary>Evidence: {{ d.evidence.endpoints | length }} endpoint{{ 's' if d.evidence.endpoints | length != 1 }} tested</summary>
+          {% for e in d.evidence.endpoints %}
+          {% set c = e.certificate or {} %}
+          <div class="ev-endpoint">
+            <div class="ev-head">
+              <span class="score-pill {{ 'low' if e.grade in ['A+','A','A-'] else 'medium' if e.grade in ['B','C'] else 'high' }}">{{ e.grade }}</span>
+              <b>{{ e.ip_version }}</b> <code>{{ e.ip }}</code>
+              {% if e.grade_ignoring_trust and e.grade_ignoring_trust != e.grade %}<span class="muted small">would be {{ e.grade_ignoring_trust }} with a trusted certificate</span>{% endif %}
+            </div>
+            {% if c %}
+            <dl>
+              <dt>Certificate for</dt><dd>{{ c.subject or 'unknown' }}</dd>
+              <dt>Issued by</dt><dd>{{ c.issuer or 'unknown' }}</dd>
+              <dt>Expires</dt><dd>{{ c.expires or 'unknown' }}{% if c.days_left is not none %} <span class="muted">({{ c.days_left }} days)</span>{% endif %}</dd>
+              <dt>Trusted</dt><dd class="{{ 't-low' if c.trusted else 't-high' }}">{{ 'Yes' if c.trusted else 'No' }}{% if c.issues %}: {{ c.issues | join(', ') }}{% endif %}{% if c.trust_errors %} ({{ c.trust_errors | join('; ') }}){% endif %}</dd>
+              {% if c.key %}<dt>Key</dt><dd>{{ c.key }}{% if c.signature %}, {{ c.signature }}{% endif %}</dd>{% endif %}
+            </dl>
+            {% endif %}
+            {% if e.protocols %}<p class="muted small">Protocols: {{ e.protocols | join(', ') }}{% if e.weak_protocols %} <span class="t-high">(weak: {{ e.weak_protocols | join(', ') }})</span>{% endif %}</p>{% endif %}
+          </div>
+          {% endfor %}
+        </details>
+        {% endif %}
       </div>
       {% endfor %}
     </div>
@@ -27,7 +53,7 @@
     <h2 class="panel-title">Business impact</h2>
     <p class="muted small">The same technical findings matter more when the vendor touches what you value most.</p>
     <div class="formula">
-      <div><span>Technical score</span><b>{{ v.base_score }}</b><em>average of 5 dimensions</em></div>
+      <div><span>Technical score</span><b>{{ v.base_score }}</b><em>average of {{ v.scored_dimensions or 5 }} scored dimension{{ 's' if (v.scored_dimensions or 5) != 1 }}</em></div>
       <div class="op">×</div>
       <div><span>Sector weight</span><b>{{ v.sector_weight }}</b><em>{{ v.sector }}</em></div>
       <div class="op">×</div>
@@ -36,8 +62,18 @@
     </div>
 
     <h3 class="sub">Quick read</h3>
+    {% if v.reports %}
     <p class="exec-snippet">{{ v.reports.executive }}</p>
     <a class="link" href="{{ url_for('vendor_reports', vid=v.id) }}">Read all four AI reports →</a>
+    {% else %}
+    <p class="exec-snippet muted">The GPT-4o executive summary appears here from Phase 3. Until then the score covers the {{ v.scored_dimensions }} source{{ 's' if v.scored_dimensions != 1 }} collected so far.</p>
+    <form method="post" action="{{ url_for('scan') }}">
+      <input type="hidden" name="domain" value="{{ v.domain }}">
+      <input type="hidden" name="sector" value="{{ v.sector }}">
+      {% for c in v.crown_jewels %}<input type="hidden" name="crown_jewels" value="{{ c }}">{% endfor %}
+      <button class="btn ghost" type="submit">Re-scan now</button>
+    </form>
+    {% endif %}
   </section>
 </div>
 {% endblock %}

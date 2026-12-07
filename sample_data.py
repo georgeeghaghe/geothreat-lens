@@ -15,17 +15,7 @@ replaces part of this with real results from SQLite:
 
 from datetime import date, timedelta
 
-DIMENSIONS = [
-    ("breach", "Breach history", "Have I Been Pwned"),
-    ("ports", "Exposed services", "Shodan"),
-    ("tls", "TLS configuration", "SSL Labs"),
-    ("cves", "Known vulnerabilities", "NVD / CVE"),
-    ("credentials", "Leaked credentials", "DeHashed"),
-]
-
-SECTOR_WEIGHTS = {"Fintech": 1.25, "Healthcare": 1.3, "Government": 1.3, "Retail": 1.1,
-                  "Energy": 1.2, "Education": 1.05, "Other": 1.0}
-CROWN_WEIGHTS = {"PII": 1.1, "Payments": 1.15, "IP": 1.05}
+from scoring import CROWN_WEIGHTS, DIMENSIONS, SECTOR_WEIGHTS  # noqa: E402,F401
 
 TODAY = date(2026, 12, 7)
 
