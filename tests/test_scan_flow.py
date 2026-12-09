@@ -72,9 +72,9 @@ class TestScanFlow(unittest.TestCase):
         scan_id = int(resp.headers["Location"].rstrip("/").split("/")[-1])
         s = self.wait_for(scan_id)
         self.assertEqual(s["status"], "complete")
-        # breach 40, TLS 5, ports 0, CVEs 0: 45 / 4 = 11.25 x (1.25 x 1.15 = 1.44) = 16.2 -> 16
-        # (Day 8's scoring engine replaces this plain average)
-        self.assertEqual(s["overall"], 16)
+        # weighted: (40 x .15 + 5 x .15 + 0 x .25 + 0 x .30) / .85 = 7.9; no critical floor
+        # x (Fintech 1.25 x Payments 1.15 = 1.44) = 11.4 -> 11
+        self.assertEqual(s["overall"], 11)
 
         page = self.client.get(f"/vendors/{s['vendor_id']}").get_data(as_text=True)
         self.assertIn("acme.com", page)

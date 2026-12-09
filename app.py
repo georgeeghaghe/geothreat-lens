@@ -39,6 +39,8 @@ def create_app():
     init_db(app)
     db_path = app.config["DATABASE_PATH"]
     user_agent = app.config["HIBP_USER_AGENT"]
+    with repo.connect(db_path) as conn:
+        repo.rescore_all(conn)          # keeps old scans comparable when the scoring method changes
     breach_watch.refresh_in_background(db_path, user_agent)
 
     # ---------- template helpers ----------
@@ -83,6 +85,7 @@ def create_app():
             "label": i18n.label,
             "risk_label": i18n.risk_label,
             "dimensions": scoring.DIMENSIONS,
+            "weights": scoring.WEIGHTS,
             "risk_level": scoring.risk_level,
             "sparkline": sample_data.sparkline_points,
             "using_sample_data": using_sample(),
@@ -203,8 +206,11 @@ def create_app():
             "crown_jewels": v["crown_jewels"],
             "overall_score": v["overall"],
             "risk_level": v["level"],
-            "base_score": v["base_score"],
+            "technical_score": v["base_score"],
+            "weighted_average": v.get("weighted_score"),
             "business_multiplier": v["multiplier"],
+            "score_drivers": [{"minimum": d["floor"], "dimension": d["dimension"],
+                               "reason": d["reason"] % d["params"]} for d in v.get("drivers", [])],
             "dimensions": {k: {"score": d["score"], "finding": d["finding"]} for k, d in v["dimensions"].items()},
             "last_scan": v["last_scan"],
             "scan_count": v["scan_count"],

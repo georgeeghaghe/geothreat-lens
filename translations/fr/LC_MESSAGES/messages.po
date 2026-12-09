@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 23:38+0100\n"
+"POT-Creation-Date: 2026-12-09 23:56+0100\n"
 "PO-Revision-Date: 2026-12-09 22:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -18,33 +18,33 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app.py:64
+#: app.py:66
 msgid "today"
 msgstr "aujourd'hui"
 
-#: app.py:66
+#: app.py:68
 msgid "yesterday"
 msgstr "hier"
 
-#: app.py:68
+#: app.py:70
 #, python-format
 msgid "%(num)d day ago"
 msgid_plural "%(num)d days ago"
 msgstr[0] "il y a %(num)d jour"
 msgstr[1] "il y a %(num)d jours"
 
-#: app.py:69
+#: app.py:71
 #, python-format
 msgid "%(num)d month ago"
 msgid_plural "%(num)d months ago"
 msgstr[0] "il y a %(num)d mois"
 msgstr[1] "il y a %(num)d mois"
 
-#: app.py:137
+#: app.py:140
 msgid "Enter a valid vendor domain, for example acmecorp.com"
 msgstr "Saisissez un domaine de fournisseur valide, par exemple acmecorp.com"
 
-#: app.py:142
+#: app.py:145
 msgid "That alert email does not look valid"
 msgstr "Cette adresse e-mail d'alerte ne semble pas valide"
 
@@ -151,6 +151,36 @@ msgstr "Risque élevé"
 #: i18n.py:55
 msgid "Not scored yet"
 msgstr "Pas encore évalué"
+
+#: scoring.py:89
+#, python-format
+msgid "Actively exploited vulnerability %(cve)s"
+msgstr "Vulnérabilité activement exploitée %(cve)s"
+
+#: scoring.py:95
+#, python-format
+msgid "Critical vulnerability %(cve)s (CVSS %(cvss)s)"
+msgstr "Vulnérabilité critique %(cve)s (CVSS %(cvss)s)"
+
+#: scoring.py:105
+#, python-format
+msgid "%(service)s exposed to the internet on %(ip)s"
+msgstr "%(service)s exposé sur Internet sur %(ip)s"
+
+#: scoring.py:114
+#, python-format
+msgid "Untrusted or invalid TLS certificate on %(ip)s"
+msgstr "Certificat TLS non fiable ou invalide sur %(ip)s"
+
+#: scoring.py:121
+#, python-format
+msgid "TLS certificate expires in %(days)s days on %(ip)s"
+msgstr "Le certificat TLS expire dans %(days)s jours sur %(ip)s"
+
+#: scoring.py:134
+#, python-format
+msgid "Breach in the last year exposing %(data)s"
+msgstr "Fuite au cours de la dernière année exposant : %(data)s"
 
 #: templates/404.html:2
 msgid "Not found"
@@ -692,49 +722,78 @@ msgstr "Les mêmes constats techniques comptent davantage lorsque le fournisseur
 msgid "Technical score"
 msgstr "Score technique"
 
-#: templates/vendor_overview.html:101
+#: templates/vendor_overview.html:102
 #, python-format
-msgid "average of %(num)d scored dimension"
-msgid_plural "average of %(num)d scored dimensions"
-msgstr[0] "moyenne de %(num)d dimension notée"
-msgstr[1] "moyenne de %(num)d dimensions notées"
+msgid "raised from %(avg)s by the most serious finding"
+msgstr "relevé de %(avg)s par le constat le plus grave"
 
-#: templates/vendor_overview.html:103
+#: templates/vendor_overview.html:102
+#, python-format
+msgid "weighted average of %(num)d source"
+msgid_plural "weighted average of %(num)d sources"
+msgstr[0] "moyenne pondérée de %(num)d source"
+msgstr[1] "moyenne pondérée de %(num)d sources"
+
+#: templates/vendor_overview.html:104
 msgid "Sector weight"
 msgstr "Pondération secteur"
 
-#: templates/vendor_overview.html:105
+#: templates/vendor_overview.html:106
 msgid "Crown jewel weight"
 msgstr "Pondération actifs critiques"
 
-#: templates/vendor_overview.html:105
+#: templates/vendor_overview.html:106
 msgid "None selected"
 msgstr "Aucun sélectionné"
 
-#: templates/vendor_overview.html:106 templates/vendor_reports.html:38
+#: templates/vendor_overview.html:107 templates/vendor_reports.html:38
 msgid "Business risk"
 msgstr "Risque métier"
 
-#: templates/vendor_overview.html:106
+#: templates/vendor_overview.html:107
 msgid "capped at 100"
 msgstr "plafonné à 100"
 
-#: templates/vendor_overview.html:109
+#: templates/vendor_overview.html:110
+msgid "What drives this score"
+msgstr "Ce qui détermine ce score"
+
+#: templates/vendor_overview.html:120
+msgid "A single serious finding sets a minimum score, so clean results elsewhere cannot hide it."
+msgstr "Un seul constat grave fixe un score minimum, pour que de bons résultats ailleurs ne puissent pas le masquer."
+
+#: templates/vendor_overview.html:122
+msgid "No single critical finding. The score is the weighted average of the sources collected."
+msgstr "Aucun constat critique isolé. Le score est la moyenne pondérée des sources collectées."
+
+#: templates/vendor_overview.html:126
+msgid "How the score is calculated"
+msgstr "Comment le score est calculé"
+
+#: templates/vendor_overview.html:131
+msgid "not counted: no result"
+msgstr "non compté : aucun résultat"
+
+#: templates/vendor_overview.html:134
+msgid "Sources that failed or are not configured are left out rather than counted as zero. Minimums: actively exploited CVE 85, critical CVE or exposed remote access/database 70, untrusted certificate or recent breach of sensitive data 60."
+msgstr "Les sources en échec ou non configurées sont écartées au lieu d'être comptées à zéro. Minimums : CVE activement exploitée 85, CVE critique ou accès distant/base de données exposé 70, certificat non fiable ou fuite récente de données sensibles 60."
+
+#: templates/vendor_overview.html:138
 msgid "Quick read"
 msgstr "En bref"
 
-#: templates/vendor_overview.html:112
+#: templates/vendor_overview.html:141
 msgid "Read all four AI reports"
 msgstr "Lire les quatre rapports IA"
 
-#: templates/vendor_overview.html:114
+#: templates/vendor_overview.html:143
 #, python-format
 msgid "The AI executive summary appears here from Phase 3. Until then the score covers the %(num)d source collected so far."
 msgid_plural "The AI executive summary appears here from Phase 3. Until then the score covers the %(num)d sources collected so far."
 msgstr[0] "La synthèse IA pour la direction apparaîtra ici à partir de la phase 3. D'ici là, le score couvre la %(num)d source collectée."
 msgstr[1] "La synthèse IA pour la direction apparaîtra ici à partir de la phase 3. D'ici là, le score couvre les %(num)d sources collectées."
 
-#: templates/vendor_overview.html:119
+#: templates/vendor_overview.html:148
 msgid "Re-scan now"
 msgstr "Relancer l'analyse"
 

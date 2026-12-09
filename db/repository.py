@@ -53,19 +53,42 @@ def save_finding(conn, scan_id, res):
     )
 
 
+def _scan_dimensions(conn, scan_id):
+    """{dimension: {"score", "finding", "error", "evidence"}} for one scan."""
+    rows = conn.execute("SELECT dimension, score, finding, error, raw_json FROM findings WHERE scan_id = ?",
+                        (scan_id,)).fetchall()
+    return {r["dimension"]: {"score": r["score"], "finding": r["finding"], "error": r["error"],
+                             "evidence": json.loads(r["raw_json"] or "{}")} for r in rows}
+
+
 def finish_scan(conn, scan_id):
-    """Compute the business score from saved findings and mark the scan complete."""
+    """Score the scan from its saved findings and mark it complete."""
     row = conn.execute(
         "SELECT v.sector, v.crown_jewels FROM scans s JOIN vendors v ON v.id = s.vendor_id WHERE s.id = ?",
         (scan_id,),
     ).fetchone()
-    dims = {f["dimension"]: f["score"] for f in
-            conn.execute("SELECT dimension, score FROM findings WHERE scan_id = ?", (scan_id,))}
-    result = scoring.business_score(dims, row["sector"], _split(row["crown_jewels"]))
+    result = scoring.assess(_scan_dimensions(conn, scan_id), row["sector"], _split(row["crown_jewels"]))
     status = "complete" if result["overall"] is not None else "failed"
     conn.execute("UPDATE scans SET overall_score = ?, status = ? WHERE id = ?",
                  (result["overall"], status, scan_id))
     return result
+
+
+def rescore_all(conn):
+    """Re-score every finished scan with the current method (run once per SCORING_VERSION)."""
+    row = conn.execute("SELECT value FROM app_meta WHERE key = 'scoring_version'").fetchone()
+    if row and row["value"] == str(scoring.SCORING_VERSION):
+        return 0
+    scans = conn.execute(
+        "SELECT s.id, v.sector, v.crown_jewels FROM scans s JOIN vendors v ON v.id = s.vendor_id "
+        "WHERE s.status = 'complete'").fetchall()
+    for s in scans:
+        result = scoring.assess(_scan_dimensions(conn, s["id"]), s["sector"], _split(s["crown_jewels"]))
+        if result["overall"] is not None:
+            conn.execute("UPDATE scans SET overall_score = ? WHERE id = ?", (result["overall"], s["id"]))
+    conn.execute("INSERT INTO app_meta(key, value) VALUES('scoring_version', ?) "
+                 "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (str(scoring.SCORING_VERSION),))
+    return len(scans)
 
 
 # ---------------------------------------------------------------- reads
@@ -97,9 +120,7 @@ def _build_vendor(conn, v):
     if not scans:
         return None
     latest = scans[-1]
-    rows = conn.execute("SELECT dimension, score, finding, error, raw_json FROM findings WHERE scan_id = ?",
-                        (latest["id"],)).fetchall()
-    found = {r["dimension"]: r for r in rows}
+    found = _scan_dimensions(conn, latest["id"])
 
     dimensions = {}
     for key, _label, _source in scoring.DIMENSIONS:
@@ -109,11 +130,10 @@ def _build_vendor(conn, v):
         elif r["score"] is None:
             dimensions[key] = {"score": None, "finding": r["error"] or "No result", "pending": True}
         else:
-            dimensions[key] = {"score": r["score"], "finding": r["finding"],
-                               "evidence": json.loads(r["raw_json"] or "{}")}
+            dimensions[key] = {"score": r["score"], "finding": r["finding"], "evidence": r["evidence"]}
 
     crown = _split(v["crown_jewels"])
-    calc = scoring.business_score({k: d["score"] for k, d in dimensions.items()}, v["sector"], crown)
+    calc = scoring.assess(dimensions, v["sector"], crown)
     history = [{"date": s["scanned_at"][:10], "score": int(round(s["overall_score"]))} for s in scans]
     overall = history[-1]["score"]
     previous = history[-2]["score"] if len(history) > 1 else overall
@@ -122,7 +142,9 @@ def _build_vendor(conn, v):
         "id": v["id"], "domain": v["domain"], "sector": v["sector"], "crown_jewels": crown,
         "alert_email": v["alert_email"], "dimensions": dimensions, "history": history,
         "alerts": [], "reports": None, "prediction": {"enabled": False},
-        "base_score": calc["base"], "scored_dimensions": calc["scored"],
+        "base_score": calc["technical"], "weighted_score": calc["weighted"],
+        "raised_by_floor": calc["raised_by_floor"], "drivers": calc["drivers"],
+        "weights_used": calc["weights_used"], "scored_dimensions": calc["scored"],
         "sector_weight": calc["sector_weight"], "crown_weight": calc["crown_weight"],
         "multiplier": calc["multiplier"], "overall": overall, "previous": previous,
         "delta": overall - previous, "level": scoring.risk_level(overall),

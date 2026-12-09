@@ -473,3 +473,10 @@ h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.08; margin: 0 0 20p
 .cve-id:hover { text-decoration: underline; }
 .kev { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; padding: 3px 8px; border-radius: 999px; color: #fff; background: var(--high); }
 .cve-desc { margin: 8px 0 0; color: #c7d2ea; font-size: .85rem; line-height: 1.5; }
+
+/* ---------- Score drivers ---------- */
+.drivers { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.drivers li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(6,10,22,.45); font-size: .9rem; color: #d5ddef; }
+.drivers li.top { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.08); }
+.drivers .floor { flex-shrink: 0; min-width: 52px; text-align: center; padding: 3px 8px; border-radius: 8px; font-weight: 700; font-size: .82rem; color: #fca5a5; background: rgba(239,68,68,.12); }
+.evidence.method { margin-top: 14px; }

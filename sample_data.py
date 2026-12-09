@@ -15,7 +15,7 @@ replaces part of this with real results from SQLite:
 
 from datetime import date, timedelta
 
-from scoring import CROWN_WEIGHTS, DIMENSIONS, SECTOR_WEIGHTS  # noqa: E402,F401
+from scoring import CROWN_WEIGHTS, DIMENSIONS, SECTOR_WEIGHTS, assess, risk_level  # noqa: E402,F401
 
 TODAY = date(2026, 12, 7)
 
@@ -153,38 +153,32 @@ VENDORS = [
 
 # ---------- helpers used by the routes and templates ----------
 
-def risk_level(score):
-    if score >= 70:
-        return "high"
-    if score >= 40:
-        return "medium"
-    return "low"
 
 
 def _enrich(v):
-    dims = v["dimensions"]
-    base = round(sum(d["score"] for d in dims.values()) / len(dims), 1)
-    sector_w = SECTOR_WEIGHTS.get(v["sector"], 1.0)
-    crown_w = 1.0
-    for c in v["crown_jewels"]:
-        crown_w = max(crown_w, CROWN_WEIGHTS.get(c, 1.0))
-    multiplier = round(sector_w * crown_w, 2)
-    overall = min(100, round(base * multiplier))
+    dims = {k: {"score": d["score"], "evidence": {}} for k, d in v["dimensions"].items()}
+    calc = assess(dims, v["sector"], v["crown_jewels"])
+    overall = calc["overall"]
     history = v["history"][:-1] + [{"date": v["history"][-1]["date"], "score": overall}]
     previous = history[-2]["score"] if len(history) > 1 else overall
     return {
         **v,
         "history": history,
-        "base_score": base,
-        "sector_weight": sector_w,
-        "crown_weight": crown_w,
-        "multiplier": multiplier,
+        "base_score": calc["technical"],
+        "weighted_score": calc["weighted"],
+        "raised_by_floor": calc["raised_by_floor"],
+        "drivers": calc["drivers"],
+        "weights_used": calc["weights_used"],
+        "scored_dimensions": calc["scored"],
+        "sector_weight": calc["sector_weight"],
+        "crown_weight": calc["crown_weight"],
+        "multiplier": calc["multiplier"],
         "overall": overall,
         "previous": previous,
         "delta": overall - previous,
         "level": risk_level(overall),
-        "last_scan": v["history"][-1]["date"],
-        "scan_count": len(v["history"]),
+        "last_scan": history[-1]["date"],
+        "scan_count": len(history),
     }
 
 

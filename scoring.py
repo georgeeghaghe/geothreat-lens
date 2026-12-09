@@ -3,11 +3,29 @@ GeoThreatLens∞ - AI-powered vendor risk intelligence
 Copyright (c) 2026 George Eghaghe
 MIT Licence - https://github.com/georgeeghaghe/geothreat-lens
 
-scoring.py: Layer 2 scoring engine
-  technical score = average of the dimension scores collected so far
-  business risk   = technical score x sector weight x crown jewel weight, capped at 100
-Phase 2 refines the weights once all five sources are live.
+scoring.py: Layer 2 scoring engine (transparent by design)
+
+  1. Weighted average  Each source scores 0 to 100 (higher = more risk). Sources are
+                       weighted by how directly they lead to a compromise. Sources that
+                       failed or are not configured are left out, not counted as zero.
+  2. Critical floor    Some single findings are serious on their own, so they set a
+                       minimum technical score that clean results cannot average away
+                       (for example an actively exploited CVE sets at least 85).
+  3. Business impact   technical score x sector weight x crown jewel weight, capped at 100.
+
+Every floor that applies is returned as a "driver" with its evidence, so the page
+and the AI report can say exactly why a vendor scored what it did.
 """
+
+from datetime import date
+
+SCORING_VERSION = 2   # bump when the method changes; stored scans are re-scored on start
+
+
+def N_(text):
+    """Mark text for translation (extracted by pybabel; translated in the templates)."""
+    return text
+
 
 DIMENSIONS = [
     ("breach", "Breach history", "Have I Been Pwned"),
@@ -17,9 +35,24 @@ DIMENSIONS = [
     ("credentials", "Leaked credentials", "DeHashed"),
 ]
 
+# How directly each dimension leads to a compromise. Sums to 1.0.
+WEIGHTS = {"cves": 0.30, "ports": 0.25, "tls": 0.15, "breach": 0.15, "credentials": 0.15}
+
 SECTOR_WEIGHTS = {"Fintech": 1.25, "Healthcare": 1.3, "Government": 1.3, "Retail": 1.1,
                   "Energy": 1.2, "Education": 1.05, "Other": 1.0}
 CROWN_WEIGHTS = {"PII": 1.1, "Payments": 1.15, "IP": 1.05}
+
+# Minimum technical score set by a single serious finding
+FLOOR_EXPLOITED_CVE = 85
+FLOOR_CRITICAL_CVE = 70
+FLOOR_CRITICAL_SERVICE = 70
+FLOOR_UNTRUSTED_TLS = 60
+FLOOR_RECENT_SENSITIVE_BREACH = 60
+FLOOR_CERT_EXPIRING = 45
+
+CRITICAL_SERVICE_POINTS = 35          # RDP, Telnet, VNC, SMB, Docker API, open databases
+SENSITIVE_BREACH_DATA = {"Passwords", "Credit cards", "Bank account numbers", "Social security numbers",
+                         "Government issued IDs", "Passport numbers", "Health records"}
 
 
 def risk_level(score):
@@ -38,13 +71,99 @@ def multiplier(sector, crown_jewels):
     return sector_w, crown_w, round(sector_w * crown_w, 2)
 
 
-def business_score(dimension_scores, sector, crown_jewels):
-    """dimension_scores: {"breach": 50, "tls": 5, ...}; missing or None values are skipped."""
-    scored = [s for s in dimension_scores.values() if s is not None]
+# ---------------------------------------------------------------- critical findings
+
+def _driver(floor, dimension, reason, **params):
+    return {"floor": floor, "dimension": dimension, "reason": reason, "params": params}
+
+
+def find_drivers(dimensions, today=None):
+    """dimensions: {key: {"score": n or None, "evidence": {...}}}. Returns drivers, worst first."""
+    today = today or date.today()
+    drivers = []
+
+    cves = (dimensions.get("cves") or {}).get("evidence") or {}
+    for c in cves.get("cves") or []:
+        if c.get("kev"):
+            drivers.append(_driver(FLOOR_EXPLOITED_CVE, "cves",
+                                   N_("Actively exploited vulnerability %(cve)s"), cve=c["id"]))
+            break
+    else:
+        for c in cves.get("cves") or []:
+            if (c.get("cvss") or 0) >= 9.0:
+                drivers.append(_driver(FLOOR_CRITICAL_CVE, "cves",
+                                       N_("Critical vulnerability %(cve)s (CVSS %(cvss)s)"),
+                                       cve=c["id"], cvss=c["cvss"]))
+                break
+
+    ports = (dimensions.get("ports") or {}).get("evidence") or {}
+    for h in ports.get("hosts") or []:
+        worst = max((r for r in h.get("risky") or [] if r.get("points", 0) >= CRITICAL_SERVICE_POINTS),
+                    key=lambda r: r["points"], default=None)
+        if worst:
+            drivers.append(_driver(FLOOR_CRITICAL_SERVICE, "ports",
+                                   N_("%(service)s exposed to the internet on %(ip)s"),
+                                   service=worst["service"], ip=h["ip"]))
+            break
+
+    tls = (dimensions.get("tls") or {}).get("evidence") or {}
+    for e in tls.get("endpoints") or []:
+        cert = e.get("certificate") or {}
+        if e.get("grade") in ("T", "M", "F") or (cert and cert.get("trusted") is False):
+            drivers.append(_driver(FLOOR_UNTRUSTED_TLS, "tls",
+                                   N_("Untrusted or invalid TLS certificate on %(ip)s"), ip=e.get("ip")))
+            break
+    else:
+        for e in tls.get("endpoints") or []:
+            days = (e.get("certificate") or {}).get("days_left")
+            if days is not None and days <= 14:
+                drivers.append(_driver(FLOOR_CERT_EXPIRING, "tls",
+                                       N_("TLS certificate expires in %(days)s days on %(ip)s"),
+                                       days=days, ip=e.get("ip")))
+                break
+
+    breach = (dimensions.get("breach") or {}).get("evidence") or {}
+    for b in breach.get("breaches") or []:
+        try:
+            age = (today - date.fromisoformat(b.get("date") or "")).days
+        except ValueError:
+            continue
+        sensitive = sorted(set(b.get("data_classes") or []) & SENSITIVE_BREACH_DATA)
+        if age <= 365 and sensitive:
+            drivers.append(_driver(FLOOR_RECENT_SENSITIVE_BREACH, "breach",
+                                   N_("Breach in the last year exposing %(data)s"),
+                                   data=", ".join(sensitive[:3]).lower()))
+            break
+
+    drivers.sort(key=lambda d: -d["floor"])
+    return drivers
+
+
+# ---------------------------------------------------------------- full assessment
+
+def assess(dimensions, sector, crown_jewels, today=None):
+    """Score one scan. dimensions: {key: {"score": n or None, "evidence": {...}}}."""
     sector_w, crown_w, mult = multiplier(sector, crown_jewels)
-    if not scored:
-        return {"base": None, "sector_weight": sector_w, "crown_weight": crown_w,
-                "multiplier": mult, "overall": None, "scored": 0}
-    base = round(sum(scored) / len(scored), 1)
-    return {"base": base, "sector_weight": sector_w, "crown_weight": crown_w,
-            "multiplier": mult, "overall": min(100, round(base * mult)), "scored": len(scored)}
+    available = {k: d["score"] for k, d in dimensions.items()
+                 if d and d.get("score") is not None and k in WEIGHTS}
+    base = {"sector_weight": sector_w, "crown_weight": crown_w, "multiplier": mult,
+            "scored": len(available), "weights_used": {k: WEIGHTS[k] for k in available}}
+    if not available:
+        return {**base, "weighted": None, "floor": 0, "technical": None, "overall": None,
+                "drivers": [], "raised_by_floor": False}
+
+    total_w = sum(WEIGHTS[k] for k in available)
+    weighted = round(sum(s * WEIGHTS[k] for k, s in available.items()) / total_w, 1)
+    drivers = find_drivers(dimensions, today)
+    floor = drivers[0]["floor"] if drivers else 0
+    technical = max(weighted, floor)
+    return {
+        **base,
+        "weighted": weighted,
+        "floor": floor,
+        "technical": round(technical, 1),
+        "raised_by_floor": floor > weighted,
+        "drivers": drivers,
+        "overall": min(100, round(technical * sector_w * crown_w)),   # exact product, not the rounded display value
+    }
+

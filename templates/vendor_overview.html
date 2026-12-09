@@ -98,13 +98,42 @@
     <h2 class="panel-title">{{ _('Business impact') }}</h2>
     <p class="muted small">{{ _('The same technical findings matter more when the vendor touches what you value most.') }}</p>
     <div class="formula">
-      <div><span>{{ _('Technical score') }}</span><b>{{ v.base_score }}</b><em>{{ ngettext('average of %(num)d scored dimension', 'average of %(num)d scored dimensions', v.scored_dimensions or 5) }}</em></div>
+      <div><span>{{ _('Technical score') }}</span><b>{{ v.base_score }}</b>
+        <em>{% if v.raised_by_floor %}{{ _('raised from %(avg)s by the most serious finding', avg=v.weighted_score) }}{% else %}{{ ngettext('weighted average of %(num)d source', 'weighted average of %(num)d sources', v.scored_dimensions or 5) }}{% endif %}</em></div>
       <div class="op">×</div>
       <div><span>{{ _('Sector weight') }}</span><b>{{ v.sector_weight }}</b><em>{{ label(v.sector) }}</em></div>
       <div class="op">×</div>
       <div><span>{{ _('Crown jewel weight') }}</span><b>{{ v.crown_weight }}</b><em>{{ v.crown_jewels | map('label') | join(', ') if v.crown_jewels else _('None selected') }}</em></div>
       <div class="result {{ v.level }}"><span>{{ _('Business risk') }}</span><b>{{ v.overall }}</b><em>{{ _('capped at 100') }}</em></div>
     </div>
+
+    <h3 class="sub">{{ _('What drives this score') }}</h3>
+    {% if v.drivers %}
+    <ul class="drivers">
+      {% for d in v.drivers %}
+      <li class="{{ 'top' if loop.first }}">
+        <span class="floor">≥ {{ d.floor }}</span>
+        <span>{{ _(d.reason, **d.params) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="muted small">{{ _('A single serious finding sets a minimum score, so clean results elsewhere cannot hide it.') }}</p>
+    {% else %}
+    <p class="muted small">{{ _('No single critical finding. The score is the weighted average of the sources collected.') }}</p>
+    {% endif %}
+
+    <details class="evidence method">
+      <summary>{{ _('How the score is calculated') }}</summary>
+      <div class="ev-endpoint">
+        <dl>
+          {% for key, dim_label, source in dimensions %}
+          <dt>{{ label(dim_label) }}</dt>
+          <dd>{{ (weights[key] * 100) | round | int }}% {% if key not in v.weights_used %}<span class="muted">({{ _('not counted: no result') }})</span>{% endif %}</dd>
+          {% endfor %}
+        </dl>
+        <p class="muted small">{{ _('Sources that failed or are not configured are left out rather than counted as zero. Minimums: actively exploited CVE 85, critical CVE or exposed remote access/database 70, untrusted certificate or recent breach of sensitive data 60.') }}</p>
+      </div>
+    </details>
 
     <h3 class="sub">{{ _('Quick read') }}</h3>
     {% if v.reports %}
