@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 23:08+0100\n"
+"POT-Creation-Date: 2026-12-09 23:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -91,11 +91,11 @@ msgstr ""
 msgid "Breach history"
 msgstr ""
 
-#: i18n.py:43
+#: i18n.py:43 templates/scan_progress.html:6
 msgid "Exposed services"
 msgstr ""
 
-#: i18n.py:43 templates/scan_progress.html:6
+#: i18n.py:43 templates/scan_progress.html:7
 msgid "TLS configuration"
 msgstr ""
 
@@ -456,33 +456,33 @@ msgstr ""
 msgid "Scanning %(domain)s"
 msgstr ""
 
-#: templates/scan_progress.html:14
+#: templates/scan_progress.html:15
 msgid "Live assessment"
 msgstr ""
 
-#: templates/scan_progress.html:16
+#: templates/scan_progress.html:17
 msgid ""
 "Querying public OSINT sources in parallel. SSL Labs usually needs 1 to 3 "
 "minutes."
 msgstr ""
 
-#: templates/scan_progress.html:26
+#: templates/scan_progress.html:27
 msgid "Running…"
 msgstr ""
 
-#: templates/scan_progress.html:31
-msgid "Arrive in Phase 2"
+#: templates/scan_progress.html:32
+msgid "Coming next"
 msgstr ""
 
-#: templates/scan_progress.html:43
+#: templates/scan_progress.html:44
 msgid "Done. Opening the vendor page…"
 msgstr ""
 
-#: templates/scan_progress.html:43
+#: templates/scan_progress.html:44
 msgid "No source returned a score. Check the messages above and try again."
 msgstr ""
 
-#: templates/scan_progress.html:43
+#: templates/scan_progress.html:44
 #, python-format
 msgid "%(secs)s seconds elapsed"
 msgstr ""
@@ -558,114 +558,159 @@ msgstr ""
 
 #: templates/vendor_overview.html:24
 #, python-format
+msgid "Evidence: %(num)d address checked"
+msgid_plural "Evidence: %(num)d addresses checked"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/vendor_overview.html:30
+msgid "No record in Shodan"
+msgstr ""
+
+#: templates/vendor_overview.html:34
+msgid "Open ports"
+msgstr ""
+
+#: templates/vendor_overview.html:35
+msgid "none"
+msgstr ""
+
+#: templates/vendor_overview.html:36
+msgid "Why it matters"
+msgstr ""
+
+#: templates/vendor_overview.html:38
+msgid "Hostnames"
+msgstr ""
+
+#: templates/vendor_overview.html:39
+msgid "Software seen"
+msgstr ""
+
+#: templates/vendor_overview.html:40
+msgid "Potential CVEs"
+msgstr ""
+
+#: templates/vendor_overview.html:40
+msgid "severity checked by NVD next"
+msgstr ""
+
+#: templates/vendor_overview.html:45
+msgid ""
+"Passive check: data Shodan already collected, updated weekly. "
+"GeoThreatLens never connects to the vendor itself."
+msgstr ""
+
+#: templates/vendor_overview.html:50
+#, python-format
 msgid "Evidence: %(num)d endpoint tested"
 msgid_plural "Evidence: %(num)d endpoints tested"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/vendor_overview.html:31
+#: templates/vendor_overview.html:57
 #, python-format
 msgid "would be %(grade)s with a trusted certificate"
 msgstr ""
 
-#: templates/vendor_overview.html:35
+#: templates/vendor_overview.html:61
 msgid "Certificate for"
 msgstr ""
 
-#: templates/vendor_overview.html:35 templates/vendor_overview.html:36
-#: templates/vendor_overview.html:37
+#: templates/vendor_overview.html:61 templates/vendor_overview.html:62
+#: templates/vendor_overview.html:63
 msgid "unknown"
 msgstr ""
 
-#: templates/vendor_overview.html:36
+#: templates/vendor_overview.html:62
 msgid "Issued by"
 msgstr ""
 
-#: templates/vendor_overview.html:37
+#: templates/vendor_overview.html:63
 msgid "Expires"
 msgstr ""
 
-#: templates/vendor_overview.html:37
+#: templates/vendor_overview.html:63
 #, python-format
 msgid "%(num)d day"
 msgid_plural "%(num)d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/vendor_overview.html:38
+#: templates/vendor_overview.html:64
 msgid "Trusted"
 msgstr ""
 
-#: templates/vendor_overview.html:38
+#: templates/vendor_overview.html:64
 msgid "Yes"
 msgstr ""
 
-#: templates/vendor_overview.html:38
+#: templates/vendor_overview.html:64
 msgid "No"
 msgstr ""
 
-#: templates/vendor_overview.html:39
+#: templates/vendor_overview.html:65
 msgid "Key"
 msgstr ""
 
-#: templates/vendor_overview.html:42
+#: templates/vendor_overview.html:68
 msgid "Protocols"
 msgstr ""
 
-#: templates/vendor_overview.html:42
+#: templates/vendor_overview.html:68
 msgid "weak"
 msgstr ""
 
-#: templates/vendor_overview.html:53
+#: templates/vendor_overview.html:79
 msgid "Business impact"
 msgstr ""
 
-#: templates/vendor_overview.html:54
+#: templates/vendor_overview.html:80
 msgid ""
 "The same technical findings matter more when the vendor touches what you "
 "value most."
 msgstr ""
 
-#: templates/vendor_overview.html:56
+#: templates/vendor_overview.html:82
 msgid "Technical score"
 msgstr ""
 
-#: templates/vendor_overview.html:56
+#: templates/vendor_overview.html:82
 #, python-format
 msgid "average of %(num)d scored dimension"
 msgid_plural "average of %(num)d scored dimensions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/vendor_overview.html:58
+#: templates/vendor_overview.html:84
 msgid "Sector weight"
 msgstr ""
 
-#: templates/vendor_overview.html:60
+#: templates/vendor_overview.html:86
 msgid "Crown jewel weight"
 msgstr ""
 
-#: templates/vendor_overview.html:60
+#: templates/vendor_overview.html:86
 msgid "None selected"
 msgstr ""
 
-#: templates/vendor_overview.html:61 templates/vendor_reports.html:38
+#: templates/vendor_overview.html:87 templates/vendor_reports.html:38
 msgid "Business risk"
 msgstr ""
 
-#: templates/vendor_overview.html:61
+#: templates/vendor_overview.html:87
 msgid "capped at 100"
 msgstr ""
 
-#: templates/vendor_overview.html:64
+#: templates/vendor_overview.html:90
 msgid "Quick read"
 msgstr ""
 
-#: templates/vendor_overview.html:67
+#: templates/vendor_overview.html:93
 msgid "Read all four AI reports"
 msgstr ""
 
-#: templates/vendor_overview.html:69
+#: templates/vendor_overview.html:95
 #, python-format
 msgid ""
 "The AI executive summary appears here from Phase 3. Until then the score "
@@ -676,7 +721,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/vendor_overview.html:74
+#: templates/vendor_overview.html:100
 msgid "Re-scan now"
 msgstr ""
 

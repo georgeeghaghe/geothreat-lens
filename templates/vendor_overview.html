@@ -19,6 +19,32 @@
         </div>
         <div class="bar">{% if d.score is not none %}<i class="{{ risk_level(d.score) }}" style="width: {{ [d.score, 2] | max }}%"></i>{% endif %}</div>
         <p class="finding {{ 'pending' if d.pending }}">{{ label(d.finding) }}</p>
+        {% if key == 'ports' and d.evidence and d.evidence.hosts %}
+        <details class="evidence">
+          <summary>{{ ngettext('Evidence: %(num)d address checked', 'Evidence: %(num)d addresses checked', d.evidence.hosts | length) }}</summary>
+          {% for h in d.evidence.hosts %}
+          <div class="ev-endpoint">
+            <div class="ev-head">
+              <b>{{ h.ip_version }}</b> <code>{{ h.ip }}</code>
+              {% if 'cdn' in h.tags %}<span class="tag">CDN</span>{% endif %}
+              {% if not h.known %}<span class="muted small">{{ _('No record in Shodan') }}</span>{% endif %}
+            </div>
+            {% if h.known %}
+            <dl>
+              <dt>{{ _('Open ports') }}</dt>
+              <dd>{% for p in h.ports %}{% set r = h.risky | selectattr('port', 'equalto', p) | first %}<span class="port {{ ('risky' if r.points >= 20 else 'minor') if r }}">{{ p }}</span>{% else %}{{ _('none') }}{% endfor %}</dd>
+              {% if h.risky %}<dt>{{ _('Why it matters') }}</dt>
+              <dd>{% for r in h.risky %}<div class="{{ 't-high' if r.points >= 20 else '' }}">{{ r.service }} ({{ r.port }}): {{ r.why }}</div>{% endfor %}</dd>{% endif %}
+              {% if h.hostnames %}<dt>{{ _('Hostnames') }}</dt><dd>{{ h.hostnames | join(', ') }}</dd>{% endif %}
+              {% if h.cpes %}<dt>{{ _('Software seen') }}</dt><dd class="small">{{ h.cpes | join(', ') }}</dd>{% endif %}
+              {% if h.cve_count %}<dt>{{ _('Potential CVEs') }}</dt><dd>{{ h.cve_count }} <span class="muted">({{ _('severity checked by NVD next') }})</span></dd>{% endif %}
+            </dl>
+            {% endif %}
+          </div>
+          {% endfor %}
+          <p class="muted small ev-note">{{ _('Passive check: data Shodan already collected, updated weekly. GeoThreatLens never connects to the vendor itself.') }}</p>
+        </details>
+        {% endif %}
         {% if key == 'tls' and d.evidence and d.evidence.endpoints %}
         <details class="evidence">
           <summary>{{ ngettext('Evidence: %(num)d endpoint tested', 'Evidence: %(num)d endpoints tested', d.evidence.endpoints | length) }}</summary>

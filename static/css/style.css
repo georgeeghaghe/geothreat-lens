@@ -465,3 +465,7 @@ h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.08; margin: 0 0 20p
 .lang-list a.on { color: var(--text); background: rgba(56,189,248,.12); }
 [dir="rtl"] .lang-list { right: auto; left: 0; }
 @media (max-width: 560px) { .lang-menu summary span { display: none; } }
+.port { display: inline-block; padding: 1px 8px; margin: 0 4px 4px 0; border-radius: 6px; font-size: .8rem; font-family: ui-monospace, Consolas, monospace; background: rgba(255,255,255,.06); border: 1px solid var(--line); }
+.port.risky { color: #fca5a5; border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.1); }
+.ev-note { padding: 0 14px 12px; margin: 0; }
+.port.minor { color: #fcd34d; border-color: rgba(245,158,11,.4); background: rgba(245,158,11,.08); }

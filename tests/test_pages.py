@@ -15,6 +15,10 @@ import unittest
 from unittest.mock import patch
 
 from collectors.common import result
+
+
+def fake_shodan(domain, session=None, resolver=None):
+    return result("shodan", "ports", 0, "Only expected services open (80, 443)", {"hosts": []})
 from i18n import LANGUAGES
 
 
@@ -60,6 +64,7 @@ class TestEveryPage(unittest.TestCase):
             with self.subTest(lang=code):
                 self.get_all(c, urls)
 
+    @patch("scanner.shodan.collect", side_effect=fake_shodan)
     @patch("scanner.ssllabs.collect", side_effect=slow_ssllabs)
     @patch("scanner.hibp.collect", side_effect=fake_hibp)
     def test_scan_pages_in_every_language(self, *_):

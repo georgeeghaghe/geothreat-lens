@@ -11,16 +11,17 @@ Runs in a background thread so the web page never freezes.
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from collectors import hibp, ssllabs
+from collectors import hibp, shodan, ssllabs
 from db import repository as repo
 
-# Sources live today. Phase 2 adds shodan, nvd and dehashed here.
-SOURCES = ["hibp", "ssllabs"]
+# Sources live today. NVD and DeHashed follow.
+SOURCES = ["hibp", "shodan", "ssllabs"]
 
 
 def _run(db_path, scan_id, domain, settings):
     jobs = {
         "hibp": lambda: hibp.collect(domain, settings["HIBP_USER_AGENT"]),
+        "shodan": lambda: shodan.collect(domain),
         "ssllabs": lambda: ssllabs.collect(domain, settings["SSLLABS_EMAIL"]),
     }
     try:

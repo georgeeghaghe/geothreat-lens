@@ -16,6 +16,10 @@ from unittest.mock import patch
 from collectors.common import result
 
 
+def fake_shodan(domain, session=None, resolver=None):
+    return result("shodan", "ports", 0, "Only expected services open (80, 443)", {"hosts": []})
+
+
 def fake_hibp(domain, user_agent=None):
     return result("hibp", "breach", 40, "1 breach, most recent 2026-01-01", {"breach_count": 1})
 
@@ -59,6 +63,7 @@ class TestScanFlow(unittest.TestCase):
         with patch("collectors.breach_watch.refresh_in_background"):
             return self.client.post("/scan", data=data)
 
+    @patch("scanner.shodan.collect", side_effect=fake_shodan)
     @patch("scanner.ssllabs.collect", side_effect=fake_ssllabs)
     @patch("scanner.hibp.collect", side_effect=fake_hibp)
     def test_scan_saves_real_vendor(self, *_):
@@ -67,8 +72,8 @@ class TestScanFlow(unittest.TestCase):
         scan_id = int(resp.headers["Location"].rstrip("/").split("/")[-1])
         s = self.wait_for(scan_id)
         self.assertEqual(s["status"], "complete")
-        # (40 + 5) / 2 = 22.5 x 1.25 x 1.15 = 32.3 -> 32
-        self.assertEqual(s["overall"], 32)
+        # (40 + 5 + 0) / 3 = 15 x (1.25 x 1.15 = 1.44) = 21.6 -> 22
+        self.assertEqual(s["overall"], 22)
 
         page = self.client.get(f"/vendors/{s['vendor_id']}").get_data(as_text=True)
         self.assertIn("acme.com", page)
@@ -79,6 +84,7 @@ class TestScanFlow(unittest.TestCase):
         listing = self.client.get("/vendors").get_data(as_text=True)
         self.assertNotIn("northwind-pay.example", listing)   # samples hidden once real data exists
 
+    @patch("scanner.shodan.collect", side_effect=fake_shodan)
     @patch("scanner.ssllabs.collect", side_effect=failing_ssllabs)
     @patch("scanner.hibp.collect", side_effect=fake_hibp)
     def test_one_failed_source_still_completes(self, *_):
