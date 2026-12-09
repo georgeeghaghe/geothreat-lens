@@ -1,21 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Vendors · GeoThreatLens∞{% endblock %}
+{% block title %}{{ _('Vendors') }} · GeoThreatLens∞{% endblock %}
 
 {% block content %}
 <section class="page-head">
   <div>
-    <p class="eyebrow">Vendor portfolio</p>
-    <h1 class="page-title">Your vendors</h1>
-    <p class="lead small">Every vendor you have assessed, re-scanned weekly. Click a vendor to see its scores, AI reports, monitoring and prediction.</p>
+    <p class="eyebrow">{{ _('Vendor portfolio') }}</p>
+    <h1 class="page-title">{{ _('Your vendors') }}</h1>
+    <p class="lead small">{{ _('Every vendor you have assessed, re-scanned weekly. Click a vendor to see its scores, AI reports, monitoring and prediction.') }}</p>
   </div>
-  <a class="btn" href="{{ url_for('index') }}">+ New assessment</a>
+  <a class="btn" href="{{ url_for('index') }}">+ {{ _('New assessment') }}</a>
 </section>
 
 {% if matches %}
 <section class="match-alert">
-  <b>⚠ {{ matches | length }} of your vendors appear{{ 's' if matches | length == 1 }} in a recent breach</b>
+  <b>⚠ {{ ngettext('%(num)d of your vendors appears in a recent breach', '%(num)d of your vendors appear in a recent breach', matches | length) }}</b>
   {% for m in matches %}
-  <p><span>{{ m.vendor }}</span> matches <a href="{{ m.url }}" target="_blank" rel="noopener">{{ m.title }}</a>, added {{ m.added_date | ago }}, {{ m.pwn_count | compact }} accounts.</p>
+  <p>{{ _('%(vendor)s matches %(breach)s, added %(when)s, %(count)s accounts.', vendor=('<span>'|safe ~ m.vendor ~ '</span>'|safe), breach=('<a href="'|safe ~ m.url ~ '" target="_blank" rel="noopener">'|safe ~ m.title ~ '</a>'|safe), when=m.added_date | ago, count=m.pwn_count | compact) }}</p>
   {% endfor %}
 </section>
 {% endif %}
@@ -23,23 +23,23 @@
 <section class="stats">
   {% set high = vendors | selectattr('level', 'equalto', 'high') | list %}
   {% set alerts = vendors | map(attribute='alerts') | sum(start=[]) %}
-  <div class="stat"><span>Vendors monitored</span><b>{{ vendors | length }}</b></div>
-  <div class="stat"><span>High risk</span><b class="t-high">{{ high | length }}</b></div>
-  <div class="stat"><span>Alerts this week</span><b class="t-medium">{{ alerts | length }}</b></div>
-  <div class="stat"><span>Average score</span><b>{{ ((vendors | sum(attribute='overall')) / (vendors | length)) | round | int }}</b></div>
+  <div class="stat"><span>{{ _('Vendors monitored') }}</span><b>{{ vendors | length }}</b></div>
+  <div class="stat"><span>{{ _('High risk') }}</span><b class="t-high">{{ high | length }}</b></div>
+  <div class="stat"><span>{{ _('Alerts this week') }}</span><b class="t-medium">{{ alerts | length }}</b></div>
+  <div class="stat"><span>{{ _('Average score') }}</span><b>{{ ((vendors | sum(attribute='overall')) / (vendors | length)) | round | int }}</b></div>
 </section>
 
 <section class="panel table-panel">
   <table class="vtable">
     <thead>
-      <tr><th>Vendor</th><th>Sector</th><th>Crown jewels</th><th>Risk score</th><th>Change</th><th>12-week trend</th><th>Last scan</th></tr>
+      <tr><th>{{ _('Vendor') }}</th><th>{{ _('Sector') }}</th><th>{{ _('Crown jewels') }}</th><th>{{ _('Risk score') }}</th><th>{{ _('Change') }}</th><th>{{ _('Trend') }}</th><th>{{ _('Last scan') }}</th></tr>
     </thead>
     <tbody>
       {% for v in vendors %}
       <tr onclick="location.href='{{ url_for('vendor_overview', vid=v.id) }}'">
         <td><a class="vlink" href="{{ url_for('vendor_overview', vid=v.id) }}">{{ v.domain }}</a></td>
-        <td>{{ v.sector }}</td>
-        <td>{% for c in v.crown_jewels %}<span class="tag">{{ c }}</span>{% endfor %}</td>
+        <td>{{ label(v.sector) }}</td>
+        <td>{% for c in v.crown_jewels %}<span class="tag">{{ label(c) }}</span>{% endfor %}</td>
         <td><span class="score-pill {{ v.level }}">{{ v.overall }}</span></td>
         <td class="delta {{ 'up' if v.delta > 0 else 'down' if v.delta < 0 else '' }}">
           {% if v.delta > 0 %}▲ {{ v.delta }}{% elif v.delta < 0 %}▼ {{ -v.delta }}{% else %}–{% endif %}
@@ -47,7 +47,7 @@
         <td>
           {% set pts = sparkline(v.history) %}
           {% if pts %}<svg class="spark {{ v.level }}" viewBox="0 0 120 32"><polyline points="{{ pts }}"/></svg>
-          {% else %}<span class="muted">New</span>{% endif %}
+          {% else %}<span class="muted">{{ _('New') }}</span>{% endif %}
         </td>
         <td class="muted">{{ v.last_scan }}</td>
       </tr>

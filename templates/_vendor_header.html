@@ -1,5 +1,5 @@
 {# Shared header for every vendor page: name, score ring, tabs and exports (Layer 4) #}
-<a class="back" href="{{ url_for('vendors') }}">← All vendors</a>
+<a class="back" href="{{ url_for('vendors') }}">← {{ _('All vendors') }}</a>
 
 <section class="vhead panel">
   <div class="ring {{ v.level }}" style="--p: {{ v.overall }}">
@@ -8,22 +8,22 @@
   <div class="vhead-info">
     <h1 class="page-title">{{ v.domain }}</h1>
     <div class="meta">
-      <span class="tag">{{ v.sector }}</span>
-      {% for c in v.crown_jewels %}<span class="tag">{{ c }}</span>{% endfor %}
-      <span class="risk-label {{ v.level }}">{{ v.level | capitalize }} risk</span>
-      {% if v.delta %}<span class="delta {{ 'up' if v.delta > 0 else 'down' }}">{{ '▲' if v.delta > 0 else '▼' }} {{ v.delta | abs }} since last week</span>{% endif %}
+      <span class="tag">{{ label(v.sector) }}</span>
+      {% for c in v.crown_jewels %}<span class="tag">{{ label(c) }}</span>{% endfor %}
+      <span class="risk-label {{ v.level }}">{{ risk_label(v.level) }}</span>
+      {% if v.delta %}<span class="delta {{ 'up' if v.delta > 0 else 'down' }}">{{ '▲' if v.delta > 0 else '▼' }} {{ _('%(n)s since last scan', n=v.delta | abs) }}</span>{% endif %}
     </div>
-    <p class="muted small">Last scan {{ v.last_scan }} · {{ v.scan_count }} scan{{ 's' if v.scan_count != 1 }} on record</p>
+    <p class="muted small">{{ _('Last scan %(date)s', date=v.last_scan) }} · {{ ngettext('%(num)d scan on record', '%(num)d scans on record', v.scan_count) }}</p>
   </div>
   <div class="exports">
-    <button class="btn ghost" disabled title="PDF report arrives in Phase 3">PDF report <em>Phase 3</em></button>
-    <a class="btn ghost" href="{{ url_for('vendor_json', vid=v.id) }}">JSON export</a>
+    <button class="btn ghost" disabled title="{{ _('PDF report arrives in Phase 3') }}">{{ _('PDF report') }} <em>{{ _('Phase 3') }}</em></button>
+    <a class="btn ghost" href="{{ url_for('vendor_json', vid=v.id) }}">{{ _('JSON export') }}</a>
   </div>
 </section>
 
 <nav class="tabs">
-  <a href="{{ url_for('vendor_overview', vid=v.id) }}" class="{{ 'on' if tab == 'overview' }}">Overview</a>
-  <a href="{{ url_for('vendor_reports', vid=v.id) }}" class="{{ 'on' if tab == 'reports' }}">AI reports</a>
-  <a href="{{ url_for('vendor_monitoring', vid=v.id) }}" class="{{ 'on' if tab == 'monitoring' }}">Monitoring{% if v.alerts %} <i class="dot"></i>{% endif %}</a>
-  <a href="{{ url_for('vendor_prediction', vid=v.id) }}" class="{{ 'on' if tab == 'prediction' }}">Prediction</a>
+  <a href="{{ url_for('vendor_overview', vid=v.id) }}" class="{{ 'on' if tab == 'overview' }}">{{ _('Overview') }}</a>
+  <a href="{{ url_for('vendor_reports', vid=v.id) }}" class="{{ 'on' if tab == 'reports' }}">{{ _('AI reports') }}</a>
+  <a href="{{ url_for('vendor_monitoring', vid=v.id) }}" class="{{ 'on' if tab == 'monitoring' }}">{{ _('Monitoring') }}{% if v.alerts %} <i class="dot"></i>{% endif %}</a>
+  <a href="{{ url_for('vendor_prediction', vid=v.id) }}" class="{{ 'on' if tab == 'prediction' }}">{{ _('Prediction') }}</a>
 </nav>

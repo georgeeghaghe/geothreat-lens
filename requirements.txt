@@ -1,16 +1,7 @@
-APScheduler==3.11.3
-blinker==1.9.0
-certifi==2026.11.20
-charset-normalizer==3.5.3
-click==8.5.1
-Flask==3.1.3
-idna==3.21
-itsdangerous==2.2.0
-Jinja2==3.1.6
-MarkupSafe==3.0.4
-python-dotenv==1.2.4
-requests==2.34.2
-tzdata==2026.6
-tzlocal==5.4.5
-urllib3==2.8.0
-Werkzeug==3.1.9
+# GeoThreatLens∞ dependencies (Windows, macOS and Linux)
+Flask>=3.0,<4
+Flask-Babel>=4.0,<5
+python-dotenv>=1.0,<2
+requests>=2.31,<3
+APScheduler>=3.10,<4
+waitress>=3.0,<4

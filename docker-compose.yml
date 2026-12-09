@@ -1,0 +1,18 @@
+# GeoThreatLens∞ with Docker:  docker compose up -d   then open http://localhost:5000
+services:
+  geothreatlens:
+    build: .
+    image: geothreatlens:latest
+    ports:
+      - "127.0.0.1:5000:5000"        # only reachable from this computer
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - geothreat-data:/data         # scans survive restarts and updates
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets the app reach Ollama running on this computer
+    restart: unless-stopped
+
+volumes:
+  geothreat-data:

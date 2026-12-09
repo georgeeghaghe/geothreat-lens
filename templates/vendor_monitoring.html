@@ -1,36 +1,36 @@
 {% extends "base.html" %}
-{% block title %}Monitoring · {{ v.domain }} · GeoThreatLens∞{% endblock %}
+{% block title %}{{ _('Monitoring') }} · {{ v.domain }} · GeoThreatLens∞{% endblock %}
 
 {% block content %}
 {% include "_vendor_header.html" %}
 
 <div class="grid-2 wide-left">
   <section class="panel">
-    <h2 class="panel-title">Score history</h2>
-    <p class="muted small">Weekly re-scans by APScheduler. An alert fires when the score moves more than 10 points.</p>
+    <h2 class="panel-title">{{ _('Score history') }}</h2>
+    <p class="muted small">{{ _('Weekly automatic re-scans. An alert fires when the score moves more than 10 points.') }}</p>
     <div class="chart-box"><canvas id="historyChart"></canvas></div>
   </section>
 
   <section class="panel">
-    <h2 class="panel-title">Alerts</h2>
+    <h2 class="panel-title">{{ _('Alerts') }}</h2>
     {% if v.alerts %}
       {% for a in v.alerts %}
       <div class="alert">
-        <b>▲ {{ a.change }} points</b>
+        <b>▲ {{ ngettext('%(num)d point', '%(num)d points', a.change) }}</b>
         <span class="muted small">{{ a.date }}</span>
         <p>{{ a.text }}</p>
       </div>
       {% endfor %}
     {% else %}
-      <p class="empty">No alerts. The score has stayed within 10 points week to week.</p>
+      <p class="empty">{{ _('No alerts. The score has stayed within 10 points between scans.') }}</p>
     {% endif %}
 
-    <h3 class="sub">Schedule</h3>
+    <h3 class="sub">{{ _('Schedule') }}</h3>
     <ul class="kv">
-      <li><span>Re-scan</span><b>Every Monday</b></li>
-      <li><span>Alert threshold</span><b>± 10 points</b></li>
-      <li><span>Alert email</span><b>{{ 'On file' if v.alert_email else 'Not set' }}</b></li>
-      <li><span>Scans stored</span><b>{{ v.scan_count }}</b></li>
+      <li><span>{{ _('Re-scan') }}</span><b>{{ _('Every Monday') }}</b></li>
+      <li><span>{{ _('Alert threshold') }}</span><b>± 10 {{ _('points') }}</b></li>
+      <li><span>{{ _('Alert email') }}</span><b>{{ _('On file') if v.alert_email else _('Not set') }}</b></li>
+      <li><span>{{ _('Scans stored') }}</span><b>{{ v.scan_count }}</b></li>
     </ul>
   </section>
 </div>
@@ -40,6 +40,6 @@
 <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 <script>
-  historyChart('historyChart', {{ v.history | tojson }});
+  historyChart('historyChart', {{ v.history | tojson }}, {{ {'score': _('Risk score')} | tojson }}, {{ current_lang | tojson }});
 </script>
 {% endblock %}

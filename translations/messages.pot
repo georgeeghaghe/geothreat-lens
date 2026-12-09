@@ -1,0 +1,884 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-09 23:08+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: app.py:64
+msgid "today"
+msgstr ""
+
+#: app.py:66
+msgid "yesterday"
+msgstr ""
+
+#: app.py:68
+#, python-format
+msgid "%(num)d day ago"
+msgid_plural "%(num)d days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app.py:69
+#, python-format
+msgid "%(num)d month ago"
+msgid_plural "%(num)d months ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app.py:137
+msgid "Enter a valid vendor domain, for example acmecorp.com"
+msgstr ""
+
+#: app.py:142
+msgid "That alert email does not look valid"
+msgstr ""
+
+#: i18n.py:38
+msgid "Fintech"
+msgstr ""
+
+#: i18n.py:38
+msgid "Healthcare"
+msgstr ""
+
+#: i18n.py:38
+msgid "Government"
+msgstr ""
+
+#: i18n.py:38
+msgid "Retail"
+msgstr ""
+
+#: i18n.py:38
+msgid "Energy"
+msgstr ""
+
+#: i18n.py:39
+msgid "Education"
+msgstr ""
+
+#: i18n.py:39
+msgid "Other"
+msgstr ""
+
+#: i18n.py:41
+msgid "PII"
+msgstr ""
+
+#: i18n.py:41
+msgid "Payments"
+msgstr ""
+
+#: i18n.py:41
+msgid "IP"
+msgstr ""
+
+#: i18n.py:43 templates/scan_progress.html:5
+msgid "Breach history"
+msgstr ""
+
+#: i18n.py:43
+msgid "Exposed services"
+msgstr ""
+
+#: i18n.py:43 templates/scan_progress.html:6
+msgid "TLS configuration"
+msgstr ""
+
+#: i18n.py:44
+msgid "Known vulnerabilities"
+msgstr ""
+
+#: i18n.py:44
+msgid "Leaked credentials"
+msgstr ""
+
+#: i18n.py:46
+msgid "Collector arrives in Phase 2"
+msgstr ""
+
+#: i18n.py:46
+msgid "No result"
+msgstr ""
+
+#: i18n.py:50
+msgid "Low risk"
+msgstr ""
+
+#: i18n.py:51
+msgid "Medium risk"
+msgstr ""
+
+#: i18n.py:52 templates/vendors.html:27
+msgid "High risk"
+msgstr ""
+
+#: i18n.py:53
+msgid "Not scored yet"
+msgstr ""
+
+#: templates/404.html:2
+msgid "Not found"
+msgstr ""
+
+#: templates/404.html:6
+msgid "Page not found"
+msgstr ""
+
+#: templates/404.html:7
+msgid "That vendor or page does not exist."
+msgstr ""
+
+#: templates/404.html:8
+msgid "Back to vendors"
+msgstr ""
+
+#: templates/_vendor_header.html:2
+msgid "All vendors"
+msgstr ""
+
+#: templates/_vendor_header.html:14
+#, python-format
+msgid "%(n)s since last scan"
+msgstr ""
+
+#: templates/_vendor_header.html:16
+#, python-format
+msgid "Last scan %(date)s"
+msgstr ""
+
+#: templates/_vendor_header.html:16
+#, python-format
+msgid "%(num)d scan on record"
+msgid_plural "%(num)d scans on record"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/_vendor_header.html:19
+msgid "PDF report arrives in Phase 3"
+msgstr ""
+
+#: templates/_vendor_header.html:19
+msgid "PDF report"
+msgstr ""
+
+#: templates/_vendor_header.html:19 templates/vendor_reports.html:13
+msgid "Phase 3"
+msgstr ""
+
+#: templates/_vendor_header.html:20
+msgid "JSON export"
+msgstr ""
+
+#: templates/_vendor_header.html:25
+msgid "Overview"
+msgstr ""
+
+#: templates/_vendor_header.html:26 templates/vendor_reports.html:2
+msgid "AI reports"
+msgstr ""
+
+#: templates/_vendor_header.html:27 templates/vendor_monitoring.html:2
+msgid "Monitoring"
+msgstr ""
+
+#: templates/_vendor_header.html:28 templates/vendor_prediction.html:2
+msgid "Prediction"
+msgstr ""
+
+#: templates/base.html:9
+msgid "Open-source, local-first vendor risk intelligence."
+msgstr ""
+
+#: templates/base.html:45 templates/base.html:84 templates/index.html:20
+#: templates/vendors.html:11
+msgid "New assessment"
+msgstr ""
+
+#: templates/base.html:46 templates/vendors.html:2
+msgid "Vendors"
+msgstr ""
+
+#: templates/base.html:47 templates/base.html:86 templates/index.html:100
+msgid "How it works"
+msgstr ""
+
+#: templates/base.html:49
+msgid "Language"
+msgstr ""
+
+#: templates/base.html:65
+msgid ""
+"Sample data. These fictional vendors show how each page will look; your "
+"first real scan replaces them."
+msgstr ""
+
+#: templates/base.html:79
+msgid ""
+"Open-source vendor risk intelligence. Local-first: your scans stay on "
+"your machine."
+msgstr ""
+
+#: templates/base.html:83
+msgid "Product"
+msgstr ""
+
+#: templates/base.html:85 templates/vendors.html:7
+msgid "Vendor portfolio"
+msgstr ""
+
+#: templates/base.html:87
+msgid "System status"
+msgstr ""
+
+#: templates/base.html:91
+msgid "Resources"
+msgstr ""
+
+#: templates/base.html:92
+msgid "Source code"
+msgstr ""
+
+#: templates/base.html:93
+msgid "Architecture"
+msgstr ""
+
+#: templates/base.html:94
+msgid "Report an issue"
+msgstr ""
+
+#: templates/base.html:98
+msgid "Project"
+msgstr ""
+
+#: templates/base.html:99
+msgid "MIT Licence"
+msgstr ""
+
+#: templates/base.html:100
+msgid "No login. No tracking."
+msgstr ""
+
+#: templates/base.html:101
+msgid "Public OSINT sources only."
+msgstr ""
+
+#: templates/base.html:106
+msgid "Open source under the MIT Licence."
+msgstr ""
+
+#: templates/base.html:107
+msgid "Local instance"
+msgstr ""
+
+#: templates/index.html:6
+msgid "Open source"
+msgstr ""
+
+#: templates/index.html:6
+msgid "Local-first"
+msgstr ""
+
+#: templates/index.html:6
+msgid "Free"
+msgstr ""
+
+#: templates/index.html:7
+msgid "Know your vendor's risk"
+msgstr ""
+
+#: templates/index.html:7
+msgid "before it becomes yours."
+msgstr ""
+
+#: templates/index.html:9
+msgid ""
+"GeoThreatLens∞ scores a vendor's security posture from public OSINT, "
+"weights it by what matters to your business, and explains it for "
+"engineers, executives and procurement."
+msgstr ""
+
+#: templates/index.html:12
+msgid "OSINT sources"
+msgstr ""
+
+#: templates/index.html:13
+msgid "audience reports"
+msgstr ""
+
+#: templates/index.html:14
+msgid "PDF and JSON export"
+msgstr ""
+
+#: templates/index.html:21
+msgid "Live OSINT"
+msgstr ""
+
+#: templates/index.html:26
+msgid "Vendor domain"
+msgstr ""
+
+#: templates/index.html:29 templates/vendors.html:35
+msgid "Sector"
+msgstr ""
+
+#: templates/index.html:34 templates/vendors.html:35
+msgid "Crown jewels"
+msgstr ""
+
+#: templates/index.html:44 templates/vendor_monitoring.html:32
+msgid "Alert email"
+msgstr ""
+
+#: templates/index.html:44
+msgid "optional"
+msgstr ""
+
+#: templates/index.html:46
+msgid "Only used if the weekly score moves by more than 10 points."
+msgstr ""
+
+#: templates/index.html:49
+msgid "Assess vendor"
+msgstr ""
+
+#: templates/index.html:58
+msgid "Breach watch"
+msgstr ""
+
+#: templates/index.html:59
+msgid "Latest breaches"
+msgstr ""
+
+#: templates/index.html:60
+msgid ""
+"The five most recent breaches added to Have I Been Pwned. If one matches "
+"a vendor you monitor, it is flagged on your Vendors page."
+msgstr ""
+
+#: templates/index.html:62
+#, python-format
+msgid "Updated %(when)s"
+msgstr ""
+
+#: templates/index.html:73
+#, python-format
+msgid "Added %(when)s"
+msgstr ""
+
+#: templates/index.html:77
+#, python-format
+msgid "Breached %(date)s"
+msgstr ""
+
+#: templates/index.html:78
+msgid "accounts"
+msgstr ""
+
+#: templates/index.html:79
+msgid "Unverified"
+msgstr ""
+
+#: templates/index.html:83
+#, python-format
+msgid "+%(n)s more"
+msgstr ""
+
+#: templates/index.html:92
+msgid ""
+"No breach data saved yet. It downloads automatically when this computer "
+"is online; refresh the page in a moment."
+msgstr ""
+
+#: templates/index.html:96
+#, python-format
+msgid ""
+"Breach data from %(hibp)s, licensed under %(licence)s. Saved locally and "
+"refreshed once a day."
+msgstr ""
+
+#: templates/index.html:104
+msgid "Collect"
+msgstr ""
+
+#: templates/index.html:105
+msgid ""
+"Breach history, open ports, TLS grade, known CVEs and leaked credential "
+"indicators, queried in parallel."
+msgstr ""
+
+#: templates/index.html:109
+msgid "Score"
+msgstr ""
+
+#: templates/index.html:110
+msgid ""
+"Five dimensions from 0 to 100, multiplied by your sector and crown jewels"
+" into one business risk score."
+msgstr ""
+
+#: templates/index.html:114
+msgid "Explain"
+msgstr ""
+
+#: templates/index.html:115
+msgid ""
+"Technical findings, an executive summary, procurement questions and a "
+"numbered remediation list."
+msgstr ""
+
+#: templates/index.html:119
+msgid "Monitor"
+msgstr ""
+
+#: templates/index.html:120
+msgid ""
+"Weekly re-scans with an alert when the score shifts, and trend prediction"
+" once history builds up."
+msgstr ""
+
+#: templates/scan_progress.html:2
+#, python-format
+msgid "Scanning %(domain)s"
+msgstr ""
+
+#: templates/scan_progress.html:14
+msgid "Live assessment"
+msgstr ""
+
+#: templates/scan_progress.html:16
+msgid ""
+"Querying public OSINT sources in parallel. SSL Labs usually needs 1 to 3 "
+"minutes."
+msgstr ""
+
+#: templates/scan_progress.html:26
+msgid "Running…"
+msgstr ""
+
+#: templates/scan_progress.html:31
+msgid "Arrive in Phase 2"
+msgstr ""
+
+#: templates/scan_progress.html:43
+msgid "Done. Opening the vendor page…"
+msgstr ""
+
+#: templates/scan_progress.html:43
+msgid "No source returned a score. Check the messages above and try again."
+msgstr ""
+
+#: templates/scan_progress.html:43
+#, python-format
+msgid "%(secs)s seconds elapsed"
+msgstr ""
+
+#: templates/vendor_monitoring.html:9
+msgid "Score history"
+msgstr ""
+
+#: templates/vendor_monitoring.html:10
+msgid ""
+"Weekly automatic re-scans. An alert fires when the score moves more than "
+"10 points."
+msgstr ""
+
+#: templates/vendor_monitoring.html:15
+msgid "Alerts"
+msgstr ""
+
+#: templates/vendor_monitoring.html:19
+#, python-format
+msgid "%(num)d point"
+msgid_plural "%(num)d points"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/vendor_monitoring.html:25
+msgid "No alerts. The score has stayed within 10 points between scans."
+msgstr ""
+
+#: templates/vendor_monitoring.html:28
+msgid "Schedule"
+msgstr ""
+
+#: templates/vendor_monitoring.html:30
+msgid "Re-scan"
+msgstr ""
+
+#: templates/vendor_monitoring.html:30
+msgid "Every Monday"
+msgstr ""
+
+#: templates/vendor_monitoring.html:31
+msgid "Alert threshold"
+msgstr ""
+
+#: templates/vendor_monitoring.html:31
+msgid "points"
+msgstr ""
+
+#: templates/vendor_monitoring.html:32
+msgid "On file"
+msgstr ""
+
+#: templates/vendor_monitoring.html:32
+msgid "Not set"
+msgstr ""
+
+#: templates/vendor_monitoring.html:33
+msgid "Scans stored"
+msgstr ""
+
+#: templates/vendor_monitoring.html:43 templates/vendors.html:35
+msgid "Risk score"
+msgstr ""
+
+#: templates/vendor_overview.html:9
+msgid "Risk dimensions"
+msgstr ""
+
+#: templates/vendor_overview.html:10
+msgid "Each source scored 0 to 100. Higher means more risk."
+msgstr ""
+
+#: templates/vendor_overview.html:24
+#, python-format
+msgid "Evidence: %(num)d endpoint tested"
+msgid_plural "Evidence: %(num)d endpoints tested"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/vendor_overview.html:31
+#, python-format
+msgid "would be %(grade)s with a trusted certificate"
+msgstr ""
+
+#: templates/vendor_overview.html:35
+msgid "Certificate for"
+msgstr ""
+
+#: templates/vendor_overview.html:35 templates/vendor_overview.html:36
+#: templates/vendor_overview.html:37
+msgid "unknown"
+msgstr ""
+
+#: templates/vendor_overview.html:36
+msgid "Issued by"
+msgstr ""
+
+#: templates/vendor_overview.html:37
+msgid "Expires"
+msgstr ""
+
+#: templates/vendor_overview.html:37
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/vendor_overview.html:38
+msgid "Trusted"
+msgstr ""
+
+#: templates/vendor_overview.html:38
+msgid "Yes"
+msgstr ""
+
+#: templates/vendor_overview.html:38
+msgid "No"
+msgstr ""
+
+#: templates/vendor_overview.html:39
+msgid "Key"
+msgstr ""
+
+#: templates/vendor_overview.html:42
+msgid "Protocols"
+msgstr ""
+
+#: templates/vendor_overview.html:42
+msgid "weak"
+msgstr ""
+
+#: templates/vendor_overview.html:53
+msgid "Business impact"
+msgstr ""
+
+#: templates/vendor_overview.html:54
+msgid ""
+"The same technical findings matter more when the vendor touches what you "
+"value most."
+msgstr ""
+
+#: templates/vendor_overview.html:56
+msgid "Technical score"
+msgstr ""
+
+#: templates/vendor_overview.html:56
+#, python-format
+msgid "average of %(num)d scored dimension"
+msgid_plural "average of %(num)d scored dimensions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/vendor_overview.html:58
+msgid "Sector weight"
+msgstr ""
+
+#: templates/vendor_overview.html:60
+msgid "Crown jewel weight"
+msgstr ""
+
+#: templates/vendor_overview.html:60
+msgid "None selected"
+msgstr ""
+
+#: templates/vendor_overview.html:61 templates/vendor_reports.html:38
+msgid "Business risk"
+msgstr ""
+
+#: templates/vendor_overview.html:61
+msgid "capped at 100"
+msgstr ""
+
+#: templates/vendor_overview.html:64
+msgid "Quick read"
+msgstr ""
+
+#: templates/vendor_overview.html:67
+msgid "Read all four AI reports"
+msgstr ""
+
+#: templates/vendor_overview.html:69
+#, python-format
+msgid ""
+"The AI executive summary appears here from Phase 3. Until then the score "
+"covers the %(num)d source collected so far."
+msgid_plural ""
+"The AI executive summary appears here from Phase 3. Until then the score "
+"covers the %(num)d sources collected so far."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/vendor_overview.html:74
+msgid "Re-scan now"
+msgstr ""
+
+#: templates/vendor_prediction.html:12
+msgid "30-day risk trajectory"
+msgstr ""
+
+#: templates/vendor_prediction.html:13
+msgid "Solid line: weekly history. Dotted line: predicted score."
+msgstr ""
+
+#: templates/vendor_prediction.html:15
+#, python-format
+msgid "Confidence %(pct)s%%"
+msgstr ""
+
+#: templates/vendor_prediction.html:21
+msgid "Model output"
+msgstr ""
+
+#: templates/vendor_prediction.html:23
+msgid "Score today"
+msgstr ""
+
+#: templates/vendor_prediction.html:24
+msgid "Predicted in 30 days"
+msgstr ""
+
+#: templates/vendor_prediction.html:25 templates/vendor_reports.html:39
+#: templates/vendors.html:35
+msgid "Trend"
+msgstr ""
+
+#: templates/vendor_prediction.html:25
+msgid "week"
+msgstr ""
+
+#: templates/vendor_prediction.html:26
+msgid "Model"
+msgstr ""
+
+#: templates/vendor_prediction.html:26
+msgid "Linear regression"
+msgstr ""
+
+#: templates/vendor_prediction.html:29
+msgid "Anomaly detection"
+msgstr ""
+
+#: templates/vendor_prediction.html:31
+msgid "Anomaly detected"
+msgstr ""
+
+#: templates/vendor_prediction.html:33
+msgid "No anomaly. Recent changes match this vendor's normal pattern."
+msgstr ""
+
+#: templates/vendor_prediction.html:35
+msgid "Isolation forest over weekly score changes."
+msgstr ""
+
+#: templates/vendor_prediction.html:43
+msgid "Monitoring active, insufficient data yet"
+msgstr ""
+
+#: templates/vendor_prediction.html:44
+#, python-format
+msgid ""
+"Prediction unlocks after %(needed)s weekly scans. This vendor has "
+"%(have)s."
+msgstr ""
+
+#: templates/vendor_prediction.html:46
+#, python-format
+msgid "%(num)d more week of history needed"
+msgid_plural "%(num)d more weeks of history needed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/vendor_prediction.html:56
+msgid "History"
+msgstr ""
+
+#: templates/vendor_prediction.html:56
+msgid "Predicted"
+msgstr ""
+
+#: templates/vendor_reports.html:10
+msgid "AI narrative"
+msgstr ""
+
+#: templates/vendor_reports.html:11
+msgid ""
+"One scan, four audiences. Written by your chosen AI from the evidence on "
+"the Overview tab."
+msgstr ""
+
+#: templates/vendor_reports.html:18
+msgid "AI reports arrive in Phase 3"
+msgstr ""
+
+#: templates/vendor_reports.html:19
+msgid ""
+"Your chosen AI will turn this vendor's findings into a technical report, "
+"an executive summary, procurement questions and a remediation list."
+msgstr ""
+
+#: templates/vendor_reports.html:23
+msgid "Technical"
+msgstr ""
+
+#: templates/vendor_reports.html:24
+msgid "Executive summary"
+msgstr ""
+
+#: templates/vendor_reports.html:25
+msgid "Procurement"
+msgstr ""
+
+#: templates/vendor_reports.html:26
+msgid "Remediation"
+msgstr ""
+
+#: templates/vendor_reports.html:30
+msgid "For security engineers"
+msgstr ""
+
+#: templates/vendor_reports.html:35
+msgid "For the board and leadership"
+msgstr ""
+
+#: templates/vendor_reports.html:39
+msgid "Worsening"
+msgstr ""
+
+#: templates/vendor_reports.html:39
+msgid "Improving"
+msgstr ""
+
+#: templates/vendor_reports.html:39
+msgid "Stable"
+msgstr ""
+
+#: templates/vendor_reports.html:40
+msgid "Data at stake"
+msgstr ""
+
+#: templates/vendor_reports.html:45
+msgid "Questions to ask the vendor"
+msgstr ""
+
+#: templates/vendor_reports.html:50
+msgid "Priority actions"
+msgstr ""
+
+#: templates/vendors.html:8
+msgid "Your vendors"
+msgstr ""
+
+#: templates/vendors.html:9
+msgid ""
+"Every vendor you have assessed, re-scanned weekly. Click a vendor to see "
+"its scores, AI reports, monitoring and prediction."
+msgstr ""
+
+#: templates/vendors.html:16
+#, python-format
+msgid "%(num)d of your vendors appears in a recent breach"
+msgid_plural "%(num)d of your vendors appear in a recent breach"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/vendors.html:18
+#, python-format
+msgid "%(vendor)s matches %(breach)s, added %(when)s, %(count)s accounts."
+msgstr ""
+
+#: templates/vendors.html:26
+msgid "Vendors monitored"
+msgstr ""
+
+#: templates/vendors.html:28
+msgid "Alerts this week"
+msgstr ""
+
+#: templates/vendors.html:29
+msgid "Average score"
+msgstr ""
+
+#: templates/vendors.html:35
+msgid "Vendor"
+msgstr ""
+
+#: templates/vendors.html:35
+msgid "Change"
+msgstr ""
+
+#: templates/vendors.html:35
+msgid "Last scan"
+msgstr ""
+
+#: templates/vendors.html:50
+msgid "New"
+msgstr ""
+

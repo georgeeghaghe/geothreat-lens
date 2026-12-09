@@ -6,40 +6,40 @@
 
 <div class="grid-2">
   <section class="panel">
-    <h2 class="panel-title">Risk dimensions</h2>
-    <p class="muted small">Each source scored 0 to 100. Higher means more risk.</p>
+    <h2 class="panel-title">{{ _('Risk dimensions') }}</h2>
+    <p class="muted small">{{ _('Each source scored 0 to 100. Higher means more risk.') }}</p>
     <div class="dims">
-      {% for key, label, source in dimensions %}
+      {% for key, dim_label, source in dimensions %}
       {% set d = v.dimensions[key] %}
       <div class="dim">
         <div class="dim-top">
-          <span><b>{{ label }}</b> <em>{{ source }}</em></span>
+          <span><b>{{ label(dim_label) }}</b> <em>{{ source }}</em></span>
           {% if d.score is none %}<span class="score-pill pending">–</span>
           {% else %}<span class="score-pill {{ risk_level(d.score) }}">{{ d.score | round | int }}</span>{% endif %}
         </div>
         <div class="bar">{% if d.score is not none %}<i class="{{ risk_level(d.score) }}" style="width: {{ [d.score, 2] | max }}%"></i>{% endif %}</div>
-        <p class="finding {{ 'pending' if d.pending }}">{{ d.finding }}</p>
+        <p class="finding {{ 'pending' if d.pending }}">{{ label(d.finding) }}</p>
         {% if key == 'tls' and d.evidence and d.evidence.endpoints %}
         <details class="evidence">
-          <summary>Evidence: {{ d.evidence.endpoints | length }} endpoint{{ 's' if d.evidence.endpoints | length != 1 }} tested</summary>
+          <summary>{{ ngettext('Evidence: %(num)d endpoint tested', 'Evidence: %(num)d endpoints tested', d.evidence.endpoints | length) }}</summary>
           {% for e in d.evidence.endpoints %}
           {% set c = e.certificate or {} %}
           <div class="ev-endpoint">
             <div class="ev-head">
               <span class="score-pill {{ 'low' if e.grade in ['A+','A','A-'] else 'medium' if e.grade in ['B','C'] else 'high' }}">{{ e.grade }}</span>
               <b>{{ e.ip_version }}</b> <code>{{ e.ip }}</code>
-              {% if e.grade_ignoring_trust and e.grade_ignoring_trust != e.grade %}<span class="muted small">would be {{ e.grade_ignoring_trust }} with a trusted certificate</span>{% endif %}
+              {% if e.grade_ignoring_trust and e.grade_ignoring_trust != e.grade %}<span class="muted small">{{ _('would be %(grade)s with a trusted certificate', grade=e.grade_ignoring_trust) }}</span>{% endif %}
             </div>
             {% if c %}
             <dl>
-              <dt>Certificate for</dt><dd>{{ c.subject or 'unknown' }}</dd>
-              <dt>Issued by</dt><dd>{{ c.issuer or 'unknown' }}</dd>
-              <dt>Expires</dt><dd>{{ c.expires or 'unknown' }}{% if c.days_left is not none %} <span class="muted">({{ c.days_left }} days)</span>{% endif %}</dd>
-              <dt>Trusted</dt><dd class="{{ 't-low' if c.trusted else 't-high' }}">{{ 'Yes' if c.trusted else 'No' }}{% if c.issues %}: {{ c.issues | join(', ') }}{% endif %}{% if c.trust_errors %} ({{ c.trust_errors | join('; ') }}){% endif %}</dd>
-              {% if c.key %}<dt>Key</dt><dd>{{ c.key }}{% if c.signature %}, {{ c.signature }}{% endif %}</dd>{% endif %}
+              <dt>{{ _('Certificate for') }}</dt><dd>{{ c.subject or _('unknown') }}</dd>
+              <dt>{{ _('Issued by') }}</dt><dd>{{ c.issuer or _('unknown') }}</dd>
+              <dt>{{ _('Expires') }}</dt><dd>{{ c.expires or _('unknown') }}{% if c.days_left is not none %} <span class="muted">({{ ngettext('%(num)d day', '%(num)d days', c.days_left) }})</span>{% endif %}</dd>
+              <dt>{{ _('Trusted') }}</dt><dd class="{{ 't-low' if c.trusted else 't-high' }}">{{ _('Yes') if c.trusted else _('No') }}{% if c.issues %}: {{ c.issues | join(', ') }}{% endif %}{% if c.trust_errors %} ({{ c.trust_errors | join('; ') }}){% endif %}</dd>
+              {% if c.key %}<dt>{{ _('Key') }}</dt><dd>{{ c.key }}{% if c.signature %}, {{ c.signature }}{% endif %}</dd>{% endif %}
             </dl>
             {% endif %}
-            {% if e.protocols %}<p class="muted small">Protocols: {{ e.protocols | join(', ') }}{% if e.weak_protocols %} <span class="t-high">(weak: {{ e.weak_protocols | join(', ') }})</span>{% endif %}</p>{% endif %}
+            {% if e.protocols %}<p class="muted small">{{ _('Protocols') }}: {{ e.protocols | join(', ') }}{% if e.weak_protocols %} <span class="t-high">({{ _('weak') }}: {{ e.weak_protocols | join(', ') }})</span>{% endif %}</p>{% endif %}
           </div>
           {% endfor %}
         </details>
@@ -50,28 +50,28 @@
   </section>
 
   <section class="panel">
-    <h2 class="panel-title">Business impact</h2>
-    <p class="muted small">The same technical findings matter more when the vendor touches what you value most.</p>
+    <h2 class="panel-title">{{ _('Business impact') }}</h2>
+    <p class="muted small">{{ _('The same technical findings matter more when the vendor touches what you value most.') }}</p>
     <div class="formula">
-      <div><span>Technical score</span><b>{{ v.base_score }}</b><em>average of {{ v.scored_dimensions or 5 }} scored dimension{{ 's' if (v.scored_dimensions or 5) != 1 }}</em></div>
+      <div><span>{{ _('Technical score') }}</span><b>{{ v.base_score }}</b><em>{{ ngettext('average of %(num)d scored dimension', 'average of %(num)d scored dimensions', v.scored_dimensions or 5) }}</em></div>
       <div class="op">×</div>
-      <div><span>Sector weight</span><b>{{ v.sector_weight }}</b><em>{{ v.sector }}</em></div>
+      <div><span>{{ _('Sector weight') }}</span><b>{{ v.sector_weight }}</b><em>{{ label(v.sector) }}</em></div>
       <div class="op">×</div>
-      <div><span>Crown jewel weight</span><b>{{ v.crown_weight }}</b><em>{{ v.crown_jewels | join(', ') }}</em></div>
-      <div class="result {{ v.level }}"><span>Business risk</span><b>{{ v.overall }}</b><em>capped at 100</em></div>
+      <div><span>{{ _('Crown jewel weight') }}</span><b>{{ v.crown_weight }}</b><em>{{ v.crown_jewels | map('label') | join(', ') if v.crown_jewels else _('None selected') }}</em></div>
+      <div class="result {{ v.level }}"><span>{{ _('Business risk') }}</span><b>{{ v.overall }}</b><em>{{ _('capped at 100') }}</em></div>
     </div>
 
-    <h3 class="sub">Quick read</h3>
+    <h3 class="sub">{{ _('Quick read') }}</h3>
     {% if v.reports %}
     <p class="exec-snippet">{{ v.reports.executive }}</p>
-    <a class="link" href="{{ url_for('vendor_reports', vid=v.id) }}">Read all four AI reports →</a>
+    <a class="link" href="{{ url_for('vendor_reports', vid=v.id) }}">{{ _('Read all four AI reports') }} →</a>
     {% else %}
-    <p class="exec-snippet muted">The GPT-4o executive summary appears here from Phase 3. Until then the score covers the {{ v.scored_dimensions }} source{{ 's' if v.scored_dimensions != 1 }} collected so far.</p>
+    <p class="exec-snippet muted">{{ ngettext('The AI executive summary appears here from Phase 3. Until then the score covers the %(num)d source collected so far.', 'The AI executive summary appears here from Phase 3. Until then the score covers the %(num)d sources collected so far.', v.scored_dimensions) }}</p>
     <form method="post" action="{{ url_for('scan') }}">
       <input type="hidden" name="domain" value="{{ v.domain }}">
       <input type="hidden" name="sector" value="{{ v.sector }}">
       {% for c in v.crown_jewels %}<input type="hidden" name="crown_jewels" value="{{ c }}">{% endfor %}
-      <button class="btn ghost" type="submit">Re-scan now</button>
+      <button class="btn ghost" type="submit">{{ _('Re-scan now') }}</button>
     </form>
     {% endif %}
   </section>

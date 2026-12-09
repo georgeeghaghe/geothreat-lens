@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ current_lang }}" dir="{{ text_dir }}" translate="no" class="notranslate">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The app has its own language menu; stop browsers auto-translating the page -->
+  <meta name="google" content="notranslate">
   <meta name="author" content="George Eghaghe">
-  <meta name="description" content="Open-source, local-first vendor risk intelligence.">
+  <meta name="description" content="{{ _('Open-source, local-first vendor risk intelligence.') }}">
   <title>{% block title %}GeoThreatLens∞{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
@@ -40,16 +42,27 @@
       <span>GeoThreatLens<span class="inf">∞</span></span>
     </a>
     <nav class="nav-links">
-      <a href="{{ url_for('index') }}" class="{{ 'on' if not active }}">New assessment</a>
-      <a href="{{ url_for('vendors') }}" class="{{ 'on' if active == 'vendors' }}">Vendors</a>
-      <a href="{{ url_for('index') }}#how">How it works</a>
+      <a href="{{ url_for('index') }}" class="{{ 'on' if not active }}">{{ _('New assessment') }}</a>
+      <a href="{{ url_for('vendors') }}" class="{{ 'on' if active == 'vendors' }}">{{ _('Vendors') }}</a>
+      <a href="{{ url_for('index') }}#how">{{ _('How it works') }}</a>
+      <details class="lang-menu">
+        <summary aria-label="{{ _('Language') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+          <span>{{ current_lang | upper }}</span>
+        </summary>
+        <div class="lang-list">
+          {% for code, name in languages %}
+          <a href="{{ url_for('set_language', code=code) }}" class="{{ 'on' if code == current_lang }}" lang="{{ code }}">{{ name }}</a>
+          {% endfor %}
+        </div>
+      </details>
       <a class="nav-cta" href="https://github.com/georgeeghaghe/geothreat-lens" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </header>
 
   <main>
     {% if using_sample_data and active == 'vendors' %}
-    <div class="sample-banner">Sample data. These fictional vendors show how each page will look; real scan results replace them phase by phase.</div>
+    <div class="sample-banner">{{ _('Sample data. These fictional vendors show how each page will look; your first real scan replaces them.') }}</div>
     {% endif %}
     {% block content %}{% endblock %}
   </main>
@@ -63,35 +76,35 @@
           </svg>
           <span>GeoThreatLens<span class="inf">∞</span></span>
         </a>
-        <p>Open-source vendor risk intelligence. Local-first: your scans stay on your machine.</p>
+        <p>{{ _('Open-source vendor risk intelligence. Local-first: your scans stay on your machine.') }}</p>
       </div>
 
       <div class="footer-col">
-        <h4>Product</h4>
-        <a href="{{ url_for('index') }}">New assessment</a>
-        <a href="{{ url_for('vendors') }}">Vendor portfolio</a>
-        <a href="{{ url_for('index') }}#how">How it works</a>
-        <a href="{{ url_for('health') }}">System status</a>
+        <h4>{{ _('Product') }}</h4>
+        <a href="{{ url_for('index') }}">{{ _('New assessment') }}</a>
+        <a href="{{ url_for('vendors') }}">{{ _('Vendor portfolio') }}</a>
+        <a href="{{ url_for('index') }}#how">{{ _('How it works') }}</a>
+        <a href="{{ url_for('health') }}">{{ _('System status') }}</a>
       </div>
 
       <div class="footer-col">
-        <h4>Resources</h4>
-        <a href="https://github.com/georgeeghaghe/geothreat-lens" target="_blank" rel="noopener">Source code</a>
-        <a href="https://github.com/georgeeghaghe/geothreat-lens/blob/main/docs/architecture.pdf" target="_blank" rel="noopener">Architecture</a>
-        <a href="https://github.com/georgeeghaghe/geothreat-lens/issues" target="_blank" rel="noopener">Report an issue</a>
+        <h4>{{ _('Resources') }}</h4>
+        <a href="https://github.com/georgeeghaghe/geothreat-lens" target="_blank" rel="noopener">{{ _('Source code') }}</a>
+        <a href="https://github.com/georgeeghaghe/geothreat-lens/blob/main/docs/architecture.pdf" target="_blank" rel="noopener">{{ _('Architecture') }}</a>
+        <a href="https://github.com/georgeeghaghe/geothreat-lens/issues" target="_blank" rel="noopener">{{ _('Report an issue') }}</a>
       </div>
 
       <div class="footer-col">
-        <h4>Project</h4>
-        <a href="https://github.com/georgeeghaghe/geothreat-lens/blob/main/LICENSE" target="_blank" rel="noopener">MIT Licence</a>
-        <span>No login. No tracking.</span>
-        <span>Public OSINT sources only.</span>
+        <h4>{{ _('Project') }}</h4>
+        <a href="https://github.com/georgeeghaghe/geothreat-lens/blob/main/LICENSE" target="_blank" rel="noopener">{{ _('MIT Licence') }}</a>
+        <span>{{ _('No login. No tracking.') }}</span>
+        <span>{{ _('Public OSINT sources only.') }}</span>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <span>&copy; 2026 GeoThreatLens∞. Open source under the MIT Licence.</span>
-      <span class="status"><i></i> v0.1 &middot; Local instance</span>
+      <span>&copy; 2026 GeoThreatLens∞. {{ _('Open source under the MIT Licence.') }}</span>
+      <span class="status"><i></i> v0.2 &middot; {{ _('Local instance') }}</span>
     </div>
   </footer>
   {% block scripts %}{% endblock %}

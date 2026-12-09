@@ -1,0 +1,8 @@
+# Keep line endings right on every system
+* text=auto
+*.sh text eol=lf
+*.bat text eol=crlf
+*.mo binary
+*.png binary
+*.pdf binary
+*.svg text

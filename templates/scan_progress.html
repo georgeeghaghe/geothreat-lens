@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Scanning {{ scan.domain }} · GeoThreatLens∞{% endblock %}
+{% block title %}{{ _('Scanning %(domain)s', domain=scan.domain) }} · GeoThreatLens∞{% endblock %}
 
 {% set labels = {
-  "hibp": ("Have I Been Pwned", "Breach history"),
-  "ssllabs": ("SSL Labs", "TLS configuration")
+  "hibp": ("Have I Been Pwned", _("Breach history")),
+  "ssllabs": ("SSL Labs", _("TLS configuration"))
 } %}
 
 {% block content %}
@@ -11,9 +11,9 @@
   <svg class="gated-mark spin" viewBox="0 0 200 100" aria-hidden="true">
     <path pathLength="100" d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
   </svg>
-  <p class="eyebrow">Live assessment</p>
+  <p class="eyebrow">{{ _('Live assessment') }}</p>
   <h1 class="page-title">{{ scan.domain }}</h1>
-  <p class="muted" id="scan-note">Querying public OSINT sources in parallel. SSL Labs usually needs 1 to 3 minutes.</p>
+  <p class="muted" id="scan-note">{{ _('Querying public OSINT sources in parallel. SSL Labs usually needs 1 to 3 minutes.') }}</p>
 
   <div class="source-list">
     {% for s in sources %}
@@ -23,12 +23,12 @@
       <div>
         <b>{{ labels[s][0] }}</b>
         <span class="muted small">{{ labels[s][1] }}</span>
-        <p class="detail">{% if f %}{{ f.error or f.finding }}{% else %}Running…{% endif %}</p>
+        <p class="detail">{% if f %}{{ f.error or f.finding }}{% else %}{{ _('Running…') }}{% endif %}</p>
       </div>
       <span class="score">{% if f and f.score is not none %}{{ f.score | round | int }}{% endif %}</span>
     </div>
     {% endfor %}
-    <div class="source-row later"><span class="state"></span><div><b>Shodan · NVD · DeHashed</b><p class="detail">Arrive in Phase 2</p></div></div>
+    <div class="source-row later"><span class="state"></span><div><b>Shodan · NVD · DeHashed</b><p class="detail">{{ _('Arrive in Phase 2') }}</p></div></div>
   </div>
 
   <p class="muted small" id="elapsed"></p>
@@ -40,6 +40,7 @@
 (function () {
   var url = "{{ url_for('scan_status', scan_id=scan.id) }}";
   var started = Date.now();
+  var t = {{ {'done': _('Done. Opening the vendor page…'), 'failed': _('No source returned a score. Check the messages above and try again.'), 'elapsed': _('%(secs)s seconds elapsed', secs='{secs}')} | tojson }};
   function tick() {
     fetch(url).then(function (r) { return r.json(); }).then(function (s) {
       Object.keys(s.findings).forEach(function (src) {
@@ -50,18 +51,18 @@
         row.querySelector('.score').textContent = f.score == null ? '' : Math.round(f.score);
       });
       if (s.status === 'complete') {
-        document.getElementById('scan-note').textContent = 'Done. Opening the vendor page…';
+        document.getElementById('scan-note').textContent = t.done;
         setTimeout(function () { location.href = s.vendor_url; }, 900);
         return;
       }
       if (s.status === 'failed') {
-        document.getElementById('scan-note').textContent = 'No source returned a score. Check the messages above and try again.';
+        document.getElementById('scan-note').textContent = t.failed;
         return;
       }
       setTimeout(tick, 3000);
     }).catch(function () { setTimeout(tick, 5000); });
     var secs = Math.round((Date.now() - started) / 1000);
-    document.getElementById('elapsed').textContent = secs + 's elapsed';
+    document.getElementById('elapsed').textContent = t.elapsed.replace('{secs}', secs);
   }
   tick();
 })();

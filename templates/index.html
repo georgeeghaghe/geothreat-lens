@@ -3,51 +3,50 @@
 {% block content %}
 <section class="hero" id="assess">
   <div class="hero-copy">
-    <p class="eyebrow">Open source &middot; Local-first &middot; Free</p>
-    <h1>Know your vendor's risk <span class="grad">before it becomes yours.</span></h1>
+    <p class="eyebrow">{{ _('Open source') }} &middot; {{ _('Local-first') }} &middot; {{ _('Free') }}</p>
+    <h1>{{ _("Know your vendor's risk") }} <span class="grad">{{ _('before it becomes yours.') }}</span></h1>
     <p class="lead">
-      GeoThreatLens∞ scores a vendor's security posture from public OSINT, weights it by what
-      matters to your business, and explains it for engineers, executives and procurement.
+      {{ _("GeoThreatLens∞ scores a vendor's security posture from public OSINT, weights it by what matters to your business, and explains it for engineers, executives and procurement.") }}
     </p>
     <ul class="chips">
-      <li><b>5</b> OSINT sources</li>
-      <li><b>3</b> audience reports</li>
-      <li>PDF &amp; JSON export</li>
+      <li><b>5</b> {{ _('OSINT sources') }}</li>
+      <li><b>3</b> {{ _('audience reports') }}</li>
+      <li>{{ _('PDF and JSON export') }}</li>
     </ul>
   </div>
 
-  <form class="card" method="post" action="/scan">
+  <form class="card" method="post" action="{{ url_for('scan') }}">
     <div class="card-head">
-      <h2>New assessment</h2>
-      <span class="badge">Live OSINT</span>
+      <h2>{{ _('New assessment') }}</h2>
+      <span class="badge">{{ _('Live OSINT') }}</span>
     </div>
 
     {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
 
-    <label for="domain">Vendor domain</label>
+    <label for="domain">{{ _('Vendor domain') }}</label>
     <input type="text" id="domain" name="domain" placeholder="acmecorp.com" autocomplete="off" required value="{{ form.get('domain', '') }}">
 
-    <label for="sector">Sector</label>
+    <label for="sector">{{ _('Sector') }}</label>
     <select id="sector" name="sector" required>
-      {% for s in sectors %}<option value="{{ s }}" {{ 'selected' if form.get('sector') == s }}>{{ s }}</option>{% endfor %}
+      {% for s in sectors %}<option value="{{ s }}" {{ 'selected' if form.get('sector') == s }}>{{ label(s) }}</option>{% endfor %}
     </select>
 
-    <span class="label">Crown jewels</span>
+    <span class="label">{{ _('Crown jewels') }}</span>
     <div class="pills">
       {% for c in crown_jewels %}
       <label class="pill">
         <input type="checkbox" name="crown_jewels" value="{{ c }}" {{ 'checked' if c in (form.getlist('crown_jewels') if form.getlist is defined else []) }}>
-        <span>{{ c }}</span>
+        <span>{{ label(c) }}</span>
       </label>
       {% endfor %}
     </div>
 
-    <label for="alert_email">Alert email <em>optional</em></label>
+    <label for="alert_email">{{ _('Alert email') }} <em>{{ _('optional') }}</em></label>
     <input type="email" id="alert_email" name="alert_email" placeholder="you@company.com" value="{{ form.get('alert_email', '') }}">
-    <p class="hint">Only used if the weekly score moves by more than 10 points.</p>
+    <p class="hint">{{ _('Only used if the weekly score moves by more than 10 points.') }}</p>
 
     <button type="submit" onclick="this.classList.add('busy')">
-      Assess vendor
+      {{ _('Assess vendor') }}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </button>
   </form>
@@ -56,11 +55,11 @@
 <section class="news" id="breach-watch">
   <div class="news-head">
     <div>
-      <p class="eyebrow"><i class="live"></i> Breach watch</p>
-      <h2>Latest breaches</h2>
-      <p class="muted small">The five most recent breaches added to Have I Been Pwned. If one matches a vendor you monitor, it is flagged on your Vendors page.</p>
+      <p class="eyebrow"><i class="live"></i> {{ _('Breach watch') }}</p>
+      <h2>{{ _('Latest breaches') }}</h2>
+      <p class="muted small">{{ _('The five most recent breaches added to Have I Been Pwned. If one matches a vendor you monitor, it is flagged on your Vendors page.') }}</p>
     </div>
-    {% if news_updated %}<span class="muted small">Updated {{ news_updated | ago }}</span>{% endif %}
+    {% if news_updated %}<span class="muted small">{{ _('Updated %(when)s', when=news_updated | ago) }}</span>{% endif %}
   </div>
 
   {% if news %}
@@ -71,17 +70,17 @@
       <div class="news-body">
         <div class="news-top">
           <h3>{{ b.title }}</h3>
-          <span class="news-added">Added {{ b.added_date | ago }}</span>
+          <span class="news-added">{{ _('Added %(when)s', when=b.added_date | ago) }}</span>
         </div>
         <p class="news-meta">
           {% if b.domain %}<span>{{ b.domain }}</span>{% endif %}
-          <span>Breached {{ b.breach_date }}</span>
-          <span><b>{{ b.pwn_count | compact }}</b> accounts</span>
-          {% if not b.is_verified %}<span class="unverified">Unverified</span>{% endif %}
+          <span>{{ _('Breached %(date)s', date=b.breach_date) }}</span>
+          <span><b>{{ b.pwn_count | compact }}</b> {{ _('accounts') }}</span>
+          {% if not b.is_verified %}<span class="unverified">{{ _('Unverified') }}</span>{% endif %}
         </p>
         <div class="news-tags">
           {% for c in b.data_classes[:5] %}<span class="tag {{ 'hot' if c in ['Passwords','Credit cards','Bank account numbers','Government issued IDs','Health records','Passport numbers','Social security numbers'] }}">{{ c }}</span>{% endfor %}
-          {% if b.data_classes | length > 5 %}<span class="tag">+{{ b.data_classes | length - 5 }} more</span>{% endif %}
+          {% if b.data_classes | length > 5 %}<span class="tag">{{ _('+%(n)s more', n=b.data_classes | length - 5) }}</span>{% endif %}
         </div>
       </div>
       <svg class="news-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
@@ -90,35 +89,35 @@
   </div>
   {% else %}
   <div class="empty news-empty">
-    No breach data saved yet. It downloads automatically when this computer is online; refresh the page in a moment.
+    {{ _('No breach data saved yet. It downloads automatically when this computer is online; refresh the page in a moment.') }}
   </div>
   {% endif %}
 
-  <p class="attribution">Breach data from <a href="https://haveibeenpwned.com" target="_blank" rel="noopener">Have I Been Pwned</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Saved locally and refreshed once a day.</p>
+  <p class="attribution">{{ _('Breach data from %(hibp)s, licensed under %(licence)s. Saved locally and refreshed once a day.', hibp='<a href="https://haveibeenpwned.com" target="_blank" rel="noopener">Have I Been Pwned</a>'|safe, licence='<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>'|safe) }}</p>
 </section>
 
 <section class="how" id="how">
-  <h2>How it works</h2>
+  <h2>{{ _('How it works') }}</h2>
   <div class="steps">
     <article>
       <span class="num">01</span>
-      <h3>Collect</h3>
-      <p>Breach history, open ports, TLS grade, known CVEs and leaked credential indicators, queried in parallel.</p>
+      <h3>{{ _('Collect') }}</h3>
+      <p>{{ _('Breach history, open ports, TLS grade, known CVEs and leaked credential indicators, queried in parallel.') }}</p>
     </article>
     <article>
       <span class="num">02</span>
-      <h3>Score</h3>
-      <p>Five dimensions from 0 to 100, multiplied by your sector and crown jewels into one business risk score.</p>
+      <h3>{{ _('Score') }}</h3>
+      <p>{{ _('Five dimensions from 0 to 100, multiplied by your sector and crown jewels into one business risk score.') }}</p>
     </article>
     <article>
       <span class="num">03</span>
-      <h3>Explain</h3>
-      <p>Technical findings, an executive summary, procurement questions and a numbered remediation list.</p>
+      <h3>{{ _('Explain') }}</h3>
+      <p>{{ _('Technical findings, an executive summary, procurement questions and a numbered remediation list.') }}</p>
     </article>
     <article>
       <span class="num">04</span>
-      <h3>Monitor</h3>
-      <p>Weekly re-scans with an alert when the score shifts, and trend prediction once history builds up.</p>
+      <h3>{{ _('Monitor') }}</h3>
+      <p>{{ _('Weekly re-scans with an alert when the score shifts, and trend prediction once history builds up.') }}</p>
     </article>
   </div>
 </section>

@@ -6,10 +6,17 @@ MIT Licence - https://github.com/georgeeghaghe/geothreat-lens
 app.py: Flask application entry point and page routes
 """
 
+import os
+import sys
+import threading
+import webbrowser
 from datetime import datetime, timezone
+from urllib.parse import urlparse
 
-from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
+from flask import Flask, abort, jsonify, make_response, redirect, render_template, request, url_for
+from flask_babel import Babel, get_locale, ngettext, gettext as _
 
+import i18n
 import sample_data
 import scanner
 import scoring
@@ -26,6 +33,9 @@ CROWN_JEWELS = ["PII", "Payments", "IP"]
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+    app.config["BABEL_TRANSLATION_DIRECTORIES"] = os.path.join(app.root_path, "translations")
+    Babel(app, locale_selector=i18n.select_locale)
+    app.jinja_env.filters["label"] = i18n.label
     init_db(app)
     db_path = app.config["DATABASE_PATH"]
     user_agent = app.config["HIBP_USER_AGENT"]
@@ -51,13 +61,12 @@ def create_app():
             when = when.replace(tzinfo=timezone.utc)
         days = (datetime.now(timezone.utc) - when).days
         if days <= 0:
-            return "today"
+            return _("today")
         if days == 1:
-            return "yesterday"
+            return _("yesterday")
         if days < 31:
-            return f"{days} days ago"
-        months = days // 30
-        return f"{months} month{'s' if months > 1 else ''} ago"
+            return ngettext("%(num)d day ago", "%(num)d days ago", days)
+        return ngettext("%(num)d month ago", "%(num)d months ago", days // 30)
 
     def using_sample():
         """Show the fictional vendors only until the first real scan is saved."""
@@ -66,7 +75,13 @@ def create_app():
 
     @app.context_processor
     def helpers():
+        lang = str(get_locale())
         return {
+            "current_lang": lang,
+            "text_dir": i18n.text_direction(lang),
+            "languages": list(i18n.LANGUAGES.items()),
+            "label": i18n.label,
+            "risk_label": i18n.risk_label,
             "dimensions": scoring.DIMENSIONS,
             "risk_level": scoring.risk_level,
             "sparkline": sample_data.sparkline_points,
@@ -97,6 +112,17 @@ def create_app():
             error=error, form=form or {},
         ), status
 
+    @app.route("/lang/<code>")
+    def set_language(code):
+        """Remember the chosen language for a year and go back to the same page."""
+        back = request.referrer or ""
+        target = back if urlparse(back).netloc == request.host else url_for("index")
+        resp = make_response(redirect(target))
+        if code in i18n.LANGUAGES:
+            i18n.save_language(code)
+            resp.set_cookie(i18n.COOKIE, code, max_age=365 * 24 * 3600, samesite="Lax")
+        return resp
+
     # ---------- Layer 0: assessment request ----------
     @app.route("/")
     def index():
@@ -107,13 +133,13 @@ def create_app():
         form = request.form
         try:
             domain = normalise_domain(form.get("domain", ""))
-        except ValueError as e:
-            return home(str(e), form, 400)
+        except ValueError:
+            return home(_("Enter a valid vendor domain, for example acmecorp.com"), form, 400)
         sector = form.get("sector") if form.get("sector") in SECTORS else "Other"
         crown = [c for c in form.getlist("crown_jewels") if c in CROWN_JEWELS]
         email = (form.get("alert_email") or "").strip()
         if email and ("@" not in email or len(email) > 254):
-            return home("That alert email does not look valid", form, 400)
+            return home(_("That alert email does not look valid"), form, 400)
 
         scan_id = scanner.start_scan(db_path, domain, sector, crown, email, app.config)
         return redirect(url_for("scan_progress", scan_id=scan_id))
@@ -199,6 +225,25 @@ def create_app():
     return app
 
 
-if __name__ == "__main__":
+def main():
+    """Start the app. Same command on Windows, macOS and Linux:  python app.py [--open]"""
     app = create_app()
-    app.run(host="127.0.0.1", port=5000, debug=app.config["DEBUG"])
+    host = os.getenv("HOST", "127.0.0.1")
+    port = int(os.getenv("PORT", "5000"))
+    url = f"http://localhost:{port}"
+
+    # --open: launch the browser once (start scripts use this)
+    if "--open" in sys.argv and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
+        threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+
+    if app.config["DEBUG"]:
+        print(f"Development mode: open {url}")
+        app.run(host=host, port=port, debug=True)
+    else:
+        from waitress import serve
+        print(f"GeoThreatLens is running at {url}  (press Ctrl+C to stop)")
+        serve(app, host=host, port=port, threads=8)
+
+
+if __name__ == "__main__":
+    main()

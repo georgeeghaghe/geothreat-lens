@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Not found · GeoThreatLens∞{% endblock %}
+{% block title %}{{ _('Not found') }} · GeoThreatLens∞{% endblock %}
 
 {% block content %}
 <section class="panel gated">
-  <h2>Page not found</h2>
-  <p class="muted">That vendor or page does not exist.</p>
-  <a class="btn" href="{{ url_for('vendors') }}">Back to vendors</a>
+  <h2>{{ _('Page not found') }}</h2>
+  <p class="muted">{{ _('That vendor or page does not exist.') }}</p>
+  <a class="btn" href="{{ url_for('vendors') }}">{{ _('Back to vendors') }}</a>
 </section>
 {% endblock %}

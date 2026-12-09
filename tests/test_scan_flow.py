@@ -91,8 +91,46 @@ class TestScanFlow(unittest.TestCase):
     def test_bad_domain_shows_error(self):
         resp = self.submit(domain="not a domain")
         self.assertEqual(resp.status_code, 400)
-        self.assertIn("not a valid domain", resp.get_data(as_text=True))
+        self.assertIn("Enter a valid vendor domain", resp.get_data(as_text=True))
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLanguage(unittest.TestCase):
+    def setUp(self):
+        fd, self.db = tempfile.mkstemp(suffix=".db")
+        os.close(fd)
+        import config
+        config.Config.DATABASE_PATH = self.db
+        from app import create_app
+        with patch("collectors.breach_watch.refresh_in_background"):
+            self.app = create_app()
+
+    def tearDown(self):
+        os.remove(self.db)
+
+    def page(self, client, **headers):
+        with patch("collectors.breach_watch.refresh_in_background"):
+            return client.get("/", headers=headers).get_data(as_text=True)
+
+    def test_choice_sticks_on_another_address_or_browser(self):
+        first = self.app.test_client()
+        first.get("/lang/fr", headers={"Referer": "http://localhost/"})
+        self.assertIn('lang="fr"', self.page(first))
+        # a second client has no cookie, like 127.0.0.1 versus localhost
+        other = self.app.test_client()
+        self.assertIn('lang="fr"', self.page(other, **{"Accept-Language": "en"}))
+
+    def test_switch_back_to_english(self):
+        c = self.app.test_client()
+        c.get("/lang/fr")
+        c.get("/lang/en")
+        self.assertIn('lang="en"', self.page(c))
+        self.assertIn('lang="en"', self.page(self.app.test_client()))
+
+    def test_unknown_language_ignored(self):
+        c = self.app.test_client()
+        c.get("/lang/xx")
+        self.assertIn('lang="en"', self.page(c, **{"Accept-Language": "en"}))

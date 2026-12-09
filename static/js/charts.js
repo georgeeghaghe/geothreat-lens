@@ -26,12 +26,15 @@ function baseOptions() {
   };
 }
 
+var chartLocale = 'en-GB';
 function shortDate(iso) {
   var d = new Date(iso + 'T00:00:00');
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return d.toLocaleDateString(chartLocale, { day: 'numeric', month: 'short' });
 }
 
-function historyChart(id, history) {
+function historyChart(id, history, labels, locale) {
+  labels = labels || { score: 'Risk score' };
+  if (locale) chartLocale = locale;
   var ctx = document.getElementById(id).getContext('2d');
   var fill = ctx.createLinearGradient(0, 0, 0, 280);
   fill.addColorStop(0, 'rgba(56,189,248,.30)');
@@ -41,7 +44,7 @@ function historyChart(id, history) {
     data: {
       labels: history.map(function (h) { return shortDate(h.date); }),
       datasets: [{
-        label: 'Risk score',
+        label: labels.score,
         data: history.map(function (h) { return h.score; }),
         borderColor: '#38bdf8', backgroundColor: fill, fill: true,
         tension: .35, borderWidth: 2.5, pointRadius: 3, pointBackgroundColor: '#38bdf8'
@@ -51,7 +54,9 @@ function historyChart(id, history) {
   });
 }
 
-function predictionChart(id, history, forecast) {
+function predictionChart(id, history, forecast, labels, locale) {
+  labels = labels || { history: 'History', predicted: 'Predicted' };
+  if (locale) chartLocale = locale;
   var labels = history.map(function (h) { return shortDate(h.date); })
     .concat(forecast.slice(1).map(function (p) { return shortDate(p.date); }));
   var pad = new Array(history.length - 1).fill(null);
@@ -61,13 +66,13 @@ function predictionChart(id, history, forecast) {
       labels: labels,
       datasets: [
         {
-          label: 'History',
+          label: labels.history,
           data: history.map(function (h) { return h.score; }),
           borderColor: '#3b82f6', backgroundColor: '#3b82f6',
           tension: .35, borderWidth: 2.5, pointRadius: 3
         },
         {
-          label: 'Predicted',
+          label: labels.predicted,
           data: pad.concat(forecast.map(function (p) { return p.score; })),
           borderColor: '#ef4444', backgroundColor: '#ef4444', borderDash: [6, 6],
           tension: .2, borderWidth: 2.5, pointRadius: 3, pointStyle: 'circle'
