@@ -469,3 +469,7 @@ h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.08; margin: 0 0 20p
 .port.risky { color: #fca5a5; border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.1); }
 .ev-note { padding: 0 14px 12px; margin: 0; }
 .port.minor { color: #fcd34d; border-color: rgba(245,158,11,.4); background: rgba(245,158,11,.08); }
+.cve-id { font-family: ui-monospace, Consolas, monospace; font-weight: 600; color: #7dd3fc; }
+.cve-id:hover { text-decoration: underline; }
+.kev { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; padding: 3px 8px; border-radius: 999px; color: #fff; background: var(--high); }
+.cve-desc { margin: 8px 0 0; color: #c7d2ea; font-size: .85rem; line-height: 1.5; }

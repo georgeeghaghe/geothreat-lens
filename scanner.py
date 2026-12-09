@@ -11,22 +11,30 @@ Runs in a background thread so the web page never freezes.
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from collectors import hibp, shodan, ssllabs
+from collectors import hibp, nvd, shodan, ssllabs
 from db import repository as repo
 
-# Sources live today. NVD and DeHashed follow.
-SOURCES = ["hibp", "shodan", "ssllabs"]
+# Sources live today. DeHashed (optional) follows.
+SOURCES = ["hibp", "shodan", "nvd", "ssllabs"]
 
 
 def _run(db_path, scan_id, domain, settings):
-    jobs = {
-        "hibp": lambda: hibp.collect(domain, settings["HIBP_USER_AGENT"]),
-        "shodan": lambda: shodan.collect(domain),
-        "ssllabs": lambda: ssllabs.collect(domain, settings["SSLLABS_EMAIL"]),
-    }
     try:
-        with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
-            futures = {pool.submit(fn): name for name, fn in jobs.items()}
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            shodan_job = pool.submit(shodan.collect, domain)
+
+            def nvd_after_shodan():
+                # NVD enriches the CVE IDs that Shodan found, so it waits for Shodan
+                found = shodan_job.result()
+                return nvd.collect((found.get("raw") or {}).get("cves", []),
+                                   settings.get("NVD_API_KEY"), db_path)
+
+            futures = {
+                pool.submit(hibp.collect, domain, settings["HIBP_USER_AGENT"]): "hibp",
+                shodan_job: "shodan",
+                pool.submit(nvd_after_shodan): "nvd",
+                pool.submit(ssllabs.collect, domain, settings["SSLLABS_EMAIL"]): "ssllabs",
+            }
             for fut in as_completed(futures):
                 res = fut.result()
                 with repo.connect(db_path) as conn:

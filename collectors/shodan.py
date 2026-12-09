@@ -74,11 +74,15 @@ OTHER_PORT_CAP = 15
 def resolve(domain):
     """All public IPv4 and IPv6 addresses for the domain and its www host."""
     found = []
+    # Ask for IPv4 and IPv6 separately: on a network without IPv6, a combined
+    # lookup can silently hide the vendor's IPv6 addresses.
     for host in (domain, f"www.{domain}"):
-        try:
-            infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
-        except socket.gaierror:
-            continue
+        infos = []
+        for family in (socket.AF_INET, socket.AF_INET6):
+            try:
+                infos += socket.getaddrinfo(host, None, family, proto=socket.IPPROTO_TCP)
+            except (socket.gaierror, OSError):
+                continue
         for info in infos:
             ip = info[4][0].split("%")[0]
             try:

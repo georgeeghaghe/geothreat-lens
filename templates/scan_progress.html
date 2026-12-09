@@ -4,6 +4,7 @@
 {% set labels = {
   "hibp": ("Have I Been Pwned", _("Breach history")),
   "shodan": ("Shodan InternetDB", _("Exposed services")),
+  "nvd": ("NVD", _("Known vulnerabilities")),
   "ssllabs": ("SSL Labs", _("TLS configuration"))
 } %}
 
@@ -29,7 +30,7 @@
       <span class="score">{% if f and f.score is not none %}{{ f.score | round | int }}{% endif %}</span>
     </div>
     {% endfor %}
-    <div class="source-row later"><span class="state"></span><div><b>NVD · DeHashed</b><p class="detail">{{ _('Coming next') }}</p></div></div>
+    <div class="source-row later"><span class="state"></span><div><b>DeHashed</b><p class="detail">{{ _('Optional, coming next') }}</p></div></div>
   </div>
 
   <p class="muted small" id="elapsed"></p>

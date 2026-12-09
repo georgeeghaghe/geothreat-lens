@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 23:28+0100\n"
+"POT-Creation-Date: 2026-12-09 23:38+0100\n"
 "PO-Revision-Date: 2026-12-09 22:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -96,11 +96,11 @@ msgstr "Historique des fuites"
 msgid "Exposed services"
 msgstr "Services exposés"
 
-#: i18n.py:43 templates/scan_progress.html:7
+#: i18n.py:43 templates/scan_progress.html:8
 msgid "TLS configuration"
 msgstr "Configuration TLS"
 
-#: i18n.py:44
+#: i18n.py:44 templates/scan_progress.html:7
 msgid "Known vulnerabilities"
 msgstr "Vulnérabilités connues"
 
@@ -116,19 +116,39 @@ msgstr "Collecteur disponible en phase 2"
 msgid "No result"
 msgstr "Aucun résultat"
 
-#: i18n.py:50
+#: i18n.py:48
+msgid "Critical"
+msgstr "Critique"
+
+#: i18n.py:48
+msgid "High"
+msgstr "Élevée"
+
+#: i18n.py:48
+msgid "Medium"
+msgstr "Moyenne"
+
+#: i18n.py:48
+msgid "Low"
+msgstr "Faible"
+
+#: i18n.py:48
+msgid "None"
+msgstr "Aucune"
+
+#: i18n.py:52
 msgid "Low risk"
 msgstr "Risque faible"
 
-#: i18n.py:51
+#: i18n.py:53
 msgid "Medium risk"
 msgstr "Risque moyen"
 
-#: i18n.py:52 templates/vendors.html:27
+#: i18n.py:54 templates/vendors.html:27
 msgid "High risk"
 msgstr "Risque élevé"
 
-#: i18n.py:53
+#: i18n.py:55
 msgid "Not scored yet"
 msgstr "Pas encore évalué"
 
@@ -436,31 +456,31 @@ msgstr "Analyses hebdomadaires avec alerte quand le score change, et prédiction
 msgid "Scanning %(domain)s"
 msgstr "Analyse de %(domain)s"
 
-#: templates/scan_progress.html:15
+#: templates/scan_progress.html:16
 msgid "Live assessment"
 msgstr "Évaluation en direct"
 
-#: templates/scan_progress.html:17
+#: templates/scan_progress.html:18
 msgid "Querying public OSINT sources in parallel. SSL Labs usually needs 1 to 3 minutes."
 msgstr "Interrogation des sources OSINT publiques en parallèle. SSL Labs a généralement besoin de 1 à 3 minutes."
 
-#: templates/scan_progress.html:27
+#: templates/scan_progress.html:28
 msgid "Running…"
 msgstr "En cours…"
 
-#: templates/scan_progress.html:32
-msgid "Coming next"
-msgstr "Bientôt disponibles"
+#: templates/scan_progress.html:33
+msgid "Optional, coming next"
+msgstr "Facultatif, bientôt disponible"
 
-#: templates/scan_progress.html:44
+#: templates/scan_progress.html:45
 msgid "Done. Opening the vendor page…"
 msgstr "Terminé. Ouverture de la page du fournisseur…"
 
-#: templates/scan_progress.html:44
+#: templates/scan_progress.html:45
 msgid "No source returned a score. Check the messages above and try again."
 msgstr "Aucune source n'a renvoyé de score. Vérifiez les messages ci-dessus et réessayez."
 
-#: templates/scan_progress.html:44
+#: templates/scan_progress.html:45
 #, python-format
 msgid "%(secs)s seconds elapsed"
 msgstr "%(secs)s secondes écoulées"
@@ -577,119 +597,144 @@ msgstr "Vérification passive : données déjà collectées par Shodan, mises à
 
 #: templates/vendor_overview.html:50
 #, python-format
+msgid "Evidence: %(num)d vulnerability checked"
+msgid_plural "Evidence: %(num)d vulnerabilities checked"
+msgstr[0] "Preuves : %(num)d vulnérabilité vérifiée"
+msgstr[1] "Preuves : %(num)d vulnérabilités vérifiées"
+
+#: templates/vendor_overview.html:57
+msgid "Actively exploited"
+msgstr "Activement exploitée"
+
+#: templates/vendor_overview.html:60
+#, python-format
+msgid "On the CISA list of exploited vulnerabilities since %(date)s. Required action: %(action)s"
+msgstr "Sur la liste CISA des vulnérabilités exploitées depuis le %(date)s. Action requise : %(action)s"
+
+#: templates/vendor_overview.html:63
+#, python-format
+msgid "%(checked)s of %(total)s checked, newest first. Add a free NVD_API_KEY to check more."
+msgstr "%(checked)s sur %(total)s vérifiées, les plus récentes d'abord. Ajoutez une clé NVD_API_KEY gratuite pour en vérifier davantage."
+
+#: templates/vendor_overview.html:64
+msgid "Potential: matched from software versions Shodan saw. A vendor may have patched without changing the version, so confirm with them."
+msgstr "Potentielles : déduites des versions logicielles vues par Shodan. Un fournisseur peut avoir corrigé sans changer de version ; confirmez avec lui."
+
+#: templates/vendor_overview.html:69
+#, python-format
 msgid "Evidence: %(num)d endpoint tested"
 msgid_plural "Evidence: %(num)d endpoints tested"
 msgstr[0] "Preuves : %(num)d point de terminaison testé"
 msgstr[1] "Preuves : %(num)d points de terminaison testés"
 
-#: templates/vendor_overview.html:57
+#: templates/vendor_overview.html:76
 #, python-format
 msgid "would be %(grade)s with a trusted certificate"
 msgstr "serait %(grade)s avec un certificat de confiance"
 
-#: templates/vendor_overview.html:61
+#: templates/vendor_overview.html:80
 msgid "Certificate for"
 msgstr "Certificat pour"
 
-#: templates/vendor_overview.html:61 templates/vendor_overview.html:62
-#: templates/vendor_overview.html:63
+#: templates/vendor_overview.html:80 templates/vendor_overview.html:81
+#: templates/vendor_overview.html:82
 msgid "unknown"
 msgstr "inconnu"
 
-#: templates/vendor_overview.html:62
+#: templates/vendor_overview.html:81
 msgid "Issued by"
 msgstr "Émis par"
 
-#: templates/vendor_overview.html:63
+#: templates/vendor_overview.html:82
 msgid "Expires"
 msgstr "Expire le"
 
-#: templates/vendor_overview.html:63
+#: templates/vendor_overview.html:82
 #, python-format
 msgid "%(num)d day"
 msgid_plural "%(num)d days"
 msgstr[0] "%(num)d jour"
 msgstr[1] "%(num)d jours"
 
-#: templates/vendor_overview.html:64
+#: templates/vendor_overview.html:83
 msgid "Trusted"
 msgstr "De confiance"
 
-#: templates/vendor_overview.html:64
+#: templates/vendor_overview.html:83
 msgid "Yes"
 msgstr "Oui"
 
-#: templates/vendor_overview.html:64
+#: templates/vendor_overview.html:83
 msgid "No"
 msgstr "Non"
 
-#: templates/vendor_overview.html:65
+#: templates/vendor_overview.html:84
 msgid "Key"
 msgstr "Clé"
 
-#: templates/vendor_overview.html:68
+#: templates/vendor_overview.html:87
 msgid "Protocols"
 msgstr "Protocoles"
 
-#: templates/vendor_overview.html:68
+#: templates/vendor_overview.html:87
 msgid "weak"
 msgstr "faibles"
 
-#: templates/vendor_overview.html:79
+#: templates/vendor_overview.html:98
 msgid "Business impact"
 msgstr "Impact métier"
 
-#: templates/vendor_overview.html:80
+#: templates/vendor_overview.html:99
 msgid "The same technical findings matter more when the vendor touches what you value most."
 msgstr "Les mêmes constats techniques comptent davantage lorsque le fournisseur touche à ce qui vous est le plus précieux."
 
-#: templates/vendor_overview.html:82
+#: templates/vendor_overview.html:101
 msgid "Technical score"
 msgstr "Score technique"
 
-#: templates/vendor_overview.html:82
+#: templates/vendor_overview.html:101
 #, python-format
 msgid "average of %(num)d scored dimension"
 msgid_plural "average of %(num)d scored dimensions"
 msgstr[0] "moyenne de %(num)d dimension notée"
 msgstr[1] "moyenne de %(num)d dimensions notées"
 
-#: templates/vendor_overview.html:84
+#: templates/vendor_overview.html:103
 msgid "Sector weight"
 msgstr "Pondération secteur"
 
-#: templates/vendor_overview.html:86
+#: templates/vendor_overview.html:105
 msgid "Crown jewel weight"
 msgstr "Pondération actifs critiques"
 
-#: templates/vendor_overview.html:86
+#: templates/vendor_overview.html:105
 msgid "None selected"
 msgstr "Aucun sélectionné"
 
-#: templates/vendor_overview.html:87 templates/vendor_reports.html:38
+#: templates/vendor_overview.html:106 templates/vendor_reports.html:38
 msgid "Business risk"
 msgstr "Risque métier"
 
-#: templates/vendor_overview.html:87
+#: templates/vendor_overview.html:106
 msgid "capped at 100"
 msgstr "plafonné à 100"
 
-#: templates/vendor_overview.html:90
+#: templates/vendor_overview.html:109
 msgid "Quick read"
 msgstr "En bref"
 
-#: templates/vendor_overview.html:93
+#: templates/vendor_overview.html:112
 msgid "Read all four AI reports"
 msgstr "Lire les quatre rapports IA"
 
-#: templates/vendor_overview.html:95
+#: templates/vendor_overview.html:114
 #, python-format
 msgid "The AI executive summary appears here from Phase 3. Until then the score covers the %(num)d source collected so far."
 msgid_plural "The AI executive summary appears here from Phase 3. Until then the score covers the %(num)d sources collected so far."
 msgstr[0] "La synthèse IA pour la direction apparaîtra ici à partir de la phase 3. D'ici là, le score couvre la %(num)d source collectée."
 msgstr[1] "La synthèse IA pour la direction apparaîtra ici à partir de la phase 3. D'ici là, le score couvre les %(num)d sources collectées."
 
-#: templates/vendor_overview.html:100
+#: templates/vendor_overview.html:119
 msgid "Re-scan now"
 msgstr "Relancer l'analyse"
 

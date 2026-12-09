@@ -55,3 +55,10 @@ CREATE TABLE IF NOT EXISTS app_meta (
     key    TEXT PRIMARY KEY,
     value  TEXT
 );
+
+-- NVD lookups cached for 7 days so re-scans do not repeat slow API calls
+CREATE TABLE IF NOT EXISTS nvd_cache (
+    cve_id      TEXT PRIMARY KEY,
+    data        TEXT NOT NULL,         -- parsed JSON: cvss, severity, description, KEV flags
+    fetched_at  TEXT NOT NULL
+);

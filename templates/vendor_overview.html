@@ -45,6 +45,25 @@
           <p class="muted small ev-note">{{ _('Passive check: data Shodan already collected, updated weekly. GeoThreatLens never connects to the vendor itself.') }}</p>
         </details>
         {% endif %}
+        {% if key == 'cves' and d.evidence and d.evidence.cves %}
+        <details class="evidence">
+          <summary>{{ ngettext('Evidence: %(num)d vulnerability checked', 'Evidence: %(num)d vulnerabilities checked', d.evidence.cves | length) }}</summary>
+          {% for c in d.evidence.cves[:15] %}
+          <div class="ev-endpoint">
+            <div class="ev-head">
+              <span class="score-pill {{ 'high' if (c.cvss or 0) >= 7 else 'medium' if (c.cvss or 0) >= 4 else 'low' }}">{{ c.cvss if c.cvss is not none else '?' }}</span>
+              <a class="cve-id" href="{{ c.url }}" target="_blank" rel="noopener">{{ c.id }}</a>
+              {% if c.severity %}<span class="muted small">{{ label(c.severity | capitalize) }}</span>{% endif %}
+              {% if c.kev %}<span class="kev">{{ _('Actively exploited') }}</span>{% endif %}
+            </div>
+            <p class="cve-desc">{{ c.description }}</p>
+            {% if c.kev %}<p class="small t-high">{{ _('On the CISA list of exploited vulnerabilities since %(date)s. Required action: %(action)s', date=c.kev_added, action=c.kev_action or '-') }}</p>{% endif %}
+          </div>
+          {% endfor %}
+          {% if d.evidence.total > d.evidence.checked %}<p class="muted small ev-note">{{ _('%(checked)s of %(total)s checked, newest first. Add a free NVD_API_KEY to check more.', checked=d.evidence.checked, total=d.evidence.total) }}</p>{% endif %}
+          <p class="muted small ev-note">{{ _('Potential: matched from software versions Shodan saw. A vendor may have patched without changing the version, so confirm with them.') }}</p>
+        </details>
+        {% endif %}
         {% if key == 'tls' and d.evidence and d.evidence.endpoints %}
         <details class="evidence">
           <summary>{{ ngettext('Evidence: %(num)d endpoint tested', 'Evidence: %(num)d endpoints tested', d.evidence.endpoints | length) }}</summary>
