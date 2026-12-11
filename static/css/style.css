@@ -581,3 +581,5 @@ section.panel { margin-bottom: 20px; }
 #history { overflow-x: auto; }
 .audit-btn { margin-left: auto; }
 
+.footer-bottom .author { color: var(--text); border-bottom: 1px solid rgba(212,168,75,.5); }
+.footer-bottom .author:hover { color: #D4A84B; }

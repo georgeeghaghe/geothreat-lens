@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 23:51+0100\n"
+"POT-Creation-Date: 2026-12-12 00:16+0100\n"
 "PO-Revision-Date: 2026-12-09 22:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -360,7 +360,7 @@ msgstr "Tous les fournisseurs"
 msgid "%(n)s since last scan"
 msgstr "%(n)s depuis la dernière analyse"
 
-#: templates/_vendor_header.html:16 templates/approval_audit.html:63
+#: templates/_vendor_header.html:16 templates/approval_audit.html:64
 #, python-format
 msgid "Last scan %(date)s"
 msgstr "Dernière analyse le %(date)s"
@@ -412,57 +412,57 @@ msgstr "Prédiction"
 msgid "Audit record"
 msgstr "Dossier d'audit"
 
-#: templates/approval_audit.html:49
+#: templates/approval_audit.html:50
 msgid "Back to approval"
 msgstr "Retour à l'approbation"
 
-#: templates/approval_audit.html:50
+#: templates/approval_audit.html:51
 msgid "Print or save as PDF"
 msgstr "Imprimer ou enregistrer en PDF"
 
-#: templates/approval_audit.html:56
+#: templates/approval_audit.html:57
 msgid "Vendor approval audit record"
 msgstr "Dossier d'audit d'approbation fournisseur"
 
-#: templates/approval_audit.html:62
+#: templates/approval_audit.html:63
 #, python-format
 msgid "Generated %(date)s"
 msgstr "Généré le %(date)s"
 
-#: templates/approval_audit.html:63
+#: templates/approval_audit.html:64
 #, python-format
 msgid "Risk score now: %(n)s / 100"
 msgstr "Score de risque actuel : %(n)s / 100"
 
-#: templates/approval_audit.html:66
+#: templates/approval_audit.html:67
 msgid "Sample data: this record uses fictional vendors."
 msgstr "Données d'exemple : ce dossier utilise des fournisseurs fictifs."
 
-#: templates/approval_audit.html:69
+#: templates/approval_audit.html:70
 msgid "Why this vendor needs review"
 msgstr "Pourquoi ce fournisseur doit être réexaminé"
 
-#: templates/approval_audit.html:74 templates/vendor_approval.html:52
+#: templates/approval_audit.html:75 templates/vendor_approval.html:52
 msgid "Current decision"
 msgstr "Décision actuelle"
 
-#: templates/approval_audit.html:77 templates/approval_audit.html:129
+#: templates/approval_audit.html:78 templates/approval_audit.html:130
 #: templates/vendor_approval.html:54 templates/vendor_approval.html:179
 #: templates/vendors.html:35
 msgid "Decision"
 msgstr "Décision"
 
-#: templates/approval_audit.html:78 templates/approval_audit.html:129
+#: templates/approval_audit.html:79 templates/approval_audit.html:130
 #: templates/vendor_approval.html:126 templates/vendor_approval.html:179
 msgid "Decided by"
 msgstr "Décidé par"
 
-#: templates/approval_audit.html:79 templates/approval_audit.html:129
+#: templates/approval_audit.html:80 templates/approval_audit.html:130
 #: templates/vendor_approval.html:55 templates/vendor_approval.html:179
 msgid "Approved use"
 msgstr "Usage approuvé"
 
-#: templates/approval_audit.html:79 templates/approval_audit.html:84
+#: templates/approval_audit.html:80 templates/approval_audit.html:85
 #: templates/vendor_approval.html:55
 #, python-format
 msgid "%(num)d user"
@@ -470,166 +470,170 @@ msgid_plural "%(num)d users"
 msgstr[0] "%(num)d utilisateur"
 msgstr[1] "%(num)d utilisateurs"
 
-#: templates/approval_audit.html:80 templates/vendor_approval.html:20
+#: templates/approval_audit.html:81 templates/vendor_approval.html:20
 #: templates/vendor_approval.html:56
 msgid "Purpose"
 msgstr "Usage"
 
-#: templates/approval_audit.html:81 templates/approval_audit.html:129
+#: templates/approval_audit.html:82 templates/approval_audit.html:130
 #: templates/vendor_approval.html:57 templates/vendor_approval.html:124
 #: templates/vendor_approval.html:179
 msgid "Reason"
 msgstr "Raison"
 
-#: templates/approval_audit.html:82 templates/vendor_approval.html:58
+#: templates/approval_audit.html:83 templates/vendor_approval.html:58
 msgid "Score at decision"
 msgstr "Score à la décision"
 
-#: templates/approval_audit.html:82 templates/vendor_approval.html:58
+#: templates/approval_audit.html:83 templates/vendor_approval.html:58
 #, python-format
 msgid "now %(n)s"
 msgstr "maintenant %(n)s"
 
-#: templates/approval_audit.html:83 templates/vendor_approval.html:59
+#: templates/approval_audit.html:84 templates/vendor_approval.html:59
 msgid "Renewal"
 msgstr "Renouvellement"
 
-#: templates/approval_audit.html:84 templates/vendor_approval.html:64
+#: templates/approval_audit.html:85 templates/vendor_approval.html:64
 msgid "Current use"
 msgstr "Usage actuel"
 
-#: templates/approval_audit.html:87 templates/vendor_approval.html:74
+#: templates/approval_audit.html:88 templates/vendor_approval.html:74
 msgid "Conditions"
 msgstr "Conditions"
 
-#: templates/approval_audit.html:90
+#: templates/approval_audit.html:91
 msgid "Condition"
 msgstr "Condition"
 
-#: templates/approval_audit.html:90
+#: templates/approval_audit.html:91
 msgid "Due"
 msgstr "Échéance"
 
-#: templates/approval_audit.html:90 templates/vendor_overview.html:218
+#: templates/approval_audit.html:91 templates/vendor_overview.html:218
 msgid "Status"
 msgstr "Statut"
 
-#: templates/approval_audit.html:90
+#: templates/approval_audit.html:91
 msgid "Proof"
 msgstr "Preuve"
 
-#: templates/approval_audit.html:94 templates/vendor_approval.html:85
+#: templates/approval_audit.html:95 templates/vendor_approval.html:85
 msgid "Linked finding"
 msgstr "Constat lié"
 
-#: templates/approval_audit.html:96 templates/vendor_approval.html:81
+#: templates/approval_audit.html:97 templates/vendor_approval.html:81
 msgid "Open"
 msgstr "Ouverte"
 
-#: templates/approval_audit.html:96 templates/vendor_approval.html:81
+#: templates/approval_audit.html:97 templates/vendor_approval.html:81
 msgid "Met"
 msgstr "Remplie"
 
-#: templates/approval_audit.html:96 templates/vendor_approval.html:81
+#: templates/approval_audit.html:97 templates/vendor_approval.html:81
 msgid "Waived"
 msgstr "Levée"
 
-#: templates/approval_audit.html:96 templates/vendor_approval.html:81
+#: templates/approval_audit.html:97 templates/vendor_approval.html:81
 msgid "Overdue"
 msgstr "En retard"
 
-#: templates/approval_audit.html:97 templates/vendor_approval.html:87
+#: templates/approval_audit.html:98 templates/vendor_approval.html:87
 #, python-format
 msgid "Met automatically: no longer observed in the scan of %(date)s"
 msgstr "Remplie automatiquement : plus observé lors de l'analyse du %(date)s"
 
-#: templates/approval_audit.html:102 templates/vendor_approval.html:104
+#: templates/approval_audit.html:103 templates/vendor_approval.html:104
 msgid "No conditions on this decision."
 msgstr "Aucune condition pour cette décision."
 
-#: templates/approval_audit.html:104
+#: templates/approval_audit.html:105
 msgid "No decision has been recorded for this vendor."
 msgstr "Aucune décision n'a été enregistrée pour ce fournisseur."
 
-#: templates/approval_audit.html:108
+#: templates/approval_audit.html:109
 msgid "Findings at decision time compared with now"
 msgstr "Constats au moment de la décision comparés à aujourd'hui"
 
-#: templates/approval_audit.html:110
+#: templates/approval_audit.html:111
 #, python-format
 msgid "Fixed (%(n)s)"
 msgstr "Corrigés (%(n)s)"
 
-#: templates/approval_audit.html:111
+#: templates/approval_audit.html:112
 #, python-format
 msgid "Still open (%(n)s)"
 msgstr "Toujours ouverts (%(n)s)"
 
-#: templates/approval_audit.html:112
+#: templates/approval_audit.html:113
 #, python-format
 msgid "New since decision (%(n)s)"
 msgstr "Nouveaux depuis la décision (%(n)s)"
 
-#: templates/approval_audit.html:114 templates/vendor_monitoring.html:54
+#: templates/approval_audit.html:115 templates/vendor_monitoring.html:54
 #, python-format
 msgid "Not compared because the source did not answer in one of the two scans: %(list)s. Their findings are not reported as fixed."
 msgstr "Non comparé, car la source n'a pas répondu lors de l'une des deux analyses : %(list)s. Leurs constats ne sont pas signalés comme corrigés."
 
-#: templates/approval_audit.html:115
+#: templates/approval_audit.html:116
 msgid "Medium and high severity findings from public sources. Controls that cannot be seen from outside, such as MFA, are proven by the notes and conditions above."
 msgstr "Constats de gravité moyenne et élevée issus de sources publiques. Les contrôles invisibles de l'extérieur, comme la MFA, sont prouvés par les notes et conditions ci-dessus."
 
-#: templates/approval_audit.html:118 templates/vendor_approval.html:152
+#: templates/approval_audit.html:119 templates/vendor_approval.html:152
 msgid "Vendor replies and notes"
 msgstr "Réponses du fournisseur et notes"
 
-#: templates/approval_audit.html:121 templates/approval_audit.html:129
-#: templates/approval_audit.html:141 templates/vendor_approval.html:179
+#: templates/approval_audit.html:122 templates/approval_audit.html:130
+#: templates/approval_audit.html:142 templates/vendor_approval.html:179
 msgid "Date"
 msgstr "Date"
 
-#: templates/approval_audit.html:121 templates/vendor_approval.html:157
+#: templates/approval_audit.html:122 templates/vendor_approval.html:157
 msgid "Note"
 msgstr "Note"
 
-#: templates/approval_audit.html:121 templates/vendor_approval.html:158
+#: templates/approval_audit.html:122 templates/vendor_approval.html:158
 msgid "Finding"
 msgstr "Constat"
 
-#: templates/approval_audit.html:121
+#: templates/approval_audit.html:122
 msgid "By"
 msgstr "Par"
 
-#: templates/approval_audit.html:122 templates/vendor_approval.html:159
+#: templates/approval_audit.html:123 templates/vendor_approval.html:159
 msgid "General"
 msgstr "Général"
 
-#: templates/approval_audit.html:122 templates/vendor_approval.html:168
+#: templates/approval_audit.html:123 templates/vendor_approval.html:168
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: templates/approval_audit.html:124 templates/vendor_approval.html:171
+#: templates/approval_audit.html:125 templates/vendor_approval.html:171
 msgid "No notes yet."
 msgstr "Aucune note pour l'instant."
 
-#: templates/approval_audit.html:126 templates/vendor_approval.html:177
+#: templates/approval_audit.html:127 templates/vendor_approval.html:177
 msgid "Decision history"
 msgstr "Historique des décisions"
 
-#: templates/approval_audit.html:129 templates/index.html:109
+#: templates/approval_audit.html:130 templates/index.html:109
 #: templates/vendor_approval.html:179
 msgid "Score"
 msgstr "Évaluer"
 
-#: templates/approval_audit.html:137
+#: templates/approval_audit.html:138
 msgid "No decisions yet."
 msgstr "Aucune décision pour l'instant."
 
-#: templates/approval_audit.html:140
+#: templates/approval_audit.html:141
 msgid "Reviewed by (name and signature)"
 msgstr "Revu par (nom et signature)"
 
-#: templates/approval_audit.html:144
+#: templates/approval_audit.html:145 templates/base.html:100
+msgid "Created by"
+msgstr "Créé par"
+
+#: templates/approval_audit.html:145
 msgid "Generated by GeoThreatLens∞ from public OSINT sources and the decisions recorded in this instance. Names are entered by users; this local tool has no login."
 msgstr "Généré par GeoThreatLens∞ à partir de sources OSINT publiques et des décisions enregistrées dans cette instance. Les noms sont saisis par les utilisateurs ; cet outil local n'a pas de connexion."
 

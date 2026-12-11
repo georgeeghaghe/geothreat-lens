@@ -86,7 +86,14 @@ python -m unittest discover tests -v
 
 Tests run automatically on Windows, macOS and Linux for every push.
 
-## Licence
+## Author
 
-MIT. Copyright (c) 2026 George Eghaghe.
+Created and maintained by **George Eghaghe** ([github.com/georgeeghaghe](https://github.com/georgeeghaghe)).
+
+## Licence and name
+
+Code: MIT. Copyright (c) 2026 George Eghaghe. Copies and forks must keep this copyright notice.
+
+The name GeoThreatLens∞ and its infinity logo identify this project and its author. The MIT licence covers the code, not the name or logo: forks and redistributions must use a different name and logo.
+
 Breach data from [Have I Been Pwned](https://haveibeenpwned.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Infostealer data from [Hudson Rock](https://www.hudsonrock.com/free-tools). Subdomains from [crt.sh](https://crt.sh).
