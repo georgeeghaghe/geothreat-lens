@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 22:36+0100\n"
+"POT-Creation-Date: 2026-12-11 23:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,45 +17,153 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app.py:70
+#: app.py:80
 msgid "today"
 msgstr ""
 
-#: app.py:72
+#: app.py:82
 msgid "yesterday"
 msgstr ""
 
-#: app.py:74
+#: app.py:84
 #, python-format
 msgid "%(num)d day ago"
 msgid_plural "%(num)d days ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:75 app.py:96
+#: app.py:85 app.py:106
 #, python-format
 msgid "%(num)d month ago"
 msgid_plural "%(num)d months ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:94
+#: app.py:104
 msgid "this month"
 msgstr ""
 
-#: app.py:97
+#: app.py:107
 #, python-format
 msgid "%(num)d year ago"
 msgid_plural "%(num)d years ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:172
+#: app.py:216
 msgid "Enter a valid vendor domain, for example acmecorp.com"
 msgstr ""
 
-#: app.py:177
+#: app.py:221
 msgid "That alert email does not look valid"
+msgstr ""
+
+#: approvals.py:44
+msgid "Test or fake data"
+msgstr ""
+
+#: approvals.py:44
+msgid "Internal company data"
+msgstr ""
+
+#: approvals.py:45
+msgid "Personal data of customers or staff"
+msgstr ""
+
+#: approvals.py:45
+msgid "Payment or financial data"
+msgstr ""
+
+#: approvals.py:46
+msgid "Pilot"
+msgstr ""
+
+#: approvals.py:46
+msgid "Staging"
+msgstr ""
+
+#: approvals.py:46
+msgid "Production"
+msgstr ""
+
+#: approvals.py:47
+msgid "No access to our systems"
+msgstr ""
+
+#: approvals.py:47
+msgid "Read-only access"
+msgstr ""
+
+#: approvals.py:48
+msgid "Read and write access"
+msgstr ""
+
+#: approvals.py:48
+msgid "Administrator access"
+msgstr ""
+
+#: approvals.py:49 approvals.py:54
+msgid "Approved"
+msgstr ""
+
+#: approvals.py:49 approvals.py:55
+msgid "Approved with conditions"
+msgstr ""
+
+#: approvals.py:49 approvals.py:56
+msgid "Rejected"
+msgstr ""
+
+#: approvals.py:53
+msgid "No decision yet"
+msgstr ""
+
+#: approvals.py:57
+msgid "Needs review"
+msgstr ""
+
+#: approvals.py:77
+#, python-format
+msgid "Data changed from %(old)s to %(new)s"
+msgstr ""
+
+#: approvals.py:78
+#, python-format
+msgid "Environment changed from %(old)s to %(new)s"
+msgstr ""
+
+#: approvals.py:79
+#, python-format
+msgid "Access changed from %(old)s to %(new)s"
+msgstr ""
+
+#: approvals.py:87
+#, python-format
+msgid "Users grew from %(old)s to %(new)s"
+msgstr ""
+
+#: approvals.py:132
+#, python-format
+msgid "Risk score rose %(n)s points since the decision (%(old)s to %(new)s)"
+msgstr ""
+
+#: approvals.py:138
+msgid "New critical finding since the decision"
+msgstr ""
+
+#: approvals.py:143
+#, python-format
+msgid "%(n)s condition(s) overdue"
+msgstr ""
+
+#: approvals.py:149
+#, python-format
+msgid "Renewal date reached (%(date)s)"
+msgstr ""
+
+#: approvals.py:152
+#, python-format
+msgid "Renewal due in %(n)s days"
 msgstr ""
 
 #: i18n.py:38
@@ -251,7 +359,7 @@ msgstr ""
 msgid "%(n)s since last scan"
 msgstr ""
 
-#: templates/_vendor_header.html:16
+#: templates/_vendor_header.html:16 templates/approval_audit.html:63
 #, python-format
 msgid "Last scan %(date)s"
 msgstr ""
@@ -287,96 +395,333 @@ msgstr ""
 msgid "AI reports"
 msgstr ""
 
-#: templates/_vendor_header.html:27 templates/vendor_monitoring.html:2
+#: templates/_vendor_header.html:27 templates/vendor_approval.html:2
+msgid "Approval"
+msgstr ""
+
+#: templates/_vendor_header.html:28 templates/vendor_monitoring.html:2
 msgid "Monitoring"
 msgstr ""
 
-#: templates/_vendor_header.html:28 templates/vendor_prediction.html:2
+#: templates/_vendor_header.html:29 templates/vendor_prediction.html:2
 msgid "Prediction"
 msgstr ""
 
-#: templates/base.html:9
+#: templates/approval_audit.html:7
+msgid "Audit record"
+msgstr ""
+
+#: templates/approval_audit.html:49
+msgid "Back to approval"
+msgstr ""
+
+#: templates/approval_audit.html:50
+msgid "Print or save as PDF"
+msgstr ""
+
+#: templates/approval_audit.html:56
+msgid "Vendor approval audit record"
+msgstr ""
+
+#: templates/approval_audit.html:62
+#, python-format
+msgid "Generated %(date)s"
+msgstr ""
+
+#: templates/approval_audit.html:63
+#, python-format
+msgid "Risk score now: %(n)s / 100"
+msgstr ""
+
+#: templates/approval_audit.html:66
+msgid "Sample data: this record uses fictional vendors."
+msgstr ""
+
+#: templates/approval_audit.html:69
+msgid "Why this vendor needs review"
+msgstr ""
+
+#: templates/approval_audit.html:74 templates/vendor_approval.html:52
+msgid "Current decision"
+msgstr ""
+
+#: templates/approval_audit.html:77 templates/approval_audit.html:129
+#: templates/vendor_approval.html:54 templates/vendor_approval.html:179
+#: templates/vendors.html:35
+msgid "Decision"
+msgstr ""
+
+#: templates/approval_audit.html:78 templates/approval_audit.html:129
+#: templates/vendor_approval.html:126 templates/vendor_approval.html:179
+msgid "Decided by"
+msgstr ""
+
+#: templates/approval_audit.html:79 templates/approval_audit.html:129
+#: templates/vendor_approval.html:55 templates/vendor_approval.html:179
+msgid "Approved use"
+msgstr ""
+
+#: templates/approval_audit.html:79 templates/approval_audit.html:84
+#: templates/vendor_approval.html:55
+#, python-format
+msgid "%(num)d user"
+msgid_plural "%(num)d users"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/approval_audit.html:80 templates/vendor_approval.html:20
+#: templates/vendor_approval.html:56
+msgid "Purpose"
+msgstr ""
+
+#: templates/approval_audit.html:81 templates/approval_audit.html:129
+#: templates/vendor_approval.html:57 templates/vendor_approval.html:124
+#: templates/vendor_approval.html:179
+msgid "Reason"
+msgstr ""
+
+#: templates/approval_audit.html:82 templates/vendor_approval.html:58
+msgid "Score at decision"
+msgstr ""
+
+#: templates/approval_audit.html:82 templates/vendor_approval.html:58
+#, python-format
+msgid "now %(n)s"
+msgstr ""
+
+#: templates/approval_audit.html:83 templates/vendor_approval.html:59
+msgid "Renewal"
+msgstr ""
+
+#: templates/approval_audit.html:84 templates/vendor_approval.html:64
+msgid "Current use"
+msgstr ""
+
+#: templates/approval_audit.html:87 templates/vendor_approval.html:74
+msgid "Conditions"
+msgstr ""
+
+#: templates/approval_audit.html:90
+msgid "Condition"
+msgstr ""
+
+#: templates/approval_audit.html:90
+msgid "Due"
+msgstr ""
+
+#: templates/approval_audit.html:90 templates/vendor_overview.html:218
+msgid "Status"
+msgstr ""
+
+#: templates/approval_audit.html:90
+msgid "Proof"
+msgstr ""
+
+#: templates/approval_audit.html:94 templates/vendor_approval.html:85
+msgid "Linked finding"
+msgstr ""
+
+#: templates/approval_audit.html:96 templates/vendor_approval.html:81
+msgid "Open"
+msgstr ""
+
+#: templates/approval_audit.html:96 templates/vendor_approval.html:81
+msgid "Met"
+msgstr ""
+
+#: templates/approval_audit.html:96 templates/vendor_approval.html:81
+msgid "Waived"
+msgstr ""
+
+#: templates/approval_audit.html:96 templates/vendor_approval.html:81
+msgid "Overdue"
+msgstr ""
+
+#: templates/approval_audit.html:97 templates/vendor_approval.html:87
+#, python-format
+msgid "Met automatically: no longer observed in the scan of %(date)s"
+msgstr ""
+
+#: templates/approval_audit.html:102 templates/vendor_approval.html:104
+msgid "No conditions on this decision."
+msgstr ""
+
+#: templates/approval_audit.html:104
+msgid "No decision has been recorded for this vendor."
+msgstr ""
+
+#: templates/approval_audit.html:108
+msgid "Findings at decision time compared with now"
+msgstr ""
+
+#: templates/approval_audit.html:110
+#, python-format
+msgid "Fixed (%(n)s)"
+msgstr ""
+
+#: templates/approval_audit.html:111
+#, python-format
+msgid "Still open (%(n)s)"
+msgstr ""
+
+#: templates/approval_audit.html:112
+#, python-format
+msgid "New since decision (%(n)s)"
+msgstr ""
+
+#: templates/approval_audit.html:114 templates/vendor_monitoring.html:54
+#, python-format
+msgid ""
+"Not compared because the source did not answer in one of the two scans: "
+"%(list)s. Their findings are not reported as fixed."
+msgstr ""
+
+#: templates/approval_audit.html:115
+msgid ""
+"Medium and high severity findings from public sources. Controls that "
+"cannot be seen from outside, such as MFA, are proven by the notes and "
+"conditions above."
+msgstr ""
+
+#: templates/approval_audit.html:118 templates/vendor_approval.html:152
+msgid "Vendor replies and notes"
+msgstr ""
+
+#: templates/approval_audit.html:121 templates/approval_audit.html:129
+#: templates/approval_audit.html:141 templates/vendor_approval.html:179
+msgid "Date"
+msgstr ""
+
+#: templates/approval_audit.html:121 templates/vendor_approval.html:157
+msgid "Note"
+msgstr ""
+
+#: templates/approval_audit.html:121 templates/vendor_approval.html:158
+msgid "Finding"
+msgstr ""
+
+#: templates/approval_audit.html:121
+msgid "By"
+msgstr ""
+
+#: templates/approval_audit.html:122 templates/vendor_approval.html:159
+msgid "General"
+msgstr ""
+
+#: templates/approval_audit.html:122 templates/vendor_approval.html:168
+msgid "Unknown"
+msgstr ""
+
+#: templates/approval_audit.html:124 templates/vendor_approval.html:171
+msgid "No notes yet."
+msgstr ""
+
+#: templates/approval_audit.html:126 templates/vendor_approval.html:177
+msgid "Decision history"
+msgstr ""
+
+#: templates/approval_audit.html:129 templates/index.html:109
+#: templates/vendor_approval.html:179
+msgid "Score"
+msgstr ""
+
+#: templates/approval_audit.html:137
+msgid "No decisions yet."
+msgstr ""
+
+#: templates/approval_audit.html:140
+msgid "Reviewed by (name and signature)"
+msgstr ""
+
+#: templates/approval_audit.html:144
+msgid ""
+"Generated by GeoThreatLens∞ from public OSINT sources and the decisions "
+"recorded in this instance. Names are entered by users; this local tool "
+"has no login."
+msgstr ""
+
+#: templates/base.html:19
 msgid "Open-source, local-first vendor risk intelligence."
 msgstr ""
 
-#: templates/base.html:43 templates/base.html:82 templates/index.html:20
+#: templates/base.html:44 templates/base.html:78 templates/index.html:20
 #: templates/vendors.html:11
 msgid "New assessment"
 msgstr ""
 
-#: templates/base.html:44 templates/vendors.html:2
+#: templates/base.html:45 templates/vendors.html:2
 msgid "Vendors"
 msgstr ""
 
-#: templates/base.html:45 templates/base.html:84 templates/index.html:100
+#: templates/base.html:46 templates/base.html:80 templates/index.html:100
 msgid "How it works"
 msgstr ""
 
-#: templates/base.html:47
+#: templates/base.html:48
 msgid "Language"
 msgstr ""
 
-#: templates/base.html:63
+#: templates/base.html:64
 msgid ""
 "Sample data. These fictional vendors show how each page will look; your "
 "first real scan replaces them."
 msgstr ""
 
-#: templates/base.html:77
+#: templates/base.html:73
 msgid ""
 "Open-source vendor risk intelligence. Local-first: your scans stay on "
 "your machine."
 msgstr ""
 
-#: templates/base.html:81
+#: templates/base.html:77
 msgid "Product"
 msgstr ""
 
-#: templates/base.html:83 templates/vendors.html:7
+#: templates/base.html:79 templates/vendors.html:7
 msgid "Vendor portfolio"
 msgstr ""
 
-#: templates/base.html:85
+#: templates/base.html:81
 msgid "System status"
 msgstr ""
 
-#: templates/base.html:89
+#: templates/base.html:85
 msgid "Resources"
 msgstr ""
 
-#: templates/base.html:90
+#: templates/base.html:86
 msgid "Source code"
 msgstr ""
 
-#: templates/base.html:91
+#: templates/base.html:87
 msgid "Architecture"
 msgstr ""
 
-#: templates/base.html:92
+#: templates/base.html:88
 msgid "Report an issue"
 msgstr ""
 
-#: templates/base.html:96
+#: templates/base.html:92
 msgid "Project"
 msgstr ""
 
-#: templates/base.html:97
+#: templates/base.html:93
 msgid "MIT Licence"
 msgstr ""
 
-#: templates/base.html:98
+#: templates/base.html:94
 msgid "No login. No tracking."
 msgstr ""
 
-#: templates/base.html:99
+#: templates/base.html:95
 msgid "Public OSINT sources only."
 msgstr ""
 
-#: templates/base.html:104
+#: templates/base.html:100
 msgid "Open source under the MIT Licence."
 msgstr ""
 
-#: templates/base.html:105
+#: templates/base.html:101
 msgid "Local instance"
 msgstr ""
 
@@ -439,7 +784,7 @@ msgstr ""
 msgid "Alert email"
 msgstr ""
 
-#: templates/index.html:44
+#: templates/index.html:44 templates/vendor_approval.html:128
 msgid "optional"
 msgstr ""
 
@@ -516,10 +861,6 @@ msgid ""
 "indicators, queried in parallel."
 msgstr ""
 
-#: templates/index.html:109
-msgid "Score"
-msgstr ""
-
 #: templates/index.html:110
 msgid ""
 "Five dimensions from 0 to 100, multiplied by your sector and crown jewels"
@@ -586,6 +927,181 @@ msgstr ""
 msgid "%(secs)s seconds elapsed"
 msgstr ""
 
+#: templates/vendor_approval.html:6
+msgid "Data the vendor will touch"
+msgstr ""
+
+#: templates/vendor_approval.html:10
+msgid "Environment"
+msgstr ""
+
+#: templates/vendor_approval.html:14
+msgid "Access to our systems"
+msgstr ""
+
+#: templates/vendor_approval.html:18
+msgid "Number of users"
+msgstr ""
+
+#: templates/vendor_approval.html:21
+msgid "For example: payment gateway pilot"
+msgstr ""
+
+#: templates/vendor_approval.html:28
+msgid "Sample decision. Run a real scan to record your own approval decisions."
+msgstr ""
+
+#: templates/vendor_approval.html:29
+msgid "Choose a decision, write the reason and add your name."
+msgstr ""
+
+#: templates/vendor_approval.html:29
+msgid "Approved with conditions needs at least one condition."
+msgstr ""
+
+#: templates/vendor_approval.html:29
+msgid "Choose the data, environment and access."
+msgstr ""
+
+#: templates/vendor_approval.html:29
+msgid "Write the note first."
+msgstr ""
+
+#: templates/vendor_approval.html:29
+msgid "Something was missing."
+msgstr ""
+
+#: templates/vendor_approval.html:35
+#, python-format
+msgid "Decided by %(name)s on %(date)s"
+msgstr ""
+
+#: templates/vendor_approval.html:36
+msgid "Audit record (PDF)"
+msgstr ""
+
+#: templates/vendor_approval.html:45
+msgid ""
+"This vendor has no decision yet. Record what it will be used for and your"
+" decision below."
+msgstr ""
+
+#: templates/vendor_approval.html:65
+msgid ""
+"How the vendor is used today. If this goes beyond the approved use, the "
+"vendor is flagged for review."
+msgstr ""
+
+#: templates/vendor_approval.html:68
+msgid "Update current use"
+msgstr ""
+
+#: templates/vendor_approval.html:76
+#, python-format
+msgid "%(open)s open · %(overdue)s overdue · %(met)s met"
+msgstr ""
+
+#: templates/vendor_approval.html:83
+#, python-format
+msgid "due %(date)s"
+msgstr ""
+
+#: templates/vendor_approval.html:92
+msgid "Evidence or comment (optional)"
+msgstr ""
+
+#: templates/vendor_approval.html:93
+msgid "Mark met"
+msgstr ""
+
+#: templates/vendor_approval.html:94
+msgid "Waive"
+msgstr ""
+
+#: templates/vendor_approval.html:96
+msgid "Reopen"
+msgstr ""
+
+#: templates/vendor_approval.html:111
+msgid "Record a new decision"
+msgstr ""
+
+#: templates/vendor_approval.html:111
+msgid "Record a decision"
+msgstr ""
+
+#: templates/vendor_approval.html:112
+msgid ""
+"A decision approves the vendor for one use, not in general. Your previous"
+" decisions stay in the history."
+msgstr ""
+
+#: templates/vendor_approval.html:114
+msgid "1. What will the vendor be used for?"
+msgstr ""
+
+#: templates/vendor_approval.html:117
+msgid "2. Decision"
+msgstr ""
+
+#: templates/vendor_approval.html:125
+msgid "Why this decision for this use?"
+msgstr ""
+
+#: templates/vendor_approval.html:127 templates/vendor_approval.html:160
+msgid "Your name"
+msgstr ""
+
+#: templates/vendor_approval.html:128
+msgid "Renewal date"
+msgstr ""
+
+#: templates/vendor_approval.html:132
+msgid "3. Conditions"
+msgstr ""
+
+#: templates/vendor_approval.html:132
+msgid "needed for approved with conditions"
+msgstr ""
+
+#: templates/vendor_approval.html:133
+msgid ""
+"Link a condition to a finding and it is marked met automatically when a "
+"later scan no longer observes it."
+msgstr ""
+
+#: templates/vendor_approval.html:138
+msgid "Condition, for example: close remote desktop"
+msgstr ""
+
+#: templates/vendor_approval.html:138
+#, python-format
+msgid "Fix: %(finding)s"
+msgstr ""
+
+#: templates/vendor_approval.html:141
+msgid "No linked finding"
+msgstr ""
+
+#: templates/vendor_approval.html:146
+msgid "Save decision"
+msgstr ""
+
+#: templates/vendor_approval.html:153
+msgid "Record what the vendor said, for example in an email, against a finding."
+msgstr ""
+
+#: templates/vendor_approval.html:162
+msgid "Add note"
+msgstr ""
+
+#: templates/vendor_approval.html:188
+#, python-format
+msgid "%(num)d condition"
+msgid_plural "%(num)d conditions"
+msgstr[0] ""
+msgstr[1] ""
+
 #: templates/vendor_monitoring.html:10
 msgid "What changed"
 msgstr ""
@@ -642,13 +1158,6 @@ msgstr ""
 
 #: templates/vendor_monitoring.html:37
 msgid "No longer observed"
-msgstr ""
-
-#: templates/vendor_monitoring.html:54
-#, python-format
-msgid ""
-"Not compared because the source did not answer in one of the two scans: "
-"%(list)s. Their findings are not reported as fixed."
 msgstr ""
 
 #: templates/vendor_monitoring.html:57
@@ -1092,10 +1601,6 @@ msgstr ""
 msgid "Certificate"
 msgstr ""
 
-#: templates/vendor_overview.html:218
-msgid "Status"
-msgstr ""
-
 #: templates/vendor_overview.html:224
 msgid "no data"
 msgstr ""
@@ -1334,7 +1839,7 @@ msgstr ""
 msgid "Last scan"
 msgstr ""
 
-#: templates/vendors.html:50
+#: templates/vendors.html:52
 msgid "New"
 msgstr ""
 

@@ -1,0 +1,14 @@
+{#- GeoThreatLens∞ signature logo as a faded watermark for every downloadable document.
+    position: fixed makes the browser repeat it on each printed or PDF page. -#}
+<style>
+  .gtl-watermark { position: fixed; top: 50%; left: 50%; width: 82%; max-width: 760px;
+    transform: translate(-50%, -50%) rotate(-18deg); opacity: .09; pointer-events: none; z-index: 5; }
+  .gtl-watermark path { fill: none; stroke: #B8892E; stroke-width: 4; stroke-linecap: round; }
+  .gtl-watermark text { font-family: Georgia, "Times New Roman", serif; font-size: 28px; fill: #8a6414; }
+  @media print { .gtl-watermark { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+<svg class="gtl-watermark" viewBox="0 0 400 160" aria-hidden="true">
+  <path d="M200,80 C245,10 390,10 390,80 C390,150 245,150 200,80 C155,10 10,10 10,80 C10,150 155,150 200,80 Z"/>
+  <text x="106" y="91" text-anchor="middle">GeoThreat</text>
+  <text x="298" y="91" text-anchor="middle">Lens</text>
+</svg>

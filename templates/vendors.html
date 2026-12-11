@@ -32,7 +32,7 @@
 <section class="panel table-panel">
   <table class="vtable">
     <thead>
-      <tr><th>{{ _('Vendor') }}</th><th>{{ _('Sector') }}</th><th>{{ _('Crown jewels') }}</th><th>{{ _('Risk score') }}</th><th>{{ _('Change') }}</th><th>{{ _('Trend') }}</th><th>{{ _('Last scan') }}</th></tr>
+      <tr><th>{{ _('Vendor') }}</th><th>{{ _('Sector') }}</th><th>{{ _('Crown jewels') }}</th><th>{{ _('Risk score') }}</th><th>{{ _('Decision') }}</th><th>{{ _('Change') }}</th><th>{{ _('Trend') }}</th><th>{{ _('Last scan') }}</th></tr>
     </thead>
     <tbody>
       {% for v in vendors %}
@@ -41,6 +41,8 @@
         <td>{{ label(v.sector) }}</td>
         <td>{% for c in v.crown_jewels %}<span class="tag">{{ label(c) }}</span>{% endfor %}</td>
         <td><span class="score-pill {{ v.level }}">{{ v.overall }}</span></td>
+        {% set st = (v.approval_state or {}).status or 'none' %}
+        <td><a class="status-badge {{ st }}" href="{{ url_for('vendor_approval', vid=v.id) }}" onclick="event.stopPropagation()">{{ status_label(st) }}</a></td>
         <td class="delta {{ 'up' if v.delta > 0 else 'down' if v.delta < 0 else '' }}">
           {% if v.delta > 0 %}▲ {{ v.delta }}{% elif v.delta < 0 %}▼ {{ -v.delta }}{% else %}–{% endif %}
         </td>

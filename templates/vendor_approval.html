@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Approval') }} · {{ v.domain }} · GeoThreatLens∞{% endblock %}
+
+{% macro scope_fields(prefix, current) %}
+<div class="form-grid">
+  <label>{{ _('Data the vendor will touch') }}
+    <select name="data_class" {{ 'disabled' if demo }}>
+      {% for o in approval_scope.data_class %}<option value="{{ o }}" {{ 'selected' if current and current.data_class == o }}>{{ approval_label(o) }}</option>{% endfor %}
+    </select></label>
+  <label>{{ _('Environment') }}
+    <select name="environment" {{ 'disabled' if demo }}>
+      {% for o in approval_scope.environment %}<option value="{{ o }}" {{ 'selected' if current and current.environment == o }}>{{ approval_label(o) }}</option>{% endfor %}
+    </select></label>
+  <label>{{ _('Access to our systems') }}
+    <select name="access" {{ 'disabled' if demo }}>
+      {% for o in approval_scope.access %}<option value="{{ o }}" {{ 'selected' if current and current.access == o }}>{{ approval_label(o) }}</option>{% endfor %}
+    </select></label>
+  <label>{{ _('Number of users') }}
+    <input type="number" name="users" min="0" value="{{ current.users if current and current.users is not none else '' }}" {{ 'disabled' if demo }}></label>
+  <label class="wide">{{ _('Purpose') }}
+    <input type="text" name="purpose" maxlength="200" placeholder="{{ _('For example: payment gateway pilot') }}" value="{{ current.purpose if current and current.purpose else '' }}" {{ 'disabled' if demo }}></label>
+</div>
+{% endmacro %}
+
+{% block content %}
+{% include "_vendor_header.html" %}
+
+{% if demo %}<div class="sample-banner">{{ _('Sample decision. Run a real scan to record your own approval decisions.') }}</div>{% endif %}
+{% if error %}<div class="form-error">{{ {'missing': _('Choose a decision, write the reason and add your name.'), 'conditions': _('Approved with conditions needs at least one condition.'), 'scope': _('Choose the data, environment and access.'), 'note': _('Write the note first.')}.get(error, _('Something was missing.')) }}</div>{% endif %}
+
+{% set a = state.approval %}
+<section class="panel approval-status status-{{ state.status }}" id="status">
+  <div class="status-head">
+    <span class="status-badge {{ state.status }}">{{ status_label(state.status) }}</span>
+    {% if a %}<span class="muted small">{{ _('Decided by %(name)s on %(date)s', name=a.decided_by, date=a.decided_at | fdate) }}</span>{% endif %}
+    <a class="btn ghost small audit-btn" href="{{ url_for('approval_audit', vid=v.id) }}" target="_blank" rel="noopener">{{ _('Audit record (PDF)') }}</a>
+  </div>
+  {% if state.reasons %}
+  <ul class="review-reasons">
+    {% for r in state.reasons %}<li>{{ reason_text(r) }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% for n in state.notes %}<p class="small t-medium">{{ reason_text(n) }}</p>{% endfor %}
+  {% if not a %}
+  <p class="muted">{{ _('This vendor has no decision yet. Record what it will be used for and your decision below.') }}</p>
+  {% endif %}
+</section>
+
+{% if a %}
+<div class="grid-2">
+  <section class="panel">
+    <h2 class="panel-title">{{ _('Current decision') }}</h2>
+    <dl class="kv">
+      <dt>{{ _('Decision') }}</dt><dd><span class="status-badge {{ a.decision }}">{{ approval_label(a.decision) }}</span></dd>
+      <dt>{{ _('Approved use') }}</dt><dd>{{ approval_label(a.data_class) }} · {{ approval_label(a.environment) }} · {{ approval_label(a.access) }}{% if a.users %} · {{ ngettext('%(num)d user', '%(num)d users', a.users) }}{% endif %}</dd>
+      {% if a.purpose %}<dt>{{ _('Purpose') }}</dt><dd>{{ a.purpose }}</dd>{% endif %}
+      <dt>{{ _('Reason') }}</dt><dd>{{ a.rationale }}</dd>
+      <dt>{{ _('Score at decision') }}</dt><dd>{{ a.score_at_decision }} <span class="muted">({{ _('now %(n)s', n=v.overall) }})</span></dd>
+      {% if a.renewal_date %}<dt>{{ _('Renewal') }}</dt><dd>{{ a.renewal_date | fdate }}</dd>{% endif %}
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">{{ _('Current use') }}</h2>
+    <p class="muted small">{{ _('How the vendor is used today. If this goes beyond the approved use, the vendor is flagged for review.') }}</p>
+    <form method="post" action="{{ url_for('approval_scope', vid=v.id) }}" class="approval-form">
+      {{ scope_fields('cur', state.scope) }}
+      <button class="btn ghost" type="submit" {{ 'disabled' if demo }}>{{ _('Update current use') }}</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel" id="conditions">
+  <h2 class="panel-title">{{ _('Conditions') }}</h2>
+  {% if state.conditions %}
+  <p class="muted small">{{ _('%(open)s open · %(overdue)s overdue · %(met)s met', open=state.open, overdue=state.overdue, met=state.met) }}</p>
+  <div class="cond-list">
+    {% for c in state.conditions %}
+    <div class="cond {{ c.state }}">
+      <div class="cond-main">
+        <span class="cond-state {{ c.state }}">{{ {'open': _('Open'), 'met': _('Met'), 'waived': _('Waived'), 'overdue': _('Overdue')}[c.state] }}</span>
+        <b>{{ c.text }}</b>
+        {% if c.due_date %}<span class="muted small">{{ _('due %(date)s', date=c.due_date | fdate) }}</span>{% endif %}
+      </div>
+      {% if c.finding %}<p class="small muted">{{ _('Linked finding') }}: {{ c.finding }}</p>{% endif %}
+      {% if c.status_note %}
+      <p class="small {{ 't-low' if c.state == 'met' }}">{% if c.status_note.startswith('auto:') %}{{ _('Met automatically: no longer observed in the scan of %(date)s', date=c.status_note[5:] | fdate) }}{% else %}{{ c.status_note }}{% endif %}</p>
+      {% endif %}
+      {% if not demo %}
+      <form method="post" action="{{ url_for('approval_condition', vid=v.id, cid=c.id) }}" class="cond-actions">
+        {% if c.state in ('open', 'overdue') %}
+        <input type="text" name="note" maxlength="300" placeholder="{{ _('Evidence or comment (optional)') }}">
+        <button class="btn small" name="status" value="met">{{ _('Mark met') }}</button>
+        <button class="btn ghost small" name="status" value="waived">{{ _('Waive') }}</button>
+        {% else %}
+        <button class="btn ghost small" name="status" value="open">{{ _('Reopen') }}</button>
+        {% endif %}
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">{{ _('No conditions on this decision.') }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="panel" id="decide">
+  <details {{ 'open' if not a and not demo }}>
+    <summary class="panel-title">{{ _('Record a new decision') if a else _('Record a decision') }}</summary>
+    <p class="muted small">{{ _('A decision approves the vendor for one use, not in general. Your previous decisions stay in the history.') }}</p>
+    <form method="post" action="{{ url_for('approval_decide', vid=v.id) }}" class="approval-form">
+      <h3 class="sub">{{ _('1. What will the vendor be used for?') }}</h3>
+      {{ scope_fields('new', state.scope) }}
+
+      <h3 class="sub">{{ _('2. Decision') }}</h3>
+      <div class="pills">
+        {% for d in ['approved', 'conditional', 'rejected'] %}
+        <label class="pill"><input type="radio" name="decision" value="{{ d }}" {{ 'checked' if d == 'conditional' }} {{ 'disabled' if demo }}><span>{{ approval_label(d) }}</span></label>
+        {% endfor %}
+      </div>
+      <div class="form-grid">
+        <label class="wide">{{ _('Reason') }}
+          <textarea name="rationale" rows="3" maxlength="2000" required placeholder="{{ _('Why this decision for this use?') }}" {{ 'disabled' if demo }}></textarea></label>
+        <label>{{ _('Decided by') }}
+          <input type="text" name="decided_by" maxlength="120" required placeholder="{{ _('Your name') }}" {{ 'disabled' if demo }}></label>
+        <label>{{ _('Renewal date') }} <em>{{ _('optional') }}</em>
+          <input type="date" name="renewal_date" {{ 'disabled' if demo }}></label>
+      </div>
+
+      <h3 class="sub">{{ _('3. Conditions') }} <em class="muted small">{{ _('needed for approved with conditions') }}</em></h3>
+      <p class="muted small">{{ _('Link a condition to a finding and it is marked met automatically when a later scan no longer observes it.') }}</p>
+      {% set high = findings | selectattr('severity', 'equalto', 'high') | list %}
+      {% for i in range(5) %}
+      {% set f = high[i] if i < (high | length) else none %}
+      <div class="cond-row">
+        <input type="text" name="cond_text" maxlength="300" placeholder="{{ _('Condition, for example: close remote desktop') }}" value="{{ _('Fix: %(finding)s', finding=f.label) if f else '' }}" {{ 'disabled' if demo }}>
+        <input type="date" name="cond_due" {{ 'disabled' if demo }}>
+        <select name="cond_fp" {{ 'disabled' if demo }}>
+          <option value="">{{ _('No linked finding') }}</option>
+          {% for x in findings %}<option value="{{ x.fp }}" {{ 'selected' if f and x.fp == f.fp }}>{{ x.label }}</option>{% endfor %}
+        </select>
+      </div>
+      {% endfor %}
+      <button class="btn" type="submit" {{ 'disabled' if demo }}>{{ _('Save decision') }}</button>
+    </form>
+  </details>
+</section>
+
+<section class="panel" id="notes">
+  <h2 class="panel-title">{{ _('Vendor replies and notes') }}</h2>
+  <p class="muted small">{{ _('Record what the vendor said, for example in an email, against a finding.') }}</p>
+  {% if not demo %}
+  <form method="post" action="{{ url_for('approval_note', vid=v.id) }}" class="approval-form">
+    <div class="form-grid">
+      <label class="wide">{{ _('Note') }}<textarea name="note" rows="2" maxlength="1000" required></textarea></label>
+      <label>{{ _('Finding') }}
+        <select name="fp"><option value="">{{ _('General') }}</option>{% for x in findings %}<option value="{{ x.fp }}">{{ x.label }}</option>{% endfor %}</select></label>
+      <label>{{ _('Your name') }}<input type="text" name="author" maxlength="120"></label>
+    </div>
+    <button class="btn ghost" type="submit">{{ _('Add note') }}</button>
+  </form>
+  {% endif %}
+  {% for n in notes %}
+  <div class="note">
+    <p>{{ n.note }}</p>
+    <p class="muted small">{{ n.author or _('Unknown') }} · {{ n.created_at | fdate }}{% if n.finding %} · {{ n.finding }}{% endif %}</p>
+  </div>
+  {% else %}
+  <p class="muted small">{{ _('No notes yet.') }}</p>
+  {% endfor %}
+</section>
+
+{% if history %}
+<section class="panel" id="history">
+  <h2 class="panel-title">{{ _('Decision history') }}</h2>
+  <table class="vtable">
+    <thead><tr><th>{{ _('Date') }}</th><th>{{ _('Decision') }}</th><th>{{ _('Approved use') }}</th><th>{{ _('Score') }}</th><th>{{ _('Decided by') }}</th><th>{{ _('Reason') }}</th></tr></thead>
+    <tbody>
+      {% for h in history %}
+      <tr>
+        <td class="muted">{{ h.decided_at | fdate }}</td>
+        <td><span class="status-badge {{ h.decision }}">{{ approval_label(h.decision) }}</span></td>
+        <td class="small">{{ approval_label(h.data_class) }} · {{ approval_label(h.environment) }}</td>
+        <td>{{ h.score_at_decision }}</td>
+        <td>{{ h.decided_by }}</td>
+        <td class="small">{{ h.rationale }}{% if h.conditions %} <span class="muted">({{ ngettext('%(num)d condition', '%(num)d conditions', h.conditions | length) }})</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

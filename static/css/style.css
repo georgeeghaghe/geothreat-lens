@@ -532,3 +532,52 @@ a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visib
 .nav { padding-top: 8px; padding-bottom: 8px; }
 .footer-brand .logo-mark { width: 200px; height: 80px; }
 @media (prefers-reduced-motion: reduce) { .logo-flow { animation: none; opacity: 0; } }
+
+/* ---------- Approval (Decide step, 11 Dec) ---------- */
+.status-badge { display: inline-block; font-size: .78rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.status-badge.approved { color: #B5C792; border-color: rgba(143,163,107,.5); background: rgba(143,163,107,.10); }
+.status-badge.conditional { color: #E2C27A; border-color: rgba(212,168,75,.5); background: rgba(212,168,75,.10); }
+.status-badge.rejected { color: #E3A184; border-color: rgba(184,52,44,.6); background: rgba(184,52,44,.14); }
+.status-badge.review { color: #fff; border-color: #C8643B; background: #C8643B; }
+.approval-status { margin-bottom: 20px; }
+.approval-status.status-review { border-color: rgba(200,100,59,.6); }
+.status-head { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.status-head .status-badge { font-size: .95rem; padding: 6px 16px; }
+.review-reasons { margin: 14px 0 0; padding-left: 20px; line-height: 1.8; color: #E3A184; }
+.kv { display: grid; grid-template-columns: 150px 1fr; gap: 10px 14px; margin: 10px 0 0; font-size: .92rem; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; }
+.approval-form .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 16px; margin: 10px 0 16px; }
+.approval-form .form-grid .wide { grid-column: 1 / -1; }
+.approval-form label { display: flex; flex-direction: column; gap: 6px; font-size: .85rem; color: #CFCBC0; }
+.approval-form label em { color: var(--muted); font-style: normal; }
+.approval-form input, .approval-form select, .approval-form textarea, .cond-actions input {
+  padding: 10px 12px; font: inherit; font-size: .92rem; color: var(--text); background: rgba(14,20,32,.6);
+  border: 1px solid var(--line); border-radius: 8px; }
+.approval-form select option { background: var(--bg-2); }
+.approval-form .pills { margin: 8px 0 12px; }
+.pill input:checked + span { border-color: #D4A84B; color: #E2C27A; }
+.cond-row { display: grid; grid-template-columns: 2fr 150px 1.4fr; gap: 10px; margin-bottom: 10px; }
+.cond-list { display: grid; gap: 10px; margin-top: 12px; }
+.cond { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: rgba(14,20,32,.35); }
+.cond.overdue { border-color: rgba(200,100,59,.55); }
+.cond.met, .cond.waived { opacity: .75; }
+.cond-main { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.cond p { margin: 6px 0 0; }
+.cond-state { font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); }
+.cond-state.open { color: #E2C27A; } .cond-state.overdue { color: #fff; background: #C8643B; border-color: #C8643B; }
+.cond-state.met { color: #B5C792; } .cond-state.waived { color: var(--muted); }
+.cond-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.cond-actions input { flex: 1; min-width: 200px; padding: 7px 10px; }
+.btn.small { padding: 6px 12px; font-size: .8rem; }
+.note { border-left: 2px solid #D4A84B; padding: 4px 12px; margin: 12px 0; }
+.note p { margin: 2px 0; }
+#decide summary { cursor: pointer; list-style: none; }
+#decide summary::before { content: "+ "; color: #D4A84B; }
+#decide details[open] summary::before { content: "− "; }
+section.panel { margin-bottom: 20px; }
+@media (max-width: 760px) { .approval-form .form-grid, .cond-row { grid-template-columns: 1fr; } }
+#history .vtable td { white-space: normal; vertical-align: top; }
+#history .vtable td:last-child { min-width: 260px; }
+#history { overflow-x: auto; }
+.audit-btn { margin-left: auto; }
+

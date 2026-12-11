@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}" dir="{{ text_dir }}" translate="no" class="notranslate">
+<head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="author" content="George Eghaghe">
+  <title>{{ _('Audit record') }} · {{ v.domain }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg', v=asset_version()) }}">
+  <style>
+    /* Printable audit record: light paper layout, separate from the dark app theme */
+    body { font-family: "Segoe UI", system-ui, Arial, sans-serif; color: #1d2430; background: #e9e6df; margin: 0; }
+    .page { max-width: 860px; margin: 24px auto; background: #fff; padding: 40px 48px; box-shadow: 0 4px 30px rgba(0,0,0,.12); }
+    h1 { font-family: Georgia, serif; font-weight: 400; font-size: 28px; margin: 0; }
+    h2 { font-family: Georgia, serif; font-weight: 400; font-size: 19px; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #d9d4c7; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; border-bottom: 3px solid #D4A84B; padding-bottom: 16px; }
+    .muted { color: #6b7280; } .small { font-size: 12px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; border: 1px solid #ccc; }
+    .badge.review { background: #C8643B; color: #fff; border-color: #C8643B; }
+    .badge.approved, .badge.met { background: #eef3e6; color: #4f6b2e; border-color: #8FA36B; }
+    .badge.conditional, .badge.open { background: #fbf3e1; color: #8a6414; border-color: #D4A84B; }
+    .badge.rejected, .badge.overdue { background: #f8e4e1; color: #8f2a22; border-color: #B8342C; }
+    .badge.waived, .badge.none { background: #f1f1f1; color: #555; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #ebe7dd; vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; font-weight: 600; }
+    dl { display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; font-size: 14px; margin: 0; }
+    dt { color: #6b7280; } dd { margin: 0; }
+    ul { margin: 6px 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+    .reasons li { color: #8f2a22; }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .col h3 { font-size: 13px; margin: 0 0 6px; }
+    .col.fixed h3 { color: #4f6b2e; } .col.still h3 { color: #8a6414; } .col.new h3 { color: #8f2a22; }
+    .col ul { font-size: 12px; padding-left: 16px; }
+    .toolbar { max-width: 860px; margin: 18px auto 0; display: flex; gap: 10px; justify-content: flex-end; }
+    .toolbar a, .toolbar button { font: inherit; font-size: 14px; padding: 8px 16px; border-radius: 8px; border: 1px solid #b9b3a5; background: #fff; color: #1d2430; cursor: pointer; text-decoration: none; }
+    .toolbar button { background: #D4A84B; border-color: #D4A84B; font-weight: 700; color: #1a1408; }
+    .sign { margin-top: 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; font-size: 13px; }
+    .sign div { border-top: 1px solid #999; padding-top: 6px; color: #6b7280; }
+    footer { margin-top: 28px; font-size: 11px; color: #8a8f99; border-top: 1px solid #ebe7dd; padding-top: 10px; }
+    @media print {
+      body { background: #fff; } .page { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+      .toolbar { display: none; } h2 { break-after: avoid; } tr, li { break-inside: avoid; }
+      @page { margin: 16mm; }
+    }
+  </style>
+</head>
+<body>
+{% include "_watermark.html" %}
+<div class="toolbar">
+  <a href="{{ url_for('vendor_approval', vid=v.id) }}">← {{ _('Back to approval') }}</a>
+  <button type="button" onclick="window.print()">{{ _('Print or save as PDF') }}</button>
+</div>
+
+<div class="page">
+  <div class="head">
+    <div>
+      <p class="muted small" style="margin:0 0 4px">GeoThreatLens∞ · {{ _('Vendor approval audit record') }}</p>
+      <h1>{{ v.domain }}</h1>
+      <p class="muted" style="margin:6px 0 0">{{ label(v.sector) }}{% for c in v.crown_jewels %} · {{ label(c) }}{% endfor %}</p>
+    </div>
+    <div style="text-align:right">
+      <span class="badge {{ state.status }}">{{ status_label(state.status) }}</span>
+      <p class="small muted" style="margin:8px 0 0">{{ _('Generated %(date)s', date=generated) }}</p>
+      <p class="small muted" style="margin:2px 0 0">{{ _('Risk score now: %(n)s / 100', n=v.overall) }} · {{ _('Last scan %(date)s', date=v.last_scan | fdate) }}</p>
+    </div>
+  </div>
+  {% if demo %}<p class="small muted">{{ _('Sample data: this record uses fictional vendors.') }}</p>{% endif %}
+
+  {% if state.reasons %}
+  <h2>{{ _('Why this vendor needs review') }}</h2>
+  <ul class="reasons">{% for r in state.reasons %}<li>{{ reason_text(r) }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% set a = state.approval %}
+  <h2>{{ _('Current decision') }}</h2>
+  {% if a %}
+  <dl>
+    <dt>{{ _('Decision') }}</dt><dd><span class="badge {{ a.decision }}">{{ approval_label(a.decision) }}</span></dd>
+    <dt>{{ _('Decided by') }}</dt><dd>{{ a.decided_by }}, {{ a.decided_at | fdate }} {{ a.decided_at[11:16] }}</dd>
+    <dt>{{ _('Approved use') }}</dt><dd>{{ approval_label(a.data_class) }} · {{ approval_label(a.environment) }} · {{ approval_label(a.access) }}{% if a.users %} · {{ ngettext('%(num)d user', '%(num)d users', a.users) }}{% endif %}</dd>
+    {% if a.purpose %}<dt>{{ _('Purpose') }}</dt><dd>{{ a.purpose }}</dd>{% endif %}
+    <dt>{{ _('Reason') }}</dt><dd>{{ a.rationale }}</dd>
+    <dt>{{ _('Score at decision') }}</dt><dd>{{ a.score_at_decision }} ({{ _('now %(n)s', n=v.overall) }})</dd>
+    {% if a.renewal_date %}<dt>{{ _('Renewal') }}</dt><dd>{{ a.renewal_date | fdate }}</dd>{% endif %}
+    {% if state.scope %}<dt>{{ _('Current use') }}</dt><dd>{{ approval_label(state.scope.data_class) }} · {{ approval_label(state.scope.environment) }} · {{ approval_label(state.scope.access) }}{% if state.scope.users %} · {{ ngettext('%(num)d user', '%(num)d users', state.scope.users) }}{% endif %}</dd>{% endif %}
+  </dl>
+
+  <h2>{{ _('Conditions') }}</h2>
+  {% if state.conditions %}
+  <table>
+    <thead><tr><th>{{ _('Condition') }}</th><th>{{ _('Due') }}</th><th>{{ _('Status') }}</th><th>{{ _('Proof') }}</th></tr></thead>
+    <tbody>
+    {% for c in state.conditions %}
+      <tr>
+        <td>{{ c.text }}{% if c.finding %}<div class="small muted">{{ _('Linked finding') }}: {{ c.finding }}</div>{% endif %}</td>
+        <td>{{ c.due_date | fdate if c.due_date else '-' }}</td>
+        <td><span class="badge {{ c.state }}">{{ {'open': _('Open'), 'met': _('Met'), 'waived': _('Waived'), 'overdue': _('Overdue')}[c.state] }}</span></td>
+        <td class="small">{% if c.status_note %}{% if c.status_note.startswith('auto:') %}{{ _('Met automatically: no longer observed in the scan of %(date)s', date=c.status_note[5:] | fdate) }}{% else %}{{ c.status_note }}{% endif %}{% else %}-{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">{{ _('No conditions on this decision.') }}</p>{% endif %}
+  {% else %}
+  <p class="muted">{{ _('No decision has been recorded for this vendor.') }}</p>
+  {% endif %}
+
+  {% if compare %}
+  <h2>{{ _('Findings at decision time compared with now') }}</h2>
+  <div class="cols">
+    <div class="col fixed"><h3>{{ _('Fixed (%(n)s)', n=compare.fixed | length) }}</h3><ul>{% for f in compare.fixed %}<li>{{ f.label }}</li>{% else %}<li class="muted">-</li>{% endfor %}</ul></div>
+    <div class="col still"><h3>{{ _('Still open (%(n)s)', n=compare.still_open | length) }}</h3><ul>{% for f in compare.still_open %}<li>{{ f.label }}</li>{% else %}<li class="muted">-</li>{% endfor %}</ul></div>
+    <div class="col new"><h3>{{ _('New since decision (%(n)s)', n=compare.new | length) }}</h3><ul>{% for f in compare.new %}<li>{{ f.label }}</li>{% else %}<li class="muted">-</li>{% endfor %}</ul></div>
+  </div>
+  {% if compare.not_compared %}<p class="small muted">{{ _('Not compared because the source did not answer in one of the two scans: %(list)s. Their findings are not reported as fixed.', list=compare.not_compared | join(', ')) }}</p>{% endif %}
+  <p class="small muted">{{ _('Medium and high severity findings from public sources. Controls that cannot be seen from outside, such as MFA, are proven by the notes and conditions above.') }}</p>
+  {% endif %}
+
+  <h2>{{ _('Vendor replies and notes') }}</h2>
+  {% if notes %}
+  <table>
+    <thead><tr><th>{{ _('Date') }}</th><th>{{ _('Note') }}</th><th>{{ _('Finding') }}</th><th>{{ _('By') }}</th></tr></thead>
+    <tbody>{% for n in notes %}<tr><td class="small">{{ n.created_at | fdate }}</td><td>{{ n.note }}</td><td class="small">{{ n.finding or _('General') }}</td><td class="small">{{ n.author or _('Unknown') }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted">{{ _('No notes yet.') }}</p>{% endif %}
+
+  <h2>{{ _('Decision history') }}</h2>
+  {% if history %}
+  <table>
+    <thead><tr><th>{{ _('Date') }}</th><th>{{ _('Decision') }}</th><th>{{ _('Approved use') }}</th><th>{{ _('Score') }}</th><th>{{ _('Decided by') }}</th><th>{{ _('Reason') }}</th></tr></thead>
+    <tbody>{% for h in history %}<tr>
+      <td class="small">{{ h.decided_at | fdate }}</td>
+      <td><span class="badge {{ h.decision }}">{{ approval_label(h.decision) }}</span></td>
+      <td class="small">{{ approval_label(h.data_class) }} · {{ approval_label(h.environment) }}</td>
+      <td>{{ h.score_at_decision }}</td><td class="small">{{ h.decided_by }}</td>
+      <td class="small">{{ h.rationale }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted">{{ _('No decisions yet.') }}</p>{% endif %}
+
+  <div class="sign">
+    <div>{{ _('Reviewed by (name and signature)') }}</div>
+    <div>{{ _('Date') }}</div>
+  </div>
+
+  <footer>{{ _('Generated by GeoThreatLens∞ from public OSINT sources and the decisions recorded in this instance. Names are entered by users; this local tool has no login.') }}</footer>
+</div>
+</body>
+</html>

@@ -24,6 +24,7 @@
 <nav class="tabs">
   <a href="{{ url_for('vendor_overview', vid=v.id) }}" class="{{ 'on' if tab == 'overview' }}">{{ _('Overview') }}</a>
   <a href="{{ url_for('vendor_reports', vid=v.id) }}" class="{{ 'on' if tab == 'reports' }}">{{ _('AI reports') }}</a>
+  <a href="{{ url_for('vendor_approval', vid=v.id) }}" class="{{ 'on' if tab == 'approval' }}">{{ _('Approval') }}</a>
   <a href="{{ url_for('vendor_monitoring', vid=v.id) }}" class="{{ 'on' if tab == 'monitoring' }}">{{ _('Monitoring') }}{% if v.alerts %} <i class="dot"></i>{% endif %}</a>
   <a href="{{ url_for('vendor_prediction', vid=v.id) }}" class="{{ 'on' if tab == 'prediction' }}">{{ _('Prediction') }}</a>
 </nav>

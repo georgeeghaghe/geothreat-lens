@@ -233,3 +233,10 @@ def list_vendors(conn):
 def get_vendor(conn, vendor_id):
     v = conn.execute("SELECT * FROM vendors WHERE id = ?", (vendor_id,)).fetchone()
     return _build_vendor(conn, v) if v else None
+
+
+def latest_dimensions(conn, vendor_id):
+    """Dimensions of the vendor's latest finished scan, or None."""
+    row = conn.execute("SELECT id FROM scans WHERE vendor_id = ? AND status = 'complete' "
+                       "ORDER BY scanned_at DESC, id DESC LIMIT 1", (vendor_id,)).fetchone()
+    return _scan_dimensions(conn, row["id"]) if row else None

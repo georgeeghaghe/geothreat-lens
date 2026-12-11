@@ -10,13 +10,14 @@ import os
 import sys
 import threading
 import webbrowser
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from urllib.parse import urlparse
 
 from flask import Flask, abort, jsonify, make_response, redirect, render_template, request, url_for
 from flask_babel import Babel, format_date, get_locale, ngettext, gettext as _
 
 import i18n
+import approvals
 import changes
 import sample_data
 import scanner
@@ -26,6 +27,14 @@ from collectors.common import normalise_domain
 from config import Config
 from db import repository as repo
 from db.database import init_db
+
+
+def _iso_or_none(value):
+    """'2027-01-15' stays, anything else becomes None."""
+    try:
+        return date.fromisoformat((value or "").strip()).isoformat()
+    except ValueError:
+        return None
 
 SECTORS = ["Fintech", "Healthcare", "Government", "Retail", "Energy", "Education", "Other"]
 CROWN_JEWELS = ["PII", "Payments", "IP"]
@@ -45,6 +54,7 @@ def create_app():
     user_agent = app.config["HIBP_USER_AGENT"]
     with repo.connect(db_path) as conn:
         repo.rescore_all(conn)          # keeps old scans comparable when the scoring method changes
+        approvals.ensure_tables(conn)
     breach_watch.refresh_in_background(db_path, user_agent)
 
     # ---------- template helpers ----------
@@ -101,6 +111,19 @@ def create_app():
         """ISO date -> age band key: recent, mid, older, history, unknown."""
         return hibp.age_band(value)[0]
 
+    def reason_text(r):
+        """Translate an approval review reason with its parameters."""
+        params = dict(r.get("params") or {})
+        if r.get("translate_params"):
+            params = {k: i18n.label(v) for k, v in params.items()}
+        if r.get("date_param"):
+            params[r["date_param"]] = fdate(params[r["date_param"]])
+        text = i18n.label(r["text"]) % params if params else i18n.label(r["text"])
+        d = r.get("driver")
+        if d:
+            text += ": " + (i18n.label(d["reason"]) % (d.get("params") or {}))
+        return text
+
     def asset_version():
         """Changes whenever style.css changes, so browsers never keep an old copy."""
         try:
@@ -123,7 +146,12 @@ def create_app():
             "label": i18n.label,
             "risk_label": i18n.risk_label,
             "band_label": i18n.band_label,
+            "approval_label": lambda key: i18n.label(approvals.LABELS.get(key, key)),
+            "status_label": lambda key: i18n.label(approvals.STATUS_LABELS.get(key, key)),
+            "approval_scope": {"data_class": approvals.DATA_CLASSES, "environment": approvals.ENVIRONMENTS,
+                               "access": approvals.ACCESS_LEVELS},
             "asset_version": asset_version,
+            "reason_text": reason_text,
             "dimensions": scoring.DIMENSIONS,
             "weights": scoring.WEIGHTS,
             "risk_level": scoring.risk_level,
@@ -133,9 +161,17 @@ def create_app():
 
     def all_vendors():
         if using_sample():
-            return sample_data.all_vendors()
+            out = sample_data.all_vendors()
+            for v in out:
+                demo = sample_data.SAMPLE_APPROVALS.get(v["id"])
+                v["approval_state"] = approvals.evaluate(demo["approval"], demo["conditions"], demo["scope"], v,
+                                                         today=sample_data.TODAY) if demo else {"status": "none"}
+            return out
         with repo.connect(db_path) as conn:
-            return repo.list_vendors(conn)
+            out = repo.list_vendors(conn)
+            for v in out:
+                v["approval_state"] = approvals.refresh(conn, v, repo.latest_dimensions(conn, v["id"]))
+            return out
 
     def load_vendor(vid):
         if using_sample():
@@ -224,6 +260,137 @@ def create_app():
     def vendor_reports(vid):
         return render_template("vendor_reports.html", v=load_vendor(vid), tab="reports", active="vendors")
 
+    # ---------- Decide: conditional vendor approval ----------
+    def approval_state(v):
+        if using_sample():
+            demo = sample_data.SAMPLE_APPROVALS.get(v["id"])
+            if not demo:
+                return {"status": "none", "reasons": [], "notes": [], "approval": None, "conditions": [],
+                        "scope": None, "open": 0, "overdue": 0, "met": 0}, [], [], []
+            state = approvals.evaluate(demo["approval"], demo["conditions"], demo["scope"], v,
+                                       today=sample_data.TODAY)
+            conds = [{**c, "state": approvals.condition_state(c, sample_data.TODAY)} for c in demo["conditions"]]
+            return ({**state, "approval": demo["approval"], "conditions": conds, "scope": demo["scope"]},
+                    [], demo["notes"], [{**demo["approval"], "conditions": conds}])
+        with repo.connect(db_path) as conn:
+            dims = repo.latest_dimensions(conn, v["id"])
+            state = approvals.refresh(conn, v, dims)
+            return (state, approvals.suggested_findings(dims or {}), approvals.list_notes(conn, v["id"]),
+                    approvals.list_approvals(conn, v["id"]))
+
+    @app.route("/vendors/<int:vid>/approval")
+    def vendor_approval(vid):
+        v = load_vendor(vid)
+        state, findings, notes, history = approval_state(v)
+        return render_template("vendor_approval.html", v=v, tab="approval", active="vendors", photo="wall",
+                               state=state, findings=findings, notes=notes, history=history,
+                               error=request.args.get("error"), demo=using_sample(),
+                               today=date.today().isoformat())
+
+    def _scope_from(form):
+        def pick(key, allowed):
+            value = form.get(key)
+            if value not in allowed:
+                raise ValueError(key)
+            return value
+        users = form.get("users", "").strip()
+        return {"data_class": pick("data_class", approvals.DATA_CLASSES),
+                "environment": pick("environment", approvals.ENVIRONMENTS),
+                "access": pick("access", approvals.ACCESS_LEVELS),
+                "users": int(users) if users.isdigit() else None,
+                "purpose": form.get("purpose", "").strip()[:200] or None}
+
+    def _real_vendor(vid):
+        if using_sample():
+            abort(403)
+        return load_vendor(vid)
+
+    @app.route("/vendors/<int:vid>/approval/decide", methods=["POST"])
+    def approval_decide(vid):
+        v = _real_vendor(vid)
+        f = request.form
+        try:
+            data = _scope_from(f)
+        except ValueError:
+            return redirect(url_for("vendor_approval", vid=vid, error="scope"))
+        decision = f.get("decision")
+        rationale = f.get("rationale", "").strip()[:2000]
+        decided_by = f.get("decided_by", "").strip()[:120]
+        if decision not in approvals.DECISIONS or not rationale or not decided_by:
+            return redirect(url_for("vendor_approval", vid=vid, error="missing"))
+        conditions = []
+        texts, dues, fps = f.getlist("cond_text"), f.getlist("cond_due"), f.getlist("cond_fp")
+        with repo.connect(db_path) as conn:
+            known = {x["fp"]: x["label"] for x in approvals.suggested_findings(repo.latest_dimensions(conn, vid) or {})}
+            for i, text in enumerate(texts):
+                text = text.strip()[:300]
+                if not text:
+                    continue
+                fp = fps[i] if i < len(fps) and fps[i] in known else None
+                conditions.append({"text": text, "due_date": _iso_or_none(dues[i] if i < len(dues) else ""),
+                                   "fingerprint": fp, "finding": known.get(fp)})
+            if decision == "conditional" and not conditions:
+                return redirect(url_for("vendor_approval", vid=vid, error="conditions"))
+            scans = repo.list_scans(conn, vid)
+            approvals.record_decision(conn, vid, {**data, "decision": decision, "rationale": rationale,
+                                                  "scan_id": scans[-1]["id"] if scans else None,
+                                                  "decided_by": decided_by,
+                                                  "renewal_date": _iso_or_none(f.get("renewal_date", "")),
+                                                  "conditions": conditions}, v)
+        return redirect(url_for("vendor_approval", vid=vid) + "#status")
+
+    @app.route("/vendors/<int:vid>/approval/audit")
+    def approval_audit(vid):
+        """Printable audit record: decision, conditions with proof, findings then and now, notes, history."""
+        v = load_vendor(vid)
+        state, _findings, notes, history = approval_state(v)
+        compare = None
+        a = state.get("approval")
+        if a and a.get("scan_id") and not using_sample():
+            with repo.connect(db_path) as conn:
+                compare = approvals.compare_findings(repo.scan_dimensions(conn, a["scan_id"]),
+                                                     repo.latest_dimensions(conn, vid))
+        return render_template("approval_audit.html", v=v, state=state, notes=notes, history=history,
+                               compare=compare, demo=using_sample(),
+                               generated=datetime.now().strftime("%Y-%m-%d %H:%M"))
+
+    @app.route("/vendors/<int:vid>/approval/scope", methods=["POST"])
+    def approval_scope(vid):
+        _real_vendor(vid)
+        try:
+            data = _scope_from(request.form)
+        except ValueError:
+            return redirect(url_for("vendor_approval", vid=vid, error="scope"))
+        with repo.connect(db_path) as conn:
+            approvals.set_scope(conn, vid, data)
+        return redirect(url_for("vendor_approval", vid=vid) + "#status")
+
+    @app.route("/vendors/<int:vid>/approval/conditions/<int:cid>", methods=["POST"])
+    def approval_condition(vid, cid):
+        _real_vendor(vid)
+        status = request.form.get("status")
+        if status not in ("open", "met", "waived"):
+            abort(400)
+        with repo.connect(db_path) as conn:
+            if approvals.condition_vendor(conn, cid) != vid:
+                abort(404)
+            note = request.form.get("note", "").strip()[:300] or None
+            approvals.set_condition(conn, cid, status, note)
+        return redirect(url_for("vendor_approval", vid=vid) + "#conditions")
+
+    @app.route("/vendors/<int:vid>/approval/notes", methods=["POST"])
+    def approval_note(vid):
+        _real_vendor(vid)
+        note = request.form.get("note", "").strip()[:1000]
+        if not note:
+            return redirect(url_for("vendor_approval", vid=vid, error="note"))
+        with repo.connect(db_path) as conn:
+            known = {x["fp"]: x["label"] for x in approvals.suggested_findings(repo.latest_dimensions(conn, vid) or {})}
+            fp = request.form.get("fp")
+            approvals.add_note(conn, vid, note, request.form.get("author", "").strip()[:120],
+                               fp if fp in known else None, known.get(fp))
+        return redirect(url_for("vendor_approval", vid=vid) + "#notes")
+
     # ---------- Layer 5: monitoring ----------
     def compare(vid, from_id=None, to_id=None):
         """What changed between two finished scans (default: the last two)."""
@@ -279,6 +446,8 @@ def create_app():
             "scan_count": v["scan_count"],
             "sample_data": using_sample(),
         }
+        state, _f, notes, history = approval_state(v)
+        payload["approval"] = approvals.export(state, notes, history)
         resp = jsonify(payload)
         resp.headers["Content-Disposition"] = f'attachment; filename="{v["domain"]}-scores.json"'
         return resp

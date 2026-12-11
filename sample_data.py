@@ -233,3 +233,32 @@ def predict(history, days=30):
         val = max(0, min(100, round(ys[-1] + slope * k, 1)))
         points.append({"date": (last + timedelta(weeks=k)).isoformat(), "score": val})
     return {"points": points, "slope_per_week": round(slope, 2), "in_30_days": points[-1]["score"]}
+
+
+# ---------- sample approval decisions (shown read-only until the first real scan) ----------
+
+SAMPLE_APPROVALS = {
+    1: {
+        "approval": {"id": 0, "decision": "conditional", "decided_by": "A. Martin",
+                     "decided_at": (TODAY - timedelta(days=40)).isoformat() + " 10:12",
+                     "rationale": "Short pilot with fake data only. Remote desktop must be closed before any real data.",
+                     "data_class": "test", "environment": "pilot", "access": "read", "users": 5,
+                     "purpose": "Payment gateway pilot", "renewal_date": (TODAY + timedelta(days=20)).isoformat(),
+                     "score_at_decision": 60, "criticals": []},
+        "conditions": [
+            {"id": 0, "text": "Close remote desktop (3389) on the exposed host",
+             "due_date": (TODAY - timedelta(days=3)).isoformat(), "status": "open",
+             "finding": "RDP (3389) open on vpn.northwind-pay.example (203.0.113.20)"},
+            {"id": 0, "text": "Patch OpenSSH and nginx to versions without the critical CVEs",
+             "due_date": (TODAY + timedelta(days=25)).isoformat(), "status": "open"},
+            {"id": 0, "text": "Confirm MFA is enforced for staff logins",
+             "due_date": (TODAY - timedelta(days=10)).isoformat(), "status": "met",
+             "status_note": "Vendor sent MFA policy on " + (TODAY - timedelta(days=12)).isoformat()},
+        ],
+        "scope": {"data_class": "personal", "environment": "production", "access": "read", "users": 40,
+                  "purpose": "Payment gateway in production"},
+        "notes": [{"note": "Vendor says RDP will be behind VPN by end of month.", "author": "A. Martin",
+                   "finding": "RDP (3389) open on vpn.northwind-pay.example (203.0.113.20)",
+                   "created_at": (TODAY - timedelta(days=5)).isoformat() + " 09:30"}],
+    },
+}
