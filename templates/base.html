@@ -1,3 +1,13 @@
+{% macro logo(cls='') -%}
+<a class="brand logo {{ cls }}" href="{{ url_for('index') }}" aria-label="GeoThreatLens∞">
+  <svg class="logo-mark" viewBox="0 0 400 160" role="img" aria-hidden="true">
+    <path class="logo-loop" pathLength="100" d="M200,80 C245,10 390,10 390,80 C390,150 245,150 200,80 C155,10 10,10 10,80 C10,150 155,150 200,80 Z"/>
+    <path class="logo-flow" pathLength="100" d="M200,80 C245,10 390,10 390,80 C390,150 245,150 200,80 C155,10 10,10 10,80 C10,150 155,150 200,80 Z"/>
+    <text x="106" y="91" text-anchor="middle">GeoThreat</text>
+    <text x="298" y="91" text-anchor="middle">Lens</text>
+  </svg>
+</a>
+{%- endmacro -%}
 <!DOCTYPE html>
 <html lang="{{ current_lang }}" dir="{{ text_dir }}" translate="no" class="notranslate">
 <head>
@@ -8,37 +18,28 @@
   <meta name="author" content="George Eghaghe">
   <meta name="description" content="{{ _('Open-source, local-first vendor risk intelligence.') }}">
   <title>{% block title %}GeoThreatLens∞{% endblock %}</title>
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg', v=asset_version()) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_version()) }}">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="infGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#D4A84B"/>
+        <stop offset="50%" stop-color="#E9C987"/>
+        <stop offset="100%" stop-color="#D4A84B"/>
+      </linearGradient>
+    </defs>
+  </svg>
   {#- Each page has its own photo, taken by George Eghaghe at ESAIP, Angers -#}
   {%- set page_photo = photo if photo is defined else ({'reports': 'pond', 'monitoring': 'river', 'prediction': 'canopy', 'overview': 'bridge'}.get(tab) or ('bridge' if active == 'vendors' else 'sky')) -%}
   <div class="bg" aria-hidden="true">
     <div class="photo photo-{{ page_photo }} {{ 'photo-full' if page_photo == 'sky' and not active }}"
          style="background-image: url('{{ url_for('static', filename='img/photos/' ~ page_photo ~ '.webp') }}')"></div>
-    <svg class="bg-infinity" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet">
-      <defs>
-        <linearGradient id="infGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#D4A84B"/>
-          <stop offset="50%" stop-color="#E9C987"/>
-          <stop offset="100%" stop-color="#D4A84B"/>
-        </linearGradient>
-      </defs>
-      <path class="inf-base" pathLength="100"
-            d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
-      <path class="inf-flow" pathLength="100"
-            d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
-    </svg>
   </div>
 
   <header class="nav">
-    <a class="brand" href="{{ url_for('index') }}">
-      <svg class="brand-mark" viewBox="0 0 200 100" aria-hidden="true">
-        <path d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
-      </svg>
-      <span>GeoThreatLens<span class="inf">∞</span></span>
-    </a>
+    {{ logo() }}
     <nav class="nav-links">
       <a href="{{ url_for('index') }}" class="{{ 'on' if not active }}">{{ _('New assessment') }}</a>
       <a href="{{ url_for('vendors') }}" class="{{ 'on' if active == 'vendors' }}">{{ _('Vendors') }}</a>
@@ -68,12 +69,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
-        <a class="brand" href="{{ url_for('index') }}">
-          <svg class="brand-mark" viewBox="0 0 200 100" aria-hidden="true">
-            <path d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
-          </svg>
-          <span>GeoThreatLens<span class="inf">∞</span></span>
-        </a>
+        {{ logo() }}
         <p>{{ _('Open-source vendor risk intelligence. Local-first: your scans stay on your machine.') }}</p>
       </div>
 

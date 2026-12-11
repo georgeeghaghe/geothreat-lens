@@ -14,14 +14,14 @@ from datetime import datetime, timezone
 from urllib.parse import urlparse
 
 from flask import Flask, abort, jsonify, make_response, redirect, render_template, request, url_for
-from flask_babel import Babel, get_locale, ngettext, gettext as _
+from flask_babel import Babel, format_date, get_locale, ngettext, gettext as _
 
 import i18n
 import changes
 import sample_data
 import scanner
 import scoring
-from collectors import breach_watch
+from collectors import breach_watch, hibp
 from collectors.common import normalise_domain
 from config import Config
 from db import repository as repo
@@ -74,6 +74,40 @@ def create_app():
             return ngettext("%(num)d day ago", "%(num)d days ago", days)
         return ngettext("%(num)d month ago", "%(num)d months ago", days // 30)
 
+    @app.template_filter("fdate")
+    def fdate(value):
+        """ISO date -> '14 Mar 2023' in the user's language. Empty if unknown."""
+        if not value:
+            return ""
+        try:
+            return format_date(datetime.fromisoformat(str(value)[:10]).date(), "medium")
+        except ValueError:
+            return str(value)
+
+    @app.template_filter("age")
+    def age(value):
+        """ISO date -> '3 years ago', '5 months ago', 'this month'."""
+        band, _w, days = hibp.age_band(value)
+        if days is None:
+            return ""
+        if days < 31:
+            return _("this month")
+        if days < 365:
+            return ngettext("%(num)d month ago", "%(num)d months ago", days // 30)
+        return ngettext("%(num)d year ago", "%(num)d years ago", int(days // 365.25))
+
+    @app.template_filter("band")
+    def band(value):
+        """ISO date -> age band key: recent, mid, older, history, unknown."""
+        return hibp.age_band(value)[0]
+
+    def asset_version():
+        """Changes whenever style.css changes, so browsers never keep an old copy."""
+        try:
+            return int(os.path.getmtime(os.path.join(app.static_folder, "css", "style.css")))
+        except OSError:
+            return 0
+
     def using_sample():
         """Show the fictional vendors only until the first real scan is saved."""
         with repo.connect(db_path) as conn:
@@ -88,6 +122,8 @@ def create_app():
             "languages": list(i18n.LANGUAGES.items()),
             "label": i18n.label,
             "risk_label": i18n.risk_label,
+            "band_label": i18n.band_label,
+            "asset_version": asset_version,
             "dimensions": scoring.DIMENSIONS,
             "weights": scoring.WEIGHTS,
             "risk_level": scoring.risk_level,

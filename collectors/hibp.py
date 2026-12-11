@@ -67,19 +67,34 @@ def fetch_breaches(domain, user_agent="GeoThreatLens-OSINT", session=None):
 
 # ---------------------------------------------------------------- scoring
 
-def _recency_weight(breach_date, today):
-    """Recent breaches count more than old ones."""
+# Age bands agreed 11 Dec: recent events count fully, older ones less,
+# very old ones are kept as history and not counted in the score.
+AGE_BANDS = (
+    # (band, max age in years, score weight)
+    ("recent", 1, 1.0),       # last 12 months
+    ("mid", 3, 0.6),          # 1 to 3 years
+    ("older", 5, 0.3),        # 3 to 5 years
+    ("history", None, 0.0),   # over 5 years: shown, not counted
+)
+
+
+def age_band(event_date, today=None):
+    """Return (band, weight, age_in_days) for an ISO date. Unknown dates -> ('unknown', 0.5, None)."""
+    today = today or date.today()
     try:
-        years = (today - date.fromisoformat(breach_date)).days / 365.25
+        days = (today - date.fromisoformat(str(event_date)[:10])).days
     except (TypeError, ValueError):
-        return 0.5
-    if years < 1:
-        return 1.0
-    if years < 3:
-        return 0.75
-    if years < 5:
-        return 0.5
-    return 0.3
+        return "unknown", 0.5, None
+    years = days / 365.25
+    for band, limit, weight in AGE_BANDS:
+        if limit is None or years < limit:
+            return band, weight, days
+    return "history", 0.0, days
+
+
+def _recency_weight(breach_date, today):
+    """Recent breaches count more than old ones (see AGE_BANDS)."""
+    return age_band(breach_date, today)[1]
 
 
 def _size_bonus(pwn_count):
@@ -112,14 +127,19 @@ def score_breaches(breaches, today=None):
         classes = b.get("DataClasses") or []
         all_classes.update(classes)
         sensitive = sum(SENSITIVE_CLASSES.get(c, 0) for c in classes)
-        points = (20 + min(sensitive, 30) + _size_bonus(b.get("PwnCount", 0)))
-        points *= _recency_weight(b.get("BreachDate"), today)
+        base = (20 + min(sensitive, 30) + _size_bonus(b.get("PwnCount", 0)))
         if not b.get("IsVerified", True):
-            points *= 0.6
+            base *= 0.6
+        band, weight, _days = age_band(b.get("BreachDate"), today)
+        points = base * weight
         total += points
         items.append({
             "title": b.get("Title") or b.get("Name"),
-            "date": b.get("BreachDate"),
+            "date": b.get("BreachDate"),                       # when it happened
+            "added": (b.get("AddedDate") or "")[:10] or None,  # when it became public in HIBP
+            "band": band,
+            "counted": weight > 0,
+            "base_points": round(base, 1),
             "accounts": b.get("PwnCount", 0),
             "data_classes": classes,
             "verified": b.get("IsVerified", True),
@@ -132,6 +152,8 @@ def score_breaches(breaches, today=None):
         "most_recent": items[0]["date"],
         "total_accounts": sum(i["accounts"] for i in items),
         "sensitive_data": sorted(c for c in all_classes if c in SENSITIVE_CLASSES),
+        "bands": {band: sum(1 for i in items if i["band"] == band)
+                  for band, _l, _w in AGE_BANDS + (("unknown", None, 0),)},
         "breaches": items,
     }
     return min(100, round(total)), summary

@@ -35,7 +35,18 @@ VENDORS = [
         "crown_jewels": ["PII", "Payments"],
         "alert_email": "security@yourcompany.example",
         "dimensions": {
-            "breach": {"score": 62, "finding": "2 breaches, most recent March 2025 (emails, passwords)"},
+            "breach": {"score": 62, "finding": "3 breaches, 1 in the last year (emails, passwords)",
+                       "evidence": {"breaches": [
+                           {"title": "Northwind Pay", "date": (TODAY - timedelta(days=240)).isoformat(),
+                            "added": (TODAY - timedelta(days=200)).isoformat(), "accounts": 184_000,
+                            "data_classes": ["Email addresses", "Passwords"], "verified": True},
+                           {"title": "Northwind Forum", "date": (TODAY - timedelta(days=900)).isoformat(),
+                            "added": (TODAY - timedelta(days=700)).isoformat(), "accounts": 22_500,
+                            "data_classes": ["Email addresses", "Usernames"], "verified": True},
+                           {"title": "Northwind Legacy Shop", "date": (TODAY - timedelta(days=2700)).isoformat(),
+                            "added": (TODAY - timedelta(days=2500)).isoformat(), "accounts": 9_800,
+                            "data_classes": ["Email addresses", "Physical addresses"], "verified": True},
+                       ]}},
             "ports": {"score": 48, "finding": "RDP (3389) and FTP (21) exposed on 2 hosts"},
             "tls": {"score": 20, "finding": "Grade A-, TLS 1.0 still enabled on a legacy subdomain"},
             "cves": {"score": 71, "finding": "3 critical CVEs on exposed nginx and OpenSSH versions"},
@@ -156,7 +167,7 @@ VENDORS = [
 
 
 def _enrich(v):
-    dims = {k: {"score": d["score"], "evidence": {}} for k, d in v["dimensions"].items()}
+    dims = {k: {"score": d["score"], "evidence": d.get("evidence", {})} for k, d in v["dimensions"].items()}
     calc = assess(dims, v["sector"], v["crown_jewels"])
     overall = calc["overall"]
     history = v["history"][:-1] + [{"date": v["history"][-1]["date"], "score": overall}]

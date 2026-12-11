@@ -102,3 +102,18 @@ def risk_label(level):
 
 def text_direction(code):
     return "rtl" if code in RTL_LANGUAGES else "ltr"
+
+
+# Age bands for dated events such as breaches (decision 11 Dec)
+BAND_LABELS = {
+    "recent": N_("Last 12 months"),
+    "mid": N_("1 to 3 years ago"),
+    "older": N_("3 to 5 years ago"),
+    "history": N_("Over 5 years: history only"),
+    "unknown": N_("Date unknown"),
+}
+
+
+def band_label(band):
+    """Translated label for an age band key."""
+    return label(BAND_LABELS.get(band, BAND_LABELS["unknown"]))

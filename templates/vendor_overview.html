@@ -29,6 +29,31 @@
         </div>
         <div class="bar">{% if d.score is not none %}<i class="{{ risk_level(d.score) }}" style="width: {{ [d.score, 2] | max }}%"></i>{% endif %}</div>
         <p class="finding {{ 'pending' if d.pending }}">{{ label(d.finding) }}</p>
+        {% if d.score is not none and not d.pending %}<p class="observed">{{ _('Observed %(date)s', date=v.last_scan | fdate) }}</p>{% endif %}
+        {% if key == 'breach' and d.evidence and d.evidence.breaches %}
+        <details class="evidence">
+          <summary>{{ ngettext('Evidence: %(num)d breach', 'Evidence: %(num)d breaches', d.evidence.breaches | length) }}</summary>
+          {% for b in d.evidence.breaches %}
+          {% set bb = b.band or (b.date | band) %}
+          <div class="ev-endpoint {{ 'history' if bb == 'history' }}">
+            <div class="ev-head">
+              <b>{{ b.title }}</b>
+              <span class="age-band {{ bb }}">{{ band_label(bb) }}</span>
+              {% if b.verified is sameas false %}<span class="muted small">{{ _('Unverified') }}</span>{% endif %}
+            </div>
+            <dl>
+              <dt>{{ _('Happened') }}</dt>
+              <dd>{% if b.date %}{{ b.date | fdate }} <span class="muted">({{ b.date | age }})</span>{% else %}<span class="muted">{{ _('Date not provided by source') }}</span>{% endif %}</dd>
+              {% if b.added %}<dt>{{ _('Made public') }}</dt><dd>{{ b.added | fdate }}</dd>{% endif %}
+              <dt>{{ _('Accounts') }}</dt><dd>{{ b.accounts | compact }}</dd>
+              {% if b.data_classes %}<dt>{{ _('Data exposed') }}</dt><dd class="small">{{ b.data_classes | join(', ') }}</dd>{% endif %}
+              <dt>{{ _('In the score') }}</dt><dd>{% if bb == 'history' %}<span class="muted">{{ _('No: kept as history') }}</span>{% elif bb == 'recent' %}{{ _('Yes, in full') }}{% else %}{{ _('Yes, reduced for age') }}{% endif %}</dd>
+            </dl>
+          </div>
+          {% endfor %}
+          <p class="muted small ev-note">{{ _('Recent breaches count in full, older ones less, and breaches over 5 years old are shown as history only. Data: Have I Been Pwned (CC BY 4.0).') }}</p>
+        </details>
+        {% endif %}
         {% if key == 'ports' and d.evidence and d.evidence.hosts %}
         <details class="evidence">
           <summary>{{ ngettext('Evidence: %(num)d address checked', 'Evidence: %(num)d addresses checked', d.evidence.hosts | length) }}</summary>
@@ -60,8 +85,9 @@
           <summary>{{ _('Evidence: infostealer exposure') }}</summary>
           <div class="ev-endpoint">
             <dl>
-              <dt>{{ _('Employees') }}</dt><dd class="{{ 't-high' if d.evidence.employees }}">{{ d.evidence.employees }}{% if d.evidence.last_employee %} <span class="muted">({{ _('latest %(date)s', date=d.evidence.last_employee) }})</span>{% endif %}</dd>
-              <dt>{{ _('Users / customers') }}</dt><dd>{{ d.evidence.users }}{% if d.evidence.last_user %} <span class="muted">({{ _('latest %(date)s', date=d.evidence.last_user) }})</span>{% endif %}</dd>
+              <dt>{{ _('Employees') }}</dt><dd class="{{ 't-high' if d.evidence.employees }}">{{ d.evidence.employees }}{% if d.evidence.last_employee %} <span class="muted">({{ _('latest %(date)s', date=d.evidence.last_employee | fdate) }}, {{ d.evidence.last_employee | age }})</span>{% endif %}</dd>
+              <dt>{{ _('Users / customers') }}</dt><dd>{{ d.evidence.users }}{% if d.evidence.last_user %} <span class="muted">({{ _('latest %(date)s', date=d.evidence.last_user | fdate) }}, {{ d.evidence.last_user | age }})</span>{% endif %}</dd>
+              {% if not d.evidence.last_employee and not d.evidence.last_user %}<dt>{{ _('Happened') }}</dt><dd><span class="muted">{{ _('Date not provided by source') }}</span></dd>{% endif %}
               <dt>{{ _('Third parties') }}</dt><dd>{{ d.evidence.third_parties }}</dd>
               {% if d.evidence.employee_login_hosts %}<dt>{{ _('Where staff logins were used') }}</dt>
               <dd>{% for h in d.evidence.employee_login_hosts[:6] %}<div><span class="mono small">{{ h.host }}</span> <span class="muted">· {{ h.count }}</span></div>{% endfor %}</dd>{% endif %}

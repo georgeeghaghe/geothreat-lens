@@ -74,7 +74,7 @@
         </div>
         <p class="news-meta">
           {% if b.domain %}<span>{{ b.domain }}</span>{% endif %}
-          <span>{{ _('Breached %(date)s', date=b.breach_date) }}</span>
+          <span>{{ _('Breached %(date)s', date=b.breach_date | fdate) }}</span>
           <span><b>{{ b.pwn_count | compact }}</b> {{ _('accounts') }}</span>
           {% if not b.is_verified %}<span class="unverified">{{ _('Unverified') }}</span>{% endif %}
         </p>
