@@ -4,6 +4,62 @@
 {% block content %}
 {% include "_vendor_header.html" %}
 
+<section class="panel changes-panel" id="changes">
+  <div class="report-head">
+    <div>
+      <h2 class="panel-title">{{ _('What changed') }}</h2>
+      <p class="muted small">{{ _('Findings that appeared, changed or are no longer observed between two assessments.') }}</p>
+    </div>
+    {% if scans | length >= 2 %}
+    <form class="compare-form" method="get" action="{{ url_for('vendor_monitoring', vid=v.id) }}#changes">
+      <label for="from">{{ _('From') }}</label>
+      <select id="from" name="from">{% for s in scans %}<option value="{{ s.id }}" {{ 'selected' if diff and s.id == diff['from'].id }}>{{ s.at }} · {{ s.score }}</option>{% endfor %}</select>
+      <label for="to">{{ _('to') }}</label>
+      <select id="to" name="to">{% for s in scans %}<option value="{{ s.id }}" {{ 'selected' if diff and s.id == diff['to'].id }}>{{ s.at }} · {{ s.score }}</option>{% endfor %}</select>
+      <button class="btn ghost" type="submit">{{ _('Compare') }}</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if diff %}
+  <div class="change-summary">
+    <div class="cs new"><b>{{ diff.appeared | length }}</b><span>{{ _('appeared') }}</span></div>
+    <div class="cs moved"><b>{{ diff.changed | length }}</b><span>{{ _('changed') }}</span></div>
+    <div class="cs gone"><b>{{ diff.gone | length }}</b><span>{{ _('no longer observed') }}</span></div>
+    <div class="cs same"><b>{{ diff.unchanged }}</b><span>{{ _('unchanged') }}</span></div>
+    <div class="cs score"><b>{{ diff['from'].score }} → {{ diff['to'].score }}</b><span>{{ _('business risk') }}</span></div>
+  </div>
+
+  {% if not diff.appeared and not diff.changed and not diff.gone %}
+  <p class="empty ok">{{ _('Nothing changed between these two assessments.') }}</p>
+  {% endif %}
+
+  {% for group, title, cls in [(diff.appeared, _('Appeared'), 'new'), (diff.changed, _('Changed'), 'moved'), (diff.gone, _('No longer observed'), 'gone')] %}
+  {% if group %}
+  <h3 class="sub">{{ title }}</h3>
+  <ul class="change-list {{ cls }}">
+    {% for f in group %}
+    <li class="sev-{{ f.severity }}">
+      <span class="mark"></span>
+      <span class="what">{{ f.label }}</span>
+      {% if cls == 'moved' %}<span class="delta-val">{{ f.old_value if f.old_value is not none else '-' }} → <b>{{ f.value if f.value is not none else '-' }}</b></span>
+      {% elif f.value is not none and f.value != 'kev' %}<span class="delta-val">{{ f.value }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endfor %}
+
+  {% if diff.skipped_sources %}
+  <p class="muted small">{{ _('Not compared because the source did not answer in one of the two scans: %(list)s. Their findings are not reported as fixed.', list=diff.skipped_sources | map('label_dimension') | join(', ')) }}</p>
+  {% endif %}
+  {% elif using_sample_data %}
+  <p class="empty">{{ _('Change tracking starts with your first real scans.') }}</p>
+  {% else %}
+  <p class="empty">{{ _('Run a second assessment of this vendor to see what changed. Use "Re-scan now" on the Overview tab, or wait for the weekly re-scan.') }}</p>
+  {% endif %}
+</section>
+
 <div class="grid-2 wide-left">
   <section class="panel">
     <h2 class="panel-title">{{ _('Score history') }}</h2>
@@ -16,9 +72,9 @@
     {% if v.alerts %}
       {% for a in v.alerts %}
       <div class="alert">
-        <b>▲ {{ ngettext('%(num)d point', '%(num)d points', a.change) }}</b>
+        <b>{{ '▲' if a.change > 0 else '▼' }} {{ ngettext('%(num)d point', '%(num)d points', a.change | abs) }}</b>
         <span class="muted small">{{ a.date }}</span>
-        <p>{{ a.text }}</p>
+        <p>{{ a.text }} · <a href="#changes">{{ _('See what changed') }}</a></p>
       </div>
       {% endfor %}
     {% else %}

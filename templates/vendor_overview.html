@@ -4,6 +4,16 @@
 {% block content %}
 {% include "_vendor_header.html" %}
 
+{% if diff and (diff.appeared or diff.changed or diff.gone) %}
+<a class="change-banner" href="{{ url_for('vendor_monitoring', vid=v.id) }}#changes">
+  <b>{{ _('Since the previous scan') }}:</b>
+  <span class="new">+{{ diff.appeared | length }} {{ _('appeared') }}</span>
+  <span class="moved">{{ diff.changed | length }} {{ _('changed') }}</span>
+  <span class="gone">−{{ diff.gone | length }} {{ _('no longer observed') }}</span>
+  <span class="go">{{ _('See what changed') }} →</span>
+</a>
+{% endif %}
+
 <div class="grid-2">
   <section class="panel">
     <h2 class="panel-title">{{ _('Risk dimensions') }}</h2>
@@ -94,7 +104,7 @@
             <dl>
               <dt>{{ _('Certificate for') }}</dt><dd>{{ c.subject or _('unknown') }}</dd>
               <dt>{{ _('Issued by') }}</dt><dd>{{ c.issuer or _('unknown') }}</dd>
-              <dt>{{ _('Expires') }}</dt><dd>{{ c.expires or _('unknown') }}{% if c.days_left is not none %} <span class="muted">({{ ngettext('%(num)d day', '%(num)d days', c.days_left) }})</span>{% endif %}</dd>
+              <dt>{{ _('Expires') }}</dt><dd>{{ c.expires or _('unknown') }}{% if c.days_left is defined and c.days_left is not none %} <span class="muted">({{ ngettext('%(num)d day', '%(num)d days', c.days_left) }})</span>{% endif %}</dd>
               <dt>{{ _('Trusted') }}</dt><dd class="{{ 't-low' if c.trusted else 't-high' }}">{{ _('Yes') if c.trusted else _('No') }}{% if c.issues %}: {{ c.issues | join(', ') }}{% endif %}{% if c.trust_errors %} ({{ c.trust_errors | join('; ') }}){% endif %}</dd>
               {% if c.key %}<dt>{{ _('Key') }}</dt><dd>{{ c.key }}{% if c.signature %}, {{ c.signature }}{% endif %}</dd>{% endif %}
             </dl>

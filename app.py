@@ -17,6 +17,7 @@ from flask import Flask, abort, jsonify, make_response, redirect, render_templat
 from flask_babel import Babel, get_locale, ngettext, gettext as _
 
 import i18n
+import changes
 import sample_data
 import scanner
 import scoring
@@ -36,6 +37,9 @@ def create_app():
     app.config["BABEL_TRANSLATION_DIRECTORIES"] = os.path.join(app.root_path, "translations")
     Babel(app, locale_selector=i18n.select_locale)
     app.jinja_env.filters["label"] = i18n.label
+    dimension_names = {k: name for k, name, _src in scoring.DIMENSIONS}
+    dimension_names["surface"] = "Subdomains"
+    app.jinja_env.filters["label_dimension"] = lambda key: i18n.label(dimension_names.get(key, key))
     init_db(app)
     db_path = app.config["DATABASE_PATH"]
     user_agent = app.config["HIBP_USER_AGENT"]
@@ -175,7 +179,9 @@ def create_app():
     # ---------- Layers 1 and 2: evidence and scoring ----------
     @app.route("/vendors/<int:vid>")
     def vendor_overview(vid):
-        return render_template("vendor_overview.html", v=load_vendor(vid), tab="overview", active="vendors")
+        v = load_vendor(vid)
+        diff, _ = compare(vid)
+        return render_template("vendor_overview.html", v=v, tab="overview", active="vendors", diff=diff)
 
     # ---------- Layer 3: AI narrative ----------
     @app.route("/vendors/<int:vid>/reports")
@@ -183,9 +189,30 @@ def create_app():
         return render_template("vendor_reports.html", v=load_vendor(vid), tab="reports", active="vendors")
 
     # ---------- Layer 5: monitoring ----------
+    def compare(vid, from_id=None, to_id=None):
+        """What changed between two finished scans (default: the last two)."""
+        if using_sample():
+            return None, []
+        with repo.connect(db_path) as conn:
+            scans = repo.list_scans(conn, vid)
+            if len(scans) < 2:
+                return None, scans
+            ids = [s["id"] for s in scans]
+            to_id = to_id if to_id in ids else ids[-1]
+            from_id = from_id if from_id in ids and from_id != to_id else ids[ids.index(to_id) - 1] if ids.index(to_id) > 0 else ids[0]
+            if ids.index(from_id) > ids.index(to_id):
+                from_id, to_id = to_id, from_id
+            result = changes.diff(repo.scan_dimensions(conn, from_id), repo.scan_dimensions(conn, to_id))
+        by_id = {s["id"]: s for s in scans}
+        result.update({"from": by_id[from_id], "to": by_id[to_id]})
+        return result, scans
+
     @app.route("/vendors/<int:vid>/monitoring")
     def vendor_monitoring(vid):
-        return render_template("vendor_monitoring.html", v=load_vendor(vid), tab="monitoring", active="vendors")
+        v = load_vendor(vid)
+        diff, scans = compare(vid, request.args.get("from", type=int), request.args.get("to", type=int))
+        return render_template("vendor_monitoring.html", v=v, tab="monitoring", active="vendors",
+                               diff=diff, scans=scans)
 
     # ---------- Layer 6: gated ML prediction ----------
     @app.route("/vendors/<int:vid>/prediction")

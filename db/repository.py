@@ -147,6 +147,20 @@ def build_surface(surface_ev, ports_ev, tls_ev, creds_ev=None):
     return rows
 
 
+ALERT_THRESHOLD = 10
+
+
+def _alerts(history):
+    """A score move of more than 10 points between consecutive scans, newest first."""
+    out = []
+    for prev, cur in zip(history, history[1:]):
+        change = cur["score"] - prev["score"]
+        if abs(change) > ALERT_THRESHOLD:
+            out.append({"date": cur["date"], "change": change,
+                        "text": f"Score {'rose' if change > 0 else 'fell'} from {prev['score']} to {cur['score']}"})
+    return list(reversed(out))[:10]
+
+
 def _build_vendor(conn, v):
     scans = conn.execute(
         "SELECT id, overall_score, scanned_at FROM scans WHERE vendor_id = ? AND status = 'complete' "
@@ -183,7 +197,7 @@ def _build_vendor(conn, v):
                     "rows": build_surface(surface.get("evidence"), dimensions["ports"].get("evidence"),
                                           dimensions["tls"].get("evidence"),
                                           dimensions["credentials"].get("evidence"))} if surface else None,
-        "alerts": [], "reports": None, "prediction": {"enabled": False},
+        "alerts": _alerts(history), "reports": None, "prediction": {"enabled": False},
         "base_score": calc["technical"], "weighted_score": calc["weighted"],
         "raised_by_floor": calc["raised_by_floor"], "drivers": calc["drivers"],
         "weights_used": calc["weights_used"], "scored_dimensions": calc["scored"],
@@ -192,6 +206,18 @@ def _build_vendor(conn, v):
         "delta": overall - previous, "level": scoring.risk_level(overall),
         "last_scan": latest["scanned_at"][:10], "scan_count": len(scans),
     }
+
+
+def list_scans(conn, vendor_id):
+    """Finished scans of one vendor, oldest first: id, date and time, score."""
+    rows = conn.execute(
+        "SELECT id, overall_score, scanned_at FROM scans WHERE vendor_id = ? AND status = 'complete' "
+        "ORDER BY scanned_at, id", (vendor_id,)).fetchall()
+    return [{"id": r["id"], "at": r["scanned_at"][:16], "score": int(round(r["overall_score"]))} for r in rows]
+
+
+def scan_dimensions(conn, scan_id):
+    return _scan_dimensions(conn, scan_id)
 
 
 def list_vendors(conn):

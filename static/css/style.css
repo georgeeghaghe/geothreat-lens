@@ -490,3 +490,25 @@ h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.08; margin: 0 0 20p
 .mono { font-family: ui-monospace, Consolas, monospace; }
 .tag.warn { color: #fcd34d; border-color: rgba(245,158,11,.4); background: rgba(245,158,11,.08); }
 .ok-pill { font-size: .78rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: var(--low); background: rgba(34,197,94,.12); }
+
+/* ---------- What changed ---------- */
+.changes-panel { margin-bottom: 20px; }
+.compare-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); }
+.compare-form select { padding: 8px 10px; border-radius: 8px; background: rgba(6,10,22,.6); color: var(--text); border: 1px solid var(--line); font-family: inherit; }
+.change-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 18px 0 6px; }
+.cs { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(6,10,22,.45); }
+.cs b { display: block; font-size: 1.4rem; }
+.cs span { font-size: .78rem; color: var(--muted); }
+.cs.new b { color: var(--high); } .cs.gone b { color: var(--low); } .cs.moved b { color: var(--medium); }
+.change-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.change-list li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(6,10,22,.4); font-size: .9rem; }
+.change-list .mark { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.change-list li.sev-high .mark { background: var(--high); } .change-list li.sev-medium .mark { background: var(--medium); }
+.change-list li.sev-low .mark { background: #60a5fa; }
+.change-list .what { flex: 1; }
+.change-list .delta-val { font-family: ui-monospace, Consolas, monospace; font-size: .85rem; color: #c7d2ea; }
+.change-list.gone .what { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(147,162,195,.5); }
+.change-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 18px; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(56,189,248,.35); background: rgba(56,189,248,.07); font-size: .9rem; }
+.change-banner .new { color: #fca5a5; } .change-banner .gone { color: #86efac; } .change-banner .moved { color: #fcd34d; }
+.change-banner .go { margin-left: auto; color: var(--cyan); font-weight: 600; }
+@media (max-width: 960px) { .change-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
