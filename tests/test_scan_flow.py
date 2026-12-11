@@ -16,7 +16,17 @@ from unittest.mock import patch
 from collectors.common import result
 
 
-def fake_shodan(domain, session=None, resolver=None):
+def fake_surface(domain, **kwargs):
+    return result("crtsh", "surface", None, "1 live host", {"hosts": [], "live_count": 1, "names_in_logs": 1,
+                                                          "expired_certs": [], "sensitive_hosts": []})
+
+
+def fake_stealers(domain, **kwargs):
+    return result("hudsonrock", "credentials", 0, "No infostealer infections linked to this domain",
+                  {"employees": 0, "users": 0})
+
+
+def fake_shodan(domain, **kwargs):
     return result("shodan", "ports", 0, "Only expected services open (80, 443)", {"hosts": []})
 
 
@@ -63,6 +73,8 @@ class TestScanFlow(unittest.TestCase):
         with patch("collectors.breach_watch.refresh_in_background"):
             return self.client.post("/scan", data=data)
 
+    @patch("scanner.subdomains.collect", side_effect=fake_surface)
+    @patch("scanner.infostealers.collect", side_effect=fake_stealers)
     @patch("scanner.shodan.collect", side_effect=fake_shodan)
     @patch("scanner.ssllabs.collect", side_effect=fake_ssllabs)
     @patch("scanner.hibp.collect", side_effect=fake_hibp)
@@ -72,19 +84,21 @@ class TestScanFlow(unittest.TestCase):
         scan_id = int(resp.headers["Location"].rstrip("/").split("/")[-1])
         s = self.wait_for(scan_id)
         self.assertEqual(s["status"], "complete")
-        # weighted: (40 x .15 + 5 x .15 + 0 x .25 + 0 x .30) / .85 = 7.9; no critical floor
-        # x (Fintech 1.25 x Payments 1.15 = 1.44) = 11.4 -> 11
-        self.assertEqual(s["overall"], 11)
+        # weighted over all 5 sources: (40 x .15 + 5 x .15) / 1.0 = 6.75; no critical floor
+        # x (Fintech 1.25 x Payments 1.15 = 1.4375) = 9.7 -> 10
+        self.assertEqual(s["overall"], 10)
 
         page = self.client.get(f"/vendors/{s['vendor_id']}").get_data(as_text=True)
         self.assertIn("acme.com", page)
         self.assertIn("Grade A across 1 endpoint", page)
-        self.assertIn("Collector arrives in Phase 2", page)
+        self.assertIn("No infostealer infections", page)
         self.assertNotIn("Sample data", page)
 
         listing = self.client.get("/vendors").get_data(as_text=True)
         self.assertNotIn("northwind-pay.example", listing)   # samples hidden once real data exists
 
+    @patch("scanner.subdomains.collect", side_effect=fake_surface)
+    @patch("scanner.infostealers.collect", side_effect=fake_stealers)
     @patch("scanner.shodan.collect", side_effect=fake_shodan)
     @patch("scanner.ssllabs.collect", side_effect=failing_ssllabs)
     @patch("scanner.hibp.collect", side_effect=fake_hibp)
@@ -141,3 +155,35 @@ class TestLanguage(unittest.TestCase):
         c = self.app.test_client()
         c.get("/lang/xx")
         self.assertIn('lang="en"', self.page(c, **{"Accept-Language": "en"}))
+
+
+class TestCrashIsolation(unittest.TestCase):
+    def test_one_crashing_source_does_not_lose_the_others(self):
+        fd, db = tempfile.mkstemp(suffix=".db")
+        os.close(fd)
+        try:
+            import config
+            config.Config.DATABASE_PATH = db
+            from app import create_app
+            with patch("collectors.breach_watch.refresh_in_background"):
+                app = create_app()
+            c = app.test_client()
+            with patch("scanner.subdomains.collect", side_effect=RuntimeError("boom")), \
+                 patch("scanner.infostealers.collect", side_effect=fake_stealers), \
+                 patch("scanner.hibp.collect", side_effect=fake_hibp), \
+                 patch("scanner.ssllabs.collect", side_effect=fake_ssllabs), \
+                 patch("scanner.shodan.collect", side_effect=fake_shodan), \
+                 patch("collectors.breach_watch.refresh_in_background"):
+                resp = c.post("/scan", data={"domain": "acme.com", "sector": "Other"})
+                scan_id = resp.headers["Location"].rstrip("/").split("/")[-1]
+                for _ in range(50):
+                    s = c.get(f"/api/scans/{scan_id}").get_json()
+                    if s["status"] != "running":
+                        break
+                    time.sleep(0.05)
+            self.assertEqual(s["status"], "complete")
+            self.assertIn("failed unexpectedly", s["findings"]["crtsh"]["error"])
+            self.assertIn("hibp", s["findings"])
+            time.sleep(0.2)
+        finally:
+            os.remove(db)

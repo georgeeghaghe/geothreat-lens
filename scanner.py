@@ -11,17 +11,34 @@ Runs in a background thread so the web page never freezes.
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from collectors import hibp, nvd, shodan, ssllabs
+from collectors import hibp, infostealers, nvd, shodan, ssllabs, subdomains
 from db import repository as repo
 
-# Sources live today. DeHashed (optional) follows.
-SOURCES = ["hibp", "shodan", "nvd", "ssllabs"]
+# Order shown on the progress page. crtsh -> shodan -> nvd run as a chain;
+# the others run in parallel with it.
+SOURCES = ["crtsh", "shodan", "nvd", "hibp", "hudsonrock", "ssllabs"]
+
+
+DIMENSION_OF = {"crtsh": "surface", "shodan": "ports", "nvd": "cves", "hibp": "breach",
+                "hudsonrock": "credentials", "ssllabs": "tls"}
+
+
+def _crashed(source, error):
+    return {"source": source, "dimension": DIMENSION_OF.get(source, source), "score": None,
+            "finding": "", "raw": {}, "error": f"{source} failed unexpectedly: {error}"}
 
 
 def _run(db_path, scan_id, domain, settings):
     try:
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            shodan_job = pool.submit(shodan.collect, domain)
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            surface_job = pool.submit(subdomains.collect, domain)
+
+            def shodan_after_surface():
+                # Exposed services for the domain AND every live subdomain found
+                found = surface_job.result()
+                return shodan.collect(domain, surface_hosts=(found.get("raw") or {}).get("hosts"))
+
+            shodan_job = pool.submit(shodan_after_surface)
 
             def nvd_after_shodan():
                 # NVD enriches the CVE IDs that Shodan found, so it waits for Shodan
@@ -30,13 +47,18 @@ def _run(db_path, scan_id, domain, settings):
                                    settings.get("NVD_API_KEY"), db_path)
 
             futures = {
-                pool.submit(hibp.collect, domain, settings["HIBP_USER_AGENT"]): "hibp",
+                surface_job: "crtsh",
                 shodan_job: "shodan",
                 pool.submit(nvd_after_shodan): "nvd",
+                pool.submit(hibp.collect, domain, settings["HIBP_USER_AGENT"]): "hibp",
+                pool.submit(infostealers.collect, domain): "hudsonrock",
                 pool.submit(ssllabs.collect, domain, settings["SSLLABS_EMAIL"]): "ssllabs",
             }
             for fut in as_completed(futures):
-                res = fut.result()
+                try:
+                    res = fut.result()
+                except Exception as e:  # noqa: BLE001  one broken source must not lose the others
+                    res = _crashed(futures[fut], e)
                 with repo.connect(db_path) as conn:
                     repo.save_finding(conn, scan_id, res)
     finally:

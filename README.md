@@ -67,13 +67,16 @@ The interface is available in **English** and **French**, with more languages on
 
 ## What it checks
 
-| Dimension | Source | Status |
+| Dimension | Source | Key needed |
 |---|---|---|
-| Breach history | Have I Been Pwned | Live |
-| TLS configuration | Qualys SSL Labs | Live |
-| Exposed services | Shodan InternetDB | Phase 2 |
-| Known vulnerabilities | NVD | Phase 2 |
-| Leaked credentials | DeHashed (optional, your own key) | Phase 2 |
+| Attack surface (subdomains) | Certificate Transparency logs via crt.sh | No |
+| Exposed services | Shodan InternetDB | No |
+| Known vulnerabilities | NVD, with CISA's actively exploited list | Optional, free |
+| TLS configuration | Qualys SSL Labs | Free registration |
+| Breach history | Have I Been Pwned | No |
+| Stolen logins (infostealers) | Hudson Rock free OSINT lookup, counts and dates only | No |
+
+Every check is passive: GeoThreatLens asks public sources what they already know and never probes the vendor itself.
 
 ## For developers
 
@@ -86,4 +89,4 @@ Tests run automatically on Windows, macOS and Linux for every push.
 ## Licence
 
 MIT. Copyright (c) 2026 George Eghaghe.
-Breach data from [Have I Been Pwned](https://haveibeenpwned.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Breach data from [Have I Been Pwned](https://haveibeenpwned.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Infostealer data from [Hudson Rock](https://www.hudsonrock.com/free-tools). Subdomains from [crt.sh](https://crt.sh).

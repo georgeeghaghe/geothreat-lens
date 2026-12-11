@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 23:56+0100\n"
+"POT-Creation-Date: 2026-12-11 01:27+0100\n"
 "PO-Revision-Date: 2026-12-09 22:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -88,19 +88,19 @@ msgstr "Paiements"
 msgid "IP"
 msgstr "Propriété intellectuelle"
 
-#: i18n.py:43 templates/scan_progress.html:5
+#: i18n.py:43 templates/scan_progress.html:7
 msgid "Breach history"
 msgstr "Historique des fuites"
 
-#: i18n.py:43 templates/scan_progress.html:6
+#: i18n.py:43 templates/scan_progress.html:8
 msgid "Exposed services"
 msgstr "Services exposés"
 
-#: i18n.py:43 templates/scan_progress.html:8
+#: i18n.py:43 templates/scan_progress.html:10
 msgid "TLS configuration"
 msgstr "Configuration TLS"
 
-#: i18n.py:44 templates/scan_progress.html:7
+#: i18n.py:44 templates/scan_progress.html:9
 msgid "Known vulnerabilities"
 msgstr "Vulnérabilités connues"
 
@@ -111,6 +111,10 @@ msgstr "Identifiants divulgués"
 #: i18n.py:46
 msgid "Collector arrives in Phase 2"
 msgstr "Collecteur disponible en phase 2"
+
+#: i18n.py:46
+msgid "Not checked in this scan"
+msgstr "Non vérifié lors de cette analyse"
 
 #: i18n.py:46
 msgid "No result"
@@ -152,35 +156,45 @@ msgstr "Risque élevé"
 msgid "Not scored yet"
 msgstr "Pas encore évalué"
 
-#: scoring.py:89
+#: scoring.py:91
 #, python-format
 msgid "Actively exploited vulnerability %(cve)s"
 msgstr "Vulnérabilité activement exploitée %(cve)s"
 
-#: scoring.py:95
+#: scoring.py:97
 #, python-format
 msgid "Critical vulnerability %(cve)s (CVSS %(cvss)s)"
 msgstr "Vulnérabilité critique %(cve)s (CVSS %(cvss)s)"
 
-#: scoring.py:105
+#: scoring.py:107
 #, python-format
-msgid "%(service)s exposed to the internet on %(ip)s"
-msgstr "%(service)s exposé sur Internet sur %(ip)s"
+msgid "%(service)s exposed to the internet on %(host)s"
+msgstr "%(service)s exposé sur Internet sur %(host)s"
 
-#: scoring.py:114
+#: scoring.py:117
 #, python-format
 msgid "Untrusted or invalid TLS certificate on %(ip)s"
 msgstr "Certificat TLS non fiable ou invalide sur %(ip)s"
 
-#: scoring.py:121
+#: scoring.py:124
 #, python-format
 msgid "TLS certificate expires in %(days)s days on %(ip)s"
 msgstr "Le certificat TLS expire dans %(days)s jours sur %(ip)s"
 
-#: scoring.py:134
+#: scoring.py:137
 #, python-format
 msgid "Breach in the last year exposing %(data)s"
 msgstr "Fuite au cours de la dernière année exposant : %(data)s"
+
+#: scoring.py:146
+#, python-format
+msgid "Employee logins stolen by malware in the last year (%(count)s employees)"
+msgstr "Identifiants d'employés volés par un logiciel malveillant au cours de la dernière année (%(count)s employés)"
+
+#: scoring.py:155
+#, python-format
+msgid "Expired certificate on live subdomain %(host)s"
+msgstr "Certificat expiré sur le sous-domaine actif %(host)s"
 
 #: templates/404.html:2
 msgid "Not found"
@@ -486,31 +500,35 @@ msgstr "Analyses hebdomadaires avec alerte quand le score change, et prédiction
 msgid "Scanning %(domain)s"
 msgstr "Analyse de %(domain)s"
 
-#: templates/scan_progress.html:16
+#: templates/scan_progress.html:5
+msgid "Subdomains"
+msgstr "Sous-domaines"
+
+#: templates/scan_progress.html:6
+msgid "Stolen logins (infostealers)"
+msgstr "Identifiants volés (infostealers)"
+
+#: templates/scan_progress.html:18
 msgid "Live assessment"
 msgstr "Évaluation en direct"
 
-#: templates/scan_progress.html:18
+#: templates/scan_progress.html:20
 msgid "Querying public OSINT sources in parallel. SSL Labs usually needs 1 to 3 minutes."
 msgstr "Interrogation des sources OSINT publiques en parallèle. SSL Labs a généralement besoin de 1 à 3 minutes."
 
-#: templates/scan_progress.html:28
+#: templates/scan_progress.html:30
 msgid "Running…"
 msgstr "En cours…"
 
-#: templates/scan_progress.html:33
-msgid "Optional, coming next"
-msgstr "Facultatif, bientôt disponible"
-
-#: templates/scan_progress.html:45
+#: templates/scan_progress.html:46
 msgid "Done. Opening the vendor page…"
 msgstr "Terminé. Ouverture de la page du fournisseur…"
 
-#: templates/scan_progress.html:45
+#: templates/scan_progress.html:46
 msgid "No source returned a score. Check the messages above and try again."
 msgstr "Aucune source n'a renvoyé de score. Vérifiez les messages ci-dessus et réessayez."
 
-#: templates/scan_progress.html:45
+#: templates/scan_progress.html:46
 #, python-format
 msgid "%(secs)s seconds elapsed"
 msgstr "%(secs)s secondes écoulées"
@@ -593,7 +611,7 @@ msgstr[1] "Preuves : %(num)d adresses vérifiées"
 msgid "No record in Shodan"
 msgstr "Aucune donnée dans Shodan"
 
-#: templates/vendor_overview.html:34
+#: templates/vendor_overview.html:34 templates/vendor_overview.html:182
 msgid "Open ports"
 msgstr "Ports ouverts"
 
@@ -626,176 +644,274 @@ msgid "Passive check: data Shodan already collected, updated weekly. GeoThreatLe
 msgstr "Vérification passive : données déjà collectées par Shodan, mises à jour chaque semaine. GeoThreatLens ne se connecte jamais lui-même au fournisseur."
 
 #: templates/vendor_overview.html:50
+msgid "Evidence: infostealer exposure"
+msgstr "Preuves : exposition aux infostealers"
+
+#: templates/vendor_overview.html:53
+msgid "Employees"
+msgstr "Employés"
+
+#: templates/vendor_overview.html:53 templates/vendor_overview.html:54
+#, python-format
+msgid "latest %(date)s"
+msgstr "dernier le %(date)s"
+
+#: templates/vendor_overview.html:54
+msgid "Users / customers"
+msgstr "Utilisateurs / clients"
+
+#: templates/vendor_overview.html:55
+msgid "Third parties"
+msgstr "Tiers"
+
+#: templates/vendor_overview.html:56
+msgid "Where staff logins were used"
+msgstr "Où les identifiants du personnel étaient utilisés"
+
+#: templates/vendor_overview.html:60
+msgid "Logins copied from infected computers by infostealer malware and traded on criminal markets. Counts and dates only: GeoThreatLens never stores usernames or passwords. Data: Hudson Rock."
+msgstr "Identifiants copiés sur des ordinateurs infectés par des logiciels infostealer et revendus sur des marchés criminels. Uniquement des nombres et des dates : GeoThreatLens n'enregistre jamais de noms d'utilisateur ni de mots de passe. Données : Hudson Rock."
+
+#: templates/vendor_overview.html:65
 #, python-format
 msgid "Evidence: %(num)d vulnerability checked"
 msgid_plural "Evidence: %(num)d vulnerabilities checked"
 msgstr[0] "Preuves : %(num)d vulnérabilité vérifiée"
 msgstr[1] "Preuves : %(num)d vulnérabilités vérifiées"
 
-#: templates/vendor_overview.html:57
+#: templates/vendor_overview.html:72
 msgid "Actively exploited"
 msgstr "Activement exploitée"
 
-#: templates/vendor_overview.html:60
+#: templates/vendor_overview.html:75
 #, python-format
 msgid "On the CISA list of exploited vulnerabilities since %(date)s. Required action: %(action)s"
 msgstr "Sur la liste CISA des vulnérabilités exploitées depuis le %(date)s. Action requise : %(action)s"
 
-#: templates/vendor_overview.html:63
+#: templates/vendor_overview.html:78
 #, python-format
 msgid "%(checked)s of %(total)s checked, newest first. Add a free NVD_API_KEY to check more."
 msgstr "%(checked)s sur %(total)s vérifiées, les plus récentes d'abord. Ajoutez une clé NVD_API_KEY gratuite pour en vérifier davantage."
 
-#: templates/vendor_overview.html:64
+#: templates/vendor_overview.html:79
 msgid "Potential: matched from software versions Shodan saw. A vendor may have patched without changing the version, so confirm with them."
 msgstr "Potentielles : déduites des versions logicielles vues par Shodan. Un fournisseur peut avoir corrigé sans changer de version ; confirmez avec lui."
 
-#: templates/vendor_overview.html:69
+#: templates/vendor_overview.html:84
 #, python-format
 msgid "Evidence: %(num)d endpoint tested"
 msgid_plural "Evidence: %(num)d endpoints tested"
 msgstr[0] "Preuves : %(num)d point de terminaison testé"
 msgstr[1] "Preuves : %(num)d points de terminaison testés"
 
-#: templates/vendor_overview.html:76
+#: templates/vendor_overview.html:91
 #, python-format
 msgid "would be %(grade)s with a trusted certificate"
 msgstr "serait %(grade)s avec un certificat de confiance"
 
-#: templates/vendor_overview.html:80
+#: templates/vendor_overview.html:95
 msgid "Certificate for"
 msgstr "Certificat pour"
 
-#: templates/vendor_overview.html:80 templates/vendor_overview.html:81
-#: templates/vendor_overview.html:82
+#: templates/vendor_overview.html:95 templates/vendor_overview.html:96
+#: templates/vendor_overview.html:97
 msgid "unknown"
 msgstr "inconnu"
 
-#: templates/vendor_overview.html:81
+#: templates/vendor_overview.html:96
 msgid "Issued by"
 msgstr "Émis par"
 
-#: templates/vendor_overview.html:82
+#: templates/vendor_overview.html:97
 msgid "Expires"
 msgstr "Expire le"
 
-#: templates/vendor_overview.html:82
+#: templates/vendor_overview.html:97
 #, python-format
 msgid "%(num)d day"
 msgid_plural "%(num)d days"
 msgstr[0] "%(num)d jour"
 msgstr[1] "%(num)d jours"
 
-#: templates/vendor_overview.html:83
+#: templates/vendor_overview.html:98
 msgid "Trusted"
 msgstr "De confiance"
 
-#: templates/vendor_overview.html:83
+#: templates/vendor_overview.html:98
 msgid "Yes"
 msgstr "Oui"
 
-#: templates/vendor_overview.html:83
+#: templates/vendor_overview.html:98
 msgid "No"
 msgstr "Non"
 
-#: templates/vendor_overview.html:84
+#: templates/vendor_overview.html:99
 msgid "Key"
 msgstr "Clé"
 
-#: templates/vendor_overview.html:87
+#: templates/vendor_overview.html:102
 msgid "Protocols"
 msgstr "Protocoles"
 
-#: templates/vendor_overview.html:87
+#: templates/vendor_overview.html:102
 msgid "weak"
 msgstr "faibles"
 
-#: templates/vendor_overview.html:98
+#: templates/vendor_overview.html:113
 msgid "Business impact"
 msgstr "Impact métier"
 
-#: templates/vendor_overview.html:99
+#: templates/vendor_overview.html:114
 msgid "The same technical findings matter more when the vendor touches what you value most."
 msgstr "Les mêmes constats techniques comptent davantage lorsque le fournisseur touche à ce qui vous est le plus précieux."
 
-#: templates/vendor_overview.html:101
+#: templates/vendor_overview.html:116
 msgid "Technical score"
 msgstr "Score technique"
 
-#: templates/vendor_overview.html:102
+#: templates/vendor_overview.html:117
 #, python-format
 msgid "raised from %(avg)s by the most serious finding"
 msgstr "relevé de %(avg)s par le constat le plus grave"
 
-#: templates/vendor_overview.html:102
+#: templates/vendor_overview.html:117
 #, python-format
 msgid "weighted average of %(num)d source"
 msgid_plural "weighted average of %(num)d sources"
 msgstr[0] "moyenne pondérée de %(num)d source"
 msgstr[1] "moyenne pondérée de %(num)d sources"
 
-#: templates/vendor_overview.html:104
+#: templates/vendor_overview.html:119
 msgid "Sector weight"
 msgstr "Pondération secteur"
 
-#: templates/vendor_overview.html:106
+#: templates/vendor_overview.html:121
 msgid "Crown jewel weight"
 msgstr "Pondération actifs critiques"
 
-#: templates/vendor_overview.html:106
+#: templates/vendor_overview.html:121
 msgid "None selected"
 msgstr "Aucun sélectionné"
 
-#: templates/vendor_overview.html:107 templates/vendor_reports.html:38
+#: templates/vendor_overview.html:122 templates/vendor_reports.html:38
 msgid "Business risk"
 msgstr "Risque métier"
 
-#: templates/vendor_overview.html:107
+#: templates/vendor_overview.html:122
 msgid "capped at 100"
 msgstr "plafonné à 100"
 
-#: templates/vendor_overview.html:110
+#: templates/vendor_overview.html:125
 msgid "What drives this score"
 msgstr "Ce qui détermine ce score"
 
-#: templates/vendor_overview.html:120
+#: templates/vendor_overview.html:135
 msgid "A single serious finding sets a minimum score, so clean results elsewhere cannot hide it."
 msgstr "Un seul constat grave fixe un score minimum, pour que de bons résultats ailleurs ne puissent pas le masquer."
 
-#: templates/vendor_overview.html:122
+#: templates/vendor_overview.html:137
 msgid "No single critical finding. The score is the weighted average of the sources collected."
 msgstr "Aucun constat critique isolé. Le score est la moyenne pondérée des sources collectées."
 
-#: templates/vendor_overview.html:126
+#: templates/vendor_overview.html:141
 msgid "How the score is calculated"
 msgstr "Comment le score est calculé"
 
-#: templates/vendor_overview.html:131
+#: templates/vendor_overview.html:146
 msgid "not counted: no result"
 msgstr "non compté : aucun résultat"
 
-#: templates/vendor_overview.html:134
-msgid "Sources that failed or are not configured are left out rather than counted as zero. Minimums: actively exploited CVE 85, critical CVE or exposed remote access/database 70, untrusted certificate or recent breach of sensitive data 60."
-msgstr "Les sources en échec ou non configurées sont écartées au lieu d'être comptées à zéro. Minimums : CVE activement exploitée 85, CVE critique ou accès distant/base de données exposé 70, certificat non fiable ou fuite récente de données sensibles 60."
+#: templates/vendor_overview.html:149
+msgid "Sources that failed or are not configured are left out rather than counted as zero. Minimums: actively exploited CVE 85; critical CVE or exposed remote access/database 70; employee logins stolen in the last year 65; untrusted certificate or recent breach of sensitive data 60; expired certificate on a live subdomain or certificate expiring within 14 days 45."
+msgstr "Les sources en échec ou non configurées sont écartées au lieu d'être comptées à zéro. Minimums : CVE activement exploitée 85 ; CVE critique ou accès distant/base de données exposé 70 ; identifiants d'employés volés au cours de la dernière année 65 ; certificat non fiable ou fuite récente de données sensibles 60 ; certificat expiré sur un sous-domaine actif ou expirant sous 14 jours 45."
 
-#: templates/vendor_overview.html:138
+#: templates/vendor_overview.html:153
 msgid "Quick read"
 msgstr "En bref"
 
-#: templates/vendor_overview.html:141
+#: templates/vendor_overview.html:156
 msgid "Read all four AI reports"
 msgstr "Lire les quatre rapports IA"
 
-#: templates/vendor_overview.html:143
+#: templates/vendor_overview.html:158
 #, python-format
 msgid "The AI executive summary appears here from Phase 3. Until then the score covers the %(num)d source collected so far."
 msgid_plural "The AI executive summary appears here from Phase 3. Until then the score covers the %(num)d sources collected so far."
 msgstr[0] "La synthèse IA pour la direction apparaîtra ici à partir de la phase 3. D'ici là, le score couvre la %(num)d source collectée."
 msgstr[1] "La synthèse IA pour la direction apparaîtra ici à partir de la phase 3. D'ici là, le score couvre les %(num)d sources collectées."
 
-#: templates/vendor_overview.html:148
+#: templates/vendor_overview.html:163
 msgid "Re-scan now"
 msgstr "Relancer l'analyse"
+
+#: templates/vendor_overview.html:172
+msgid "Attack surface"
+msgstr "Surface d'attaque"
+
+#: templates/vendor_overview.html:173
+msgid "Subdomains found in public certificate logs that still resolve. Affected hosts come first."
+msgstr "Sous-domaines trouvés dans les journaux publics de certificats et toujours actifs. Les hôtes concernés apparaissent en premier."
+
+#: templates/vendor_overview.html:175
+#, python-format
+msgid "%(num)d live host"
+msgid_plural "%(num)d live hosts"
+msgstr[0] "%(num)d hôte actif"
+msgstr[1] "%(num)d hôtes actifs"
+
+#: templates/vendor_overview.html:182
+msgid "Host"
+msgstr "Hôte"
+
+#: templates/vendor_overview.html:182
+msgid "Addresses"
+msgstr "Adresses"
+
+#: templates/vendor_overview.html:182
+msgid "Certificate"
+msgstr "Certificat"
+
+#: templates/vendor_overview.html:182
+msgid "Status"
+msgstr "Statut"
+
+#: templates/vendor_overview.html:188
+msgid "no data"
+msgstr "aucune donnée"
+
+#: templates/vendor_overview.html:189
+#, python-format
+msgid "expired %(date)s"
+msgstr "expiré le %(date)s"
+
+#: templates/vendor_overview.html:189
+#, python-format
+msgid "valid to %(date)s"
+msgstr "valide jusqu'au %(date)s"
+
+#: templates/vendor_overview.html:189
+msgid "wildcard"
+msgstr "générique"
+
+#: templates/vendor_overview.html:190
+msgid "Affected"
+msgstr "Concerné"
+
+#: templates/vendor_overview.html:190
+msgid "No issue seen"
+msgstr "Aucun problème détecté"
+
+#: templates/vendor_overview.html:196
+msgid "Showing the first 50 live hosts."
+msgstr "Affichage des 50 premiers hôtes actifs."
+
+#: templates/vendor_overview.html:198
+msgid "No live subdomains found in certificate logs."
+msgstr "Aucun sous-domaine actif trouvé dans les journaux de certificats."
+
+#: templates/vendor_overview.html:200
+msgid "Passive: names come from Certificate Transparency logs (crt.sh) and port data from Shodan. GeoThreatLens never probes the vendor."
+msgstr "Passif : les noms proviennent des journaux Certificate Transparency (crt.sh) et les ports de Shodan. GeoThreatLens ne sonde jamais le fournisseur."
 
 #: templates/vendor_prediction.html:12
 msgid "30-day risk trajectory"

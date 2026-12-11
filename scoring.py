@@ -19,7 +19,7 @@ and the AI report can say exactly why a vendor scored what it did.
 
 from datetime import date
 
-SCORING_VERSION = 2   # bump when the method changes; stored scans are re-scored on start
+SCORING_VERSION = 3   # bump when the method changes; stored scans are re-scored on start
 
 
 def N_(text):
@@ -32,7 +32,7 @@ DIMENSIONS = [
     ("ports", "Exposed services", "Shodan"),
     ("tls", "TLS configuration", "SSL Labs"),
     ("cves", "Known vulnerabilities", "NVD / CVE"),
-    ("credentials", "Leaked credentials", "DeHashed"),
+    ("credentials", "Leaked credentials", "Hudson Rock"),
 ]
 
 # How directly each dimension leads to a compromise. Sums to 1.0.
@@ -49,6 +49,8 @@ FLOOR_CRITICAL_SERVICE = 70
 FLOOR_UNTRUSTED_TLS = 60
 FLOOR_RECENT_SENSITIVE_BREACH = 60
 FLOOR_CERT_EXPIRING = 45
+FLOOR_STOLEN_EMPLOYEE_LOGINS = 65
+FLOOR_EXPIRED_SUBDOMAIN_CERT = 45
 
 CRITICAL_SERVICE_POINTS = 35          # RDP, Telnet, VNC, SMB, Docker API, open databases
 SENSITIVE_BREACH_DATA = {"Passwords", "Credit cards", "Bank account numbers", "Social security numbers",
@@ -102,8 +104,9 @@ def find_drivers(dimensions, today=None):
                     key=lambda r: r["points"], default=None)
         if worst:
             drivers.append(_driver(FLOOR_CRITICAL_SERVICE, "ports",
-                                   N_("%(service)s exposed to the internet on %(ip)s"),
-                                   service=worst["service"], ip=h["ip"]))
+                                   N_("%(service)s exposed to the internet on %(host)s"),
+                                   service=worst["service"],
+                                   host=f"{h['names'][0]} ({h['ip']})" if h.get("names") else h["ip"]))
             break
 
     tls = (dimensions.get("tls") or {}).get("evidence") or {}
@@ -134,6 +137,22 @@ def find_drivers(dimensions, today=None):
                                    N_("Breach in the last year exposing %(data)s"),
                                    data=", ".join(sensitive[:3]).lower()))
             break
+
+    creds = (dimensions.get("credentials") or {}).get("evidence") or {}
+    if creds.get("employees") and creds.get("last_employee"):
+        try:
+            if (today - date.fromisoformat(creds["last_employee"])).days <= 365:
+                drivers.append(_driver(FLOOR_STOLEN_EMPLOYEE_LOGINS, "credentials",
+                                       N_("Employee logins stolen by malware in the last year (%(count)s employees)"),
+                                       count=creds["employees"]))
+        except ValueError:
+            pass
+
+    surface = (dimensions.get("surface") or {}).get("evidence") or {}
+    expired = surface.get("expired_certs") or []
+    if expired:
+        drivers.append(_driver(FLOOR_EXPIRED_SUBDOMAIN_CERT, "surface",
+                               N_("Expired certificate on live subdomain %(host)s"), host=expired[0]))
 
     drivers.sort(key=lambda d: -d["floor"])
     return drivers

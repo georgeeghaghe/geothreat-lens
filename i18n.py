@@ -43,7 +43,7 @@ LABELS = [
     N_("Breach history"), N_("Exposed services"), N_("TLS configuration"),
     N_("Known vulnerabilities"), N_("Leaked credentials"),
     # placeholders shown instead of a finding
-    N_("Collector arrives in Phase 2"), N_("No result"),
+    N_("Collector arrives in Phase 2"), N_("Not checked in this scan"), N_("No result"),
     # CVSS severities
     N_("Critical"), N_("High"), N_("Medium"), N_("Low"), N_("None"),
 ]

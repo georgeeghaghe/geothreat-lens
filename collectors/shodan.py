@@ -31,7 +31,7 @@ from collectors.common import normalise_domain, result
 
 API = "https://internetdb.shodan.io"
 TIMEOUT = 15
-MAX_IPS = 10
+MAX_IPS = 25            # addresses looked up per scan (domain plus live subdomains)
 
 # port -> (service, risk points, why it matters)
 RISKY_PORTS = {
@@ -106,7 +106,7 @@ def lookup(ip, session):
 # ---------------------------------------------------------------- scoring
 
 def score_hosts(hosts):
-    """hosts: list of {"ip", "data" (InternetDB record or None)}."""
+    """hosts: list of {"ip", "data" (InternetDB record or None), optional "names" (our hostnames)}."""
     evidence = []
     worst_by_service = {}
     other_ports = set()
@@ -131,6 +131,7 @@ def score_hosts(hosts):
         cves.update(vulns)
         evidence.append({
             "ip": h["ip"],
+            "names": h.get("names") or [],
             "ip_version": "IPv6" if ":" in h["ip"] else "IPv4",
             "known": bool(h.get("data")),
             "ports": ports,
@@ -159,8 +160,11 @@ def describe(summary):
     if known == 0:
         return f"Shodan has no record of the {n} address{'es' if n != 1 else ''} checked (nothing exposed that it has seen)"
 
+    def where(h):
+        return f"{h['names'][0]} ({h['ip']})" if h.get("names") else h["ip"]
+
     serious = sorted(
-        ((r["points"], f"{r['service']} ({r['port']}) on {h['ip']}")
+        ((r["points"], f"{r['service']} ({r['port']}) on {where(h)}")
          for h in summary["hosts"] for r in h["risky"] if r["points"] >= 20),
         key=lambda x: -x[0])
     serious = [text for _, text in serious]
@@ -181,15 +185,28 @@ def describe(summary):
 
 # ---------------------------------------------------------------- entry point
 
-def collect(domain, session=None, resolver=resolve):
-    """Run the exposure check for one vendor. Never raises: errors are returned."""
+def addresses(domain, surface_hosts, resolver):
+    """{ip: [hostnames]} for the domain itself plus every live subdomain found."""
+    by_ip = {}
+    for ip in resolver(domain):
+        by_ip.setdefault(ip, []).append(domain)
+    for h in surface_hosts or []:
+        for ip in h.get("ips") or []:
+            names = by_ip.setdefault(ip, [])
+            if h["host"] not in names:
+                names.append(h["host"])
+    return dict(list(by_ip.items())[:MAX_IPS])
+
+
+def collect(domain, session=None, resolver=resolve, surface_hosts=None):
+    """Run the exposure check for one vendor and its live subdomains. Never raises."""
     http = session or requests.Session()
     try:
         domain = normalise_domain(domain)
-        ips = resolver(domain)
-        if not ips:
+        by_ip = addresses(domain, surface_hosts, resolver)
+        if not by_ip:
             return result("shodan", "ports", error=f"{domain} has no public IP address in DNS")
-        hosts = [{"ip": ip, "data": lookup(ip, http)} for ip in ips]
+        hosts = [{"ip": ip, "names": names, "data": lookup(ip, http)} for ip, names in by_ip.items()]
         score, summary = score_hosts(hosts)
         return result("shodan", "ports", score, describe(summary), summary)
     except ValueError as e:

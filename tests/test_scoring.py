@@ -61,7 +61,7 @@ class TestCriticalFloors(unittest.TestCase):
             {"service": "SSH", "port": 22, "points": 5}, {"service": "RDP", "port": 3389, "points": 40}]}]})
         out = scoring.assess(d, "Other", [], TODAY)
         self.assertEqual(out["technical"], 70)
-        self.assertEqual(out["drivers"][0]["params"], {"service": "RDP", "ip": "203.0.113.5"})
+        self.assertEqual(out["drivers"][0]["params"], {"service": "RDP", "host": "203.0.113.5"})
 
     def test_untrusted_certificate_like_esaip(self):
         d = self.clean()

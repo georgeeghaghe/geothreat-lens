@@ -17,7 +17,17 @@ from unittest.mock import patch
 from collectors.common import result
 
 
-def fake_shodan(domain, session=None, resolver=None):
+def fake_surface(domain, **kwargs):
+    return result("crtsh", "surface", None, "1 live host", {"hosts": [], "live_count": 1, "names_in_logs": 1,
+                                                          "expired_certs": [], "sensitive_hosts": []})
+
+
+def fake_stealers(domain, **kwargs):
+    return result("hudsonrock", "credentials", 0, "No infostealer infections linked to this domain",
+                  {"employees": 0, "users": 0})
+
+
+def fake_shodan(domain, **kwargs):
     return result("shodan", "ports", 0, "Only expected services open (80, 443)", {"hosts": []})
 from i18n import LANGUAGES
 
@@ -64,6 +74,8 @@ class TestEveryPage(unittest.TestCase):
             with self.subTest(lang=code):
                 self.get_all(c, urls)
 
+    @patch("scanner.subdomains.collect", side_effect=fake_surface)
+    @patch("scanner.infostealers.collect", side_effect=fake_stealers)
     @patch("scanner.shodan.collect", side_effect=fake_shodan)
     @patch("scanner.ssllabs.collect", side_effect=slow_ssllabs)
     @patch("scanner.hibp.collect", side_effect=fake_hibp)
