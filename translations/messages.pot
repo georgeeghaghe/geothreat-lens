@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 00:16+0100\n"
+"POT-Creation-Date: 2026-12-12 00:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,44 +17,44 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app.py:80
+#: app.py:81
 msgid "today"
 msgstr ""
 
-#: app.py:82
+#: app.py:83
 msgid "yesterday"
 msgstr ""
 
-#: app.py:84
+#: app.py:85
 #, python-format
 msgid "%(num)d day ago"
 msgid_plural "%(num)d days ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:85 app.py:106
+#: app.py:86 app.py:107
 #, python-format
 msgid "%(num)d month ago"
 msgid_plural "%(num)d months ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:104
+#: app.py:105
 msgid "this month"
 msgstr ""
 
-#: app.py:107
+#: app.py:108
 #, python-format
 msgid "%(num)d year ago"
 msgid_plural "%(num)d years ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:216
+#: app.py:219
 msgid "Enter a valid vendor domain, for example acmecorp.com"
 msgstr ""
 
-#: app.py:221
+#: app.py:224
 msgid "That alert email does not look valid"
 msgstr ""
 
@@ -164,6 +164,338 @@ msgstr ""
 #: approvals.py:152
 #, python-format
 msgid "Renewal due in %(n)s days"
+msgstr ""
+
+#: fixes.py:29
+msgid "Close or restrict remote desktop"
+msgstr ""
+
+#: fixes.py:30
+msgid "Remove remote desktop from direct internet access."
+msgstr ""
+
+#: fixes.py:31
+msgid "Put it behind a VPN or a zero-trust access gateway with MFA."
+msgstr ""
+
+#: fixes.py:32
+msgid "Check the logs for unknown logins since it was exposed."
+msgstr ""
+
+#: fixes.py:33
+msgid ""
+"Exposed remote desktop is one of the most common entry points for "
+"ransomware."
+msgstr ""
+
+#: fixes.py:36
+msgid "Take the database off the internet"
+msgstr ""
+
+#: fixes.py:37
+msgid ""
+"Block the database port at the firewall so only application servers can "
+"reach it."
+msgstr ""
+
+#: fixes.py:38
+msgid "Require strong authentication and turn off default or anonymous accounts."
+msgstr ""
+
+#: fixes.py:39
+msgid "Check whether data was accessed while it was exposed."
+msgstr ""
+
+#: fixes.py:40
+msgid ""
+"A database reachable from the internet can be read, copied or wiped "
+"directly."
+msgstr ""
+
+#: fixes.py:43
+msgid "Close file sharing to the internet"
+msgstr ""
+
+#: fixes.py:44
+msgid "Block SMB and NetBIOS ports at the internet edge."
+msgstr ""
+
+#: fixes.py:45
+msgid "Use a secure file transfer service instead if files must be shared."
+msgstr ""
+
+#: fixes.py:46
+msgid ""
+"Internet-facing file sharing has been abused by worms and ransomware for "
+"years."
+msgstr ""
+
+#: fixes.py:49
+msgid "Replace unencrypted remote access"
+msgstr ""
+
+#: fixes.py:50
+msgid "Turn off Telnet, FTP or VNC on internet-facing hosts."
+msgstr ""
+
+#: fixes.py:51
+msgid "Use SSH or SFTP with keys, or a VPN, instead."
+msgstr ""
+
+#: fixes.py:52
+msgid "These services send passwords in clear text or are easy to brute force."
+msgstr ""
+
+#: fixes.py:55
+msgid "Harden or restrict SSH"
+msgstr ""
+
+#: fixes.py:56
+msgid "Allow SSH only from known addresses or through a VPN."
+msgstr ""
+
+#: fixes.py:57
+msgid "Use key-based login and turn off password login."
+msgstr ""
+
+#: fixes.py:58
+msgid "Keep the SSH server patched."
+msgstr ""
+
+#: fixes.py:59
+msgid ""
+"Open SSH attracts constant password guessing and exploits for old "
+"versions."
+msgstr ""
+
+#: fixes.py:62
+msgid "Review the exposed service"
+msgstr ""
+
+#: fixes.py:63
+msgid "Confirm the service must be reachable from the internet."
+msgstr ""
+
+#: fixes.py:64
+msgid ""
+"If not, block it at the firewall; if yes, patch it and require "
+"authentication."
+msgstr ""
+
+#: fixes.py:65
+msgid "Every unnecessary open service adds attack surface."
+msgstr ""
+
+#: fixes.py:68
+msgid "Patch the actively exploited vulnerability now"
+msgstr ""
+
+#: fixes.py:69
+msgid "Apply the vendor patch or the mitigation in the CISA advisory immediately."
+msgstr ""
+
+#: fixes.py:70
+msgid ""
+"If patching is not possible, take the affected service offline or isolate"
+" it."
+msgstr ""
+
+#: fixes.py:71
+msgid "Look for signs of compromise, since attackers are already using this flaw."
+msgstr ""
+
+#: fixes.py:72
+msgid ""
+"This vulnerability is on the CISA list of flaws being exploited in real "
+"attacks."
+msgstr ""
+
+#: fixes.py:75
+msgid "Patch the vulnerable software"
+msgstr ""
+
+#: fixes.py:76
+msgid "Upgrade the affected software to a fixed version."
+msgstr ""
+
+#: fixes.py:77
+msgid ""
+"Confirm the version banner changes after patching, or explain a "
+"backported fix."
+msgstr ""
+
+#: fixes.py:78
+msgid ""
+"Known vulnerabilities with public details are the first thing attackers "
+"try."
+msgstr ""
+
+#: fixes.py:81
+msgid "Install a valid, trusted certificate"
+msgstr ""
+
+#: fixes.py:82
+msgid "Issue a certificate from a public authority for the exact hostname."
+msgstr ""
+
+#: fixes.py:83
+msgid "Install the full certificate chain on every address, IPv4 and IPv6."
+msgstr ""
+
+#: fixes.py:84
+msgid ""
+"Browsers warn users, and people learn to click through warnings, which "
+"helps phishing."
+msgstr ""
+
+#: fixes.py:87
+msgid "Renew the expired certificate"
+msgstr ""
+
+#: fixes.py:88
+msgid "Renew the certificate or remove the host if it is no longer used."
+msgstr ""
+
+#: fixes.py:89
+msgid "Automate renewal, for example with ACME, so it does not happen again."
+msgstr ""
+
+#: fixes.py:90
+msgid ""
+"Expired certificates break trust and often reveal forgotten, unpatched "
+"systems."
+msgstr ""
+
+#: fixes.py:93
+msgid "Strengthen the TLS configuration"
+msgstr ""
+
+#: fixes.py:94
+msgid "Turn off TLS 1.0 and 1.1 and weak ciphers."
+msgstr ""
+
+#: fixes.py:95
+msgid "Enable TLS 1.2 and 1.3 only, then re-test."
+msgstr ""
+
+#: fixes.py:96
+msgid "Weak TLS settings can let attackers read or tamper with traffic."
+msgstr ""
+
+#: fixes.py:99
+msgid "Remove test and admin systems from the internet"
+msgstr ""
+
+#: fixes.py:100
+msgid ""
+"Put admin, test, staging and VPN-test hosts behind a VPN or single sign-"
+"on."
+msgstr ""
+
+#: fixes.py:101
+msgid "Delete DNS records for systems that are no longer used."
+msgstr ""
+
+#: fixes.py:102
+msgid ""
+"Test and admin systems are often less protected than production and "
+"expose internal tools."
+msgstr ""
+
+#: fixes.py:105
+msgid "Reset stolen staff logins and enforce MFA"
+msgstr ""
+
+#: fixes.py:106
+msgid ""
+"Force a password reset for the affected staff accounts and end their "
+"sessions."
+msgstr ""
+
+#: fixes.py:107
+msgid "Enforce MFA on the services where the logins were used."
+msgstr ""
+
+#: fixes.py:108
+msgid "Clean or rebuild the infected computers before staff log in again."
+msgstr ""
+
+#: fixes.py:109
+msgid ""
+"Stolen working logins let attackers walk straight in, without hacking "
+"anything."
+msgstr ""
+
+#: fixes.py:112
+msgid "Protect customer accounts with stolen logins"
+msgstr ""
+
+#: fixes.py:113
+msgid "Ask affected users to change passwords and offer MFA."
+msgstr ""
+
+#: fixes.py:114
+msgid "Watch for unusual logins and block reused passwords."
+msgstr ""
+
+#: fixes.py:115
+msgid ""
+"Customers' stolen logins enable account takeover and fraud on the "
+"vendor's platform."
+msgstr ""
+
+#: fixes.py:118
+msgid "Get the vendor's breach report"
+msgstr ""
+
+#: fixes.py:119
+msgid "Ask the vendor for the root cause and what was fixed after the breach."
+msgstr ""
+
+#: fixes.py:120
+msgid "Check whether any of your data or staff accounts were included."
+msgstr ""
+
+#: fixes.py:121
+msgid "Make sure your contract has a breach notification clause."
+msgstr ""
+
+#: fixes.py:122
+msgid ""
+"A past breach shows what went wrong once; you need proof it cannot happen"
+" the same way again."
+msgstr ""
+
+#: fixes.py:126
+msgid "Quick (hours)"
+msgstr ""
+
+#: fixes.py:126
+msgid "Days"
+msgstr ""
+
+#: fixes.py:126
+msgid "Project (weeks)"
+msgstr ""
+
+#: fixes.py:127
+msgid "Vendor IT team"
+msgstr ""
+
+#: fixes.py:127
+msgid "Vendor developers"
+msgstr ""
+
+#: fixes.py:128
+msgid "You (the customer)"
+msgstr ""
+
+#: fixes.py:129
+msgid "Checked automatically by the next scan"
+msgstr ""
+
+#: fixes.py:130
+msgid "Ask the vendor for proof"
 msgstr ""
 
 #: i18n.py:38
@@ -350,6 +682,51 @@ msgstr ""
 msgid "Back to vendors"
 msgstr ""
 
+#: templates/_fix_cards.html:5
+msgid "Recommended fixes"
+msgstr ""
+
+#: templates/_fix_cards.html:6
+msgid ""
+"Standard fixes for what this scan found, worst first. Use them as "
+"approval conditions or send them to the vendor."
+msgstr ""
+
+#: templates/_fix_cards.html:8
+#, python-format
+msgid "%(num)d fix"
+msgid_plural "%(num)d fixes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/_fix_cards.html:16
+#, python-format
+msgid "%(num)d finding"
+msgid_plural "%(num)d findings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/_fix_cards.html:21
+msgid "Effort"
+msgstr ""
+
+#: templates/_fix_cards.html:22
+msgid "Who"
+msgstr ""
+
+#: templates/_fix_cards.html:23
+msgid "Verify"
+msgstr ""
+
+#: templates/_fix_cards.html:25
+#, python-format
+msgid "and %(n)s more"
+msgstr ""
+
+#: templates/_fix_cards.html:30
+msgid "No fixes needed for the findings in this scan."
+msgstr ""
+
 #: templates/_vendor_header.html:2
 msgid "All vendors"
 msgstr ""
@@ -509,7 +886,7 @@ msgstr ""
 msgid "Due"
 msgstr ""
 
-#: templates/approval_audit.html:91 templates/vendor_overview.html:218
+#: templates/approval_audit.html:91 templates/vendor_overview.html:219
 msgid "Status"
 msgstr ""
 
@@ -562,6 +939,10 @@ msgstr ""
 #: templates/approval_audit.html:112
 #, python-format
 msgid "Still open (%(n)s)"
+msgstr ""
+
+#: templates/approval_audit.html:112 templates/approval_audit.html:113
+msgid "Fix"
 msgstr ""
 
 #: templates/approval_audit.html:113
@@ -1316,7 +1697,7 @@ msgstr[1] ""
 msgid "No record in Shodan"
 msgstr ""
 
-#: templates/vendor_overview.html:69 templates/vendor_overview.html:218
+#: templates/vendor_overview.html:69 templates/vendor_overview.html:219
 msgid "Open ports"
 msgstr ""
 
@@ -1576,70 +1957,70 @@ msgstr[1] ""
 msgid "Re-scan now"
 msgstr ""
 
-#: templates/vendor_overview.html:208
+#: templates/vendor_overview.html:209
 msgid "Attack surface"
 msgstr ""
 
-#: templates/vendor_overview.html:209
+#: templates/vendor_overview.html:210
 msgid ""
 "Subdomains found in public certificate logs that still resolve. Affected "
 "hosts come first."
 msgstr ""
 
-#: templates/vendor_overview.html:211
+#: templates/vendor_overview.html:212
 #, python-format
 msgid "%(num)d live host"
 msgid_plural "%(num)d live hosts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/vendor_overview.html:218
+#: templates/vendor_overview.html:219
 msgid "Host"
 msgstr ""
 
-#: templates/vendor_overview.html:218
+#: templates/vendor_overview.html:219
 msgid "Addresses"
 msgstr ""
 
-#: templates/vendor_overview.html:218
+#: templates/vendor_overview.html:219
 msgid "Certificate"
 msgstr ""
 
-#: templates/vendor_overview.html:224
+#: templates/vendor_overview.html:225
 msgid "no data"
 msgstr ""
 
-#: templates/vendor_overview.html:225
+#: templates/vendor_overview.html:226
 #, python-format
 msgid "expired %(date)s"
 msgstr ""
 
-#: templates/vendor_overview.html:225
+#: templates/vendor_overview.html:226
 #, python-format
 msgid "valid to %(date)s"
 msgstr ""
 
-#: templates/vendor_overview.html:225
+#: templates/vendor_overview.html:226
 msgid "wildcard"
 msgstr ""
 
-#: templates/vendor_overview.html:226
+#: templates/vendor_overview.html:227
 msgid "Affected"
 msgstr ""
 
-#: templates/vendor_overview.html:226
+#: templates/vendor_overview.html:227
 msgid "No issue seen"
 msgstr ""
 
-#: templates/vendor_overview.html:232
+#: templates/vendor_overview.html:233
 msgid "Showing the first 50 live hosts."
 msgstr ""
 
-#: templates/vendor_overview.html:234
+#: templates/vendor_overview.html:235
 msgid "No live subdomains found in certificate logs."
 msgstr ""
 
-#: templates/vendor_overview.html:236
+#: templates/vendor_overview.html:237
 msgid ""
 "Passive: names come from Certificate Transparency logs (crt.sh) and port "
 "data from Shodan. GeoThreatLens never probes the vendor."

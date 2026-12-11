@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 00:16+0100\n"
+"POT-Creation-Date: 2026-12-12 00:30+0100\n"
 "PO-Revision-Date: 2026-12-09 22:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -18,44 +18,44 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app.py:80
+#: app.py:81
 msgid "today"
 msgstr "aujourd'hui"
 
-#: app.py:82
+#: app.py:83
 msgid "yesterday"
 msgstr "hier"
 
-#: app.py:84
+#: app.py:85
 #, python-format
 msgid "%(num)d day ago"
 msgid_plural "%(num)d days ago"
 msgstr[0] "il y a %(num)d jour"
 msgstr[1] "il y a %(num)d jours"
 
-#: app.py:85 app.py:106
+#: app.py:86 app.py:107
 #, python-format
 msgid "%(num)d month ago"
 msgid_plural "%(num)d months ago"
 msgstr[0] "il y a %(num)d mois"
 msgstr[1] "il y a %(num)d mois"
 
-#: app.py:104
+#: app.py:105
 msgid "this month"
 msgstr "ce mois-ci"
 
-#: app.py:107
+#: app.py:108
 #, python-format
 msgid "%(num)d year ago"
 msgid_plural "%(num)d years ago"
 msgstr[0] "il y a %(num)d an"
 msgstr[1] "il y a %(num)d ans"
 
-#: app.py:216
+#: app.py:219
 msgid "Enter a valid vendor domain, for example acmecorp.com"
 msgstr "Saisissez un domaine de fournisseur valide, par exemple acmecorp.com"
 
-#: app.py:221
+#: app.py:224
 msgid "That alert email does not look valid"
 msgstr "Cette adresse e-mail d'alerte ne semble pas valide"
 
@@ -166,6 +166,302 @@ msgstr "Date de renouvellement atteinte (%(date)s)"
 #, python-format
 msgid "Renewal due in %(n)s days"
 msgstr "Renouvellement dans %(n)s jours"
+
+#: fixes.py:29
+msgid "Close or restrict remote desktop"
+msgstr "Fermer ou restreindre le bureau à distance"
+
+#: fixes.py:30
+msgid "Remove remote desktop from direct internet access."
+msgstr "Retirer le bureau à distance de l'accès direct depuis Internet."
+
+#: fixes.py:31
+msgid "Put it behind a VPN or a zero-trust access gateway with MFA."
+msgstr "Le placer derrière un VPN ou une passerelle d'accès zero trust avec MFA."
+
+#: fixes.py:32
+msgid "Check the logs for unknown logins since it was exposed."
+msgstr "Vérifier les journaux pour repérer des connexions inconnues depuis son exposition."
+
+#: fixes.py:33
+msgid "Exposed remote desktop is one of the most common entry points for ransomware."
+msgstr "Un bureau à distance exposé est l'une des portes d'entrée les plus courantes des rançongiciels."
+
+#: fixes.py:36
+msgid "Take the database off the internet"
+msgstr "Retirer la base de données d'Internet"
+
+#: fixes.py:37
+msgid "Block the database port at the firewall so only application servers can reach it."
+msgstr "Bloquer le port de la base au pare-feu pour que seuls les serveurs applicatifs y accèdent."
+
+#: fixes.py:38
+msgid "Require strong authentication and turn off default or anonymous accounts."
+msgstr "Exiger une authentification forte et désactiver les comptes par défaut ou anonymes."
+
+#: fixes.py:39
+msgid "Check whether data was accessed while it was exposed."
+msgstr "Vérifier si des données ont été consultées pendant l'exposition."
+
+#: fixes.py:40
+msgid "A database reachable from the internet can be read, copied or wiped directly."
+msgstr "Une base de données accessible depuis Internet peut être lue, copiée ou effacée directement."
+
+#: fixes.py:43
+msgid "Close file sharing to the internet"
+msgstr "Fermer le partage de fichiers vers Internet"
+
+#: fixes.py:44
+msgid "Block SMB and NetBIOS ports at the internet edge."
+msgstr "Bloquer les ports SMB et NetBIOS en bordure d'Internet."
+
+#: fixes.py:45
+msgid "Use a secure file transfer service instead if files must be shared."
+msgstr "Utiliser plutôt un service de transfert sécurisé si des fichiers doivent être partagés."
+
+#: fixes.py:46
+msgid "Internet-facing file sharing has been abused by worms and ransomware for years."
+msgstr "Le partage de fichiers exposé à Internet est exploité par des vers et des rançongiciels depuis des années."
+
+#: fixes.py:49
+msgid "Replace unencrypted remote access"
+msgstr "Remplacer les accès à distance non chiffrés"
+
+#: fixes.py:50
+msgid "Turn off Telnet, FTP or VNC on internet-facing hosts."
+msgstr "Désactiver Telnet, FTP ou VNC sur les hôtes exposés à Internet."
+
+#: fixes.py:51
+msgid "Use SSH or SFTP with keys, or a VPN, instead."
+msgstr "Utiliser à la place SSH ou SFTP avec des clés, ou un VPN."
+
+#: fixes.py:52
+msgid "These services send passwords in clear text or are easy to brute force."
+msgstr "Ces services transmettent les mots de passe en clair ou sont faciles à attaquer par force brute."
+
+#: fixes.py:55
+msgid "Harden or restrict SSH"
+msgstr "Renforcer ou restreindre SSH"
+
+#: fixes.py:56
+msgid "Allow SSH only from known addresses or through a VPN."
+msgstr "N'autoriser SSH que depuis des adresses connues ou via un VPN."
+
+#: fixes.py:57
+msgid "Use key-based login and turn off password login."
+msgstr "Utiliser l'authentification par clé et désactiver la connexion par mot de passe."
+
+#: fixes.py:58
+msgid "Keep the SSH server patched."
+msgstr "Maintenir le serveur SSH à jour."
+
+#: fixes.py:59
+msgid "Open SSH attracts constant password guessing and exploits for old versions."
+msgstr "Un SSH ouvert attire des tentatives de mots de passe permanentes et des exploits sur les anciennes versions."
+
+#: fixes.py:62
+msgid "Review the exposed service"
+msgstr "Examiner le service exposé"
+
+#: fixes.py:63
+msgid "Confirm the service must be reachable from the internet."
+msgstr "Confirmer que le service doit être accessible depuis Internet."
+
+#: fixes.py:64
+msgid "If not, block it at the firewall; if yes, patch it and require authentication."
+msgstr "Sinon, le bloquer au pare-feu ; si oui, le mettre à jour et exiger une authentification."
+
+#: fixes.py:65
+msgid "Every unnecessary open service adds attack surface."
+msgstr "Chaque service ouvert inutile augmente la surface d'attaque."
+
+#: fixes.py:68
+msgid "Patch the actively exploited vulnerability now"
+msgstr "Corriger immédiatement la vulnérabilité activement exploitée"
+
+#: fixes.py:69
+msgid "Apply the vendor patch or the mitigation in the CISA advisory immediately."
+msgstr "Appliquer immédiatement le correctif de l'éditeur ou la mesure d'atténuation de l'avis CISA."
+
+#: fixes.py:70
+msgid "If patching is not possible, take the affected service offline or isolate it."
+msgstr "Si la correction est impossible, mettre le service concerné hors ligne ou l'isoler."
+
+#: fixes.py:71
+msgid "Look for signs of compromise, since attackers are already using this flaw."
+msgstr "Rechercher des signes de compromission, car des attaquants exploitent déjà cette faille."
+
+#: fixes.py:72
+msgid "This vulnerability is on the CISA list of flaws being exploited in real attacks."
+msgstr "Cette vulnérabilité figure sur la liste CISA des failles exploitées dans des attaques réelles."
+
+#: fixes.py:75
+msgid "Patch the vulnerable software"
+msgstr "Mettre à jour le logiciel vulnérable"
+
+#: fixes.py:76
+msgid "Upgrade the affected software to a fixed version."
+msgstr "Mettre à niveau le logiciel concerné vers une version corrigée."
+
+#: fixes.py:77
+msgid "Confirm the version banner changes after patching, or explain a backported fix."
+msgstr "Confirmer que la version affichée change après la mise à jour, ou expliquer un correctif rétroporté."
+
+#: fixes.py:78
+msgid "Known vulnerabilities with public details are the first thing attackers try."
+msgstr "Les vulnérabilités connues et documentées publiquement sont les premières testées par les attaquants."
+
+#: fixes.py:81
+msgid "Install a valid, trusted certificate"
+msgstr "Installer un certificat valide et de confiance"
+
+#: fixes.py:82
+msgid "Issue a certificate from a public authority for the exact hostname."
+msgstr "Obtenir un certificat d'une autorité publique pour le nom d'hôte exact."
+
+#: fixes.py:83
+msgid "Install the full certificate chain on every address, IPv4 and IPv6."
+msgstr "Installer la chaîne de certificats complète sur chaque adresse, IPv4 et IPv6."
+
+#: fixes.py:84
+msgid "Browsers warn users, and people learn to click through warnings, which helps phishing."
+msgstr "Les navigateurs avertissent les utilisateurs, qui apprennent à ignorer les alertes, ce qui favorise l'hameçonnage."
+
+#: fixes.py:87
+msgid "Renew the expired certificate"
+msgstr "Renouveler le certificat expiré"
+
+#: fixes.py:88
+msgid "Renew the certificate or remove the host if it is no longer used."
+msgstr "Renouveler le certificat ou supprimer l'hôte s'il n'est plus utilisé."
+
+#: fixes.py:89
+msgid "Automate renewal, for example with ACME, so it does not happen again."
+msgstr "Automatiser le renouvellement, par exemple avec ACME, pour éviter que cela se reproduise."
+
+#: fixes.py:90
+msgid "Expired certificates break trust and often reveal forgotten, unpatched systems."
+msgstr "Les certificats expirés rompent la confiance et révèlent souvent des systèmes oubliés et non mis à jour."
+
+#: fixes.py:93
+msgid "Strengthen the TLS configuration"
+msgstr "Renforcer la configuration TLS"
+
+#: fixes.py:94
+msgid "Turn off TLS 1.0 and 1.1 and weak ciphers."
+msgstr "Désactiver TLS 1.0 et 1.1 ainsi que les chiffrements faibles."
+
+#: fixes.py:95
+msgid "Enable TLS 1.2 and 1.3 only, then re-test."
+msgstr "N'activer que TLS 1.2 et 1.3, puis retester."
+
+#: fixes.py:96
+msgid "Weak TLS settings can let attackers read or tamper with traffic."
+msgstr "Des réglages TLS faibles peuvent permettre de lire ou de modifier le trafic."
+
+#: fixes.py:99
+msgid "Remove test and admin systems from the internet"
+msgstr "Retirer d'Internet les systèmes de test et d'administration"
+
+#: fixes.py:100
+msgid "Put admin, test, staging and VPN-test hosts behind a VPN or single sign-on."
+msgstr "Placer les hôtes d'administration, de test, de préproduction et de test VPN derrière un VPN ou une authentification unique."
+
+#: fixes.py:101
+msgid "Delete DNS records for systems that are no longer used."
+msgstr "Supprimer les enregistrements DNS des systèmes qui ne sont plus utilisés."
+
+#: fixes.py:102
+msgid "Test and admin systems are often less protected than production and expose internal tools."
+msgstr "Les systèmes de test et d'administration sont souvent moins protégés que la production et exposent des outils internes."
+
+#: fixes.py:105
+msgid "Reset stolen staff logins and enforce MFA"
+msgstr "Réinitialiser les identifiants volés du personnel et imposer la MFA"
+
+#: fixes.py:106
+msgid "Force a password reset for the affected staff accounts and end their sessions."
+msgstr "Forcer la réinitialisation des mots de passe des comptes concernés et fermer leurs sessions."
+
+#: fixes.py:107
+msgid "Enforce MFA on the services where the logins were used."
+msgstr "Imposer la MFA sur les services où les identifiants ont été utilisés."
+
+#: fixes.py:108
+msgid "Clean or rebuild the infected computers before staff log in again."
+msgstr "Nettoyer ou réinstaller les ordinateurs infectés avant toute nouvelle connexion."
+
+#: fixes.py:109
+msgid "Stolen working logins let attackers walk straight in, without hacking anything."
+msgstr "Des identifiants valides volés permettent d'entrer directement, sans rien pirater."
+
+#: fixes.py:112
+msgid "Protect customer accounts with stolen logins"
+msgstr "Protéger les comptes clients dont les identifiants ont été volés"
+
+#: fixes.py:113
+msgid "Ask affected users to change passwords and offer MFA."
+msgstr "Demander aux utilisateurs concernés de changer leur mot de passe et proposer la MFA."
+
+#: fixes.py:114
+msgid "Watch for unusual logins and block reused passwords."
+msgstr "Surveiller les connexions inhabituelles et bloquer les mots de passe réutilisés."
+
+#: fixes.py:115
+msgid "Customers' stolen logins enable account takeover and fraud on the vendor's platform."
+msgstr "Les identifiants clients volés permettent la prise de contrôle de comptes et la fraude sur la plateforme du fournisseur."
+
+#: fixes.py:118
+msgid "Get the vendor's breach report"
+msgstr "Obtenir le rapport de fuite du fournisseur"
+
+#: fixes.py:119
+msgid "Ask the vendor for the root cause and what was fixed after the breach."
+msgstr "Demander au fournisseur la cause racine et ce qui a été corrigé après la fuite."
+
+#: fixes.py:120
+msgid "Check whether any of your data or staff accounts were included."
+msgstr "Vérifier si vos données ou les comptes de votre personnel étaient concernés."
+
+#: fixes.py:121
+msgid "Make sure your contract has a breach notification clause."
+msgstr "Vérifier que votre contrat contient une clause de notification des fuites."
+
+#: fixes.py:122
+msgid "A past breach shows what went wrong once; you need proof it cannot happen the same way again."
+msgstr "Une fuite passée montre ce qui a échoué ; il faut la preuve que cela ne peut pas se reproduire de la même façon."
+
+#: fixes.py:126
+msgid "Quick (hours)"
+msgstr "Rapide (heures)"
+
+#: fixes.py:126
+msgid "Days"
+msgstr "Jours"
+
+#: fixes.py:126
+msgid "Project (weeks)"
+msgstr "Projet (semaines)"
+
+#: fixes.py:127
+msgid "Vendor IT team"
+msgstr "Équipe informatique du fournisseur"
+
+#: fixes.py:127
+msgid "Vendor developers"
+msgstr "Développeurs du fournisseur"
+
+#: fixes.py:128
+msgid "You (the customer)"
+msgstr "Vous (le client)"
+
+#: fixes.py:129
+msgid "Checked automatically by the next scan"
+msgstr "Vérifié automatiquement par la prochaine analyse"
+
+#: fixes.py:130
+msgid "Ask the vendor for proof"
+msgstr "Demander une preuve au fournisseur"
 
 #: i18n.py:38
 msgid "Fintech"
@@ -351,6 +647,49 @@ msgstr "Ce fournisseur ou cette page n'existe pas."
 msgid "Back to vendors"
 msgstr "Retour aux fournisseurs"
 
+#: templates/_fix_cards.html:5
+msgid "Recommended fixes"
+msgstr "Corrections recommandées"
+
+#: templates/_fix_cards.html:6
+msgid "Standard fixes for what this scan found, worst first. Use them as approval conditions or send them to the vendor."
+msgstr "Corrections standard pour ce que cette analyse a trouvé, les plus graves d'abord. Utilisez-les comme conditions d'approbation ou envoyez-les au fournisseur."
+
+#: templates/_fix_cards.html:8
+#, python-format
+msgid "%(num)d fix"
+msgid_plural "%(num)d fixes"
+msgstr[0] "%(num)d correction"
+msgstr[1] "%(num)d corrections"
+
+#: templates/_fix_cards.html:16
+#, python-format
+msgid "%(num)d finding"
+msgid_plural "%(num)d findings"
+msgstr[0] "%(num)d constat"
+msgstr[1] "%(num)d constats"
+
+#: templates/_fix_cards.html:21
+msgid "Effort"
+msgstr "Effort"
+
+#: templates/_fix_cards.html:22
+msgid "Who"
+msgstr "Qui"
+
+#: templates/_fix_cards.html:23
+msgid "Verify"
+msgstr "Vérification"
+
+#: templates/_fix_cards.html:25
+#, python-format
+msgid "and %(n)s more"
+msgstr "et %(n)s de plus"
+
+#: templates/_fix_cards.html:30
+msgid "No fixes needed for the findings in this scan."
+msgstr "Aucune correction nécessaire pour les constats de cette analyse."
+
 #: templates/_vendor_header.html:2
 msgid "All vendors"
 msgstr "Tous les fournisseurs"
@@ -510,7 +849,7 @@ msgstr "Condition"
 msgid "Due"
 msgstr "Échéance"
 
-#: templates/approval_audit.html:91 templates/vendor_overview.html:218
+#: templates/approval_audit.html:91 templates/vendor_overview.html:219
 msgid "Status"
 msgstr "Statut"
 
@@ -564,6 +903,10 @@ msgstr "Corrigés (%(n)s)"
 #, python-format
 msgid "Still open (%(n)s)"
 msgstr "Toujours ouverts (%(n)s)"
+
+#: templates/approval_audit.html:112 templates/approval_audit.html:113
+msgid "Fix"
+msgstr "Correction"
 
 #: templates/approval_audit.html:113
 #, python-format
@@ -1270,7 +1613,7 @@ msgstr[1] "Preuves : %(num)d adresses vérifiées"
 msgid "No record in Shodan"
 msgstr "Aucune donnée dans Shodan"
 
-#: templates/vendor_overview.html:69 templates/vendor_overview.html:218
+#: templates/vendor_overview.html:69 templates/vendor_overview.html:219
 msgid "Open ports"
 msgstr "Ports ouverts"
 
@@ -1503,68 +1846,68 @@ msgstr[1] "La synthèse IA pour la direction apparaîtra ici à partir de la pha
 msgid "Re-scan now"
 msgstr "Relancer l'analyse"
 
-#: templates/vendor_overview.html:208
+#: templates/vendor_overview.html:209
 msgid "Attack surface"
 msgstr "Surface d'attaque"
 
-#: templates/vendor_overview.html:209
+#: templates/vendor_overview.html:210
 msgid "Subdomains found in public certificate logs that still resolve. Affected hosts come first."
 msgstr "Sous-domaines trouvés dans les journaux publics de certificats et toujours actifs. Les hôtes concernés apparaissent en premier."
 
-#: templates/vendor_overview.html:211
+#: templates/vendor_overview.html:212
 #, python-format
 msgid "%(num)d live host"
 msgid_plural "%(num)d live hosts"
 msgstr[0] "%(num)d hôte actif"
 msgstr[1] "%(num)d hôtes actifs"
 
-#: templates/vendor_overview.html:218
+#: templates/vendor_overview.html:219
 msgid "Host"
 msgstr "Hôte"
 
-#: templates/vendor_overview.html:218
+#: templates/vendor_overview.html:219
 msgid "Addresses"
 msgstr "Adresses"
 
-#: templates/vendor_overview.html:218
+#: templates/vendor_overview.html:219
 msgid "Certificate"
 msgstr "Certificat"
 
-#: templates/vendor_overview.html:224
+#: templates/vendor_overview.html:225
 msgid "no data"
 msgstr "aucune donnée"
 
-#: templates/vendor_overview.html:225
+#: templates/vendor_overview.html:226
 #, python-format
 msgid "expired %(date)s"
 msgstr "expiré le %(date)s"
 
-#: templates/vendor_overview.html:225
+#: templates/vendor_overview.html:226
 #, python-format
 msgid "valid to %(date)s"
 msgstr "valide jusqu'au %(date)s"
 
-#: templates/vendor_overview.html:225
+#: templates/vendor_overview.html:226
 msgid "wildcard"
 msgstr "générique"
 
-#: templates/vendor_overview.html:226
+#: templates/vendor_overview.html:227
 msgid "Affected"
 msgstr "Concerné"
 
-#: templates/vendor_overview.html:226
+#: templates/vendor_overview.html:227
 msgid "No issue seen"
 msgstr "Aucun problème détecté"
 
-#: templates/vendor_overview.html:232
+#: templates/vendor_overview.html:233
 msgid "Showing the first 50 live hosts."
 msgstr "Affichage des 50 premiers hôtes actifs."
 
-#: templates/vendor_overview.html:234
+#: templates/vendor_overview.html:235
 msgid "No live subdomains found in certificate logs."
 msgstr "Aucun sous-domaine actif trouvé dans les journaux de certificats."
 
-#: templates/vendor_overview.html:236
+#: templates/vendor_overview.html:237
 msgid "Passive: names come from Certificate Transparency logs (crt.sh) and port data from Shodan. GeoThreatLens never probes the vendor."
 msgstr "Passif : les noms proviennent des journaux Certificate Transparency (crt.sh) et les ports de Shodan. GeoThreatLens ne sonde jamais le fournisseur."
 

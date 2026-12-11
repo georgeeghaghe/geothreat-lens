@@ -1,0 +1,32 @@
+{#- Built-in standard fixes for the latest scan (fixes.py). Works without AI. -#}
+<section class="panel fixes-panel" id="fixes">
+  <div class="report-head">
+    <div>
+      <h2 class="panel-title">{{ _('Recommended fixes') }}</h2>
+      <p class="muted small">{{ _('Standard fixes for what this scan found, worst first. Use them as approval conditions or send them to the vendor.') }}</p>
+    </div>
+    {% if fix_cards %}<span class="badge">{{ ngettext('%(num)d fix', '%(num)d fixes', fix_cards | length) }}</span>{% endif %}
+  </div>
+  {% if fix_cards %}
+  <div class="fix-list">
+    {% for c in fix_cards %}
+    <details class="fix-card prio-{{ c.priority }}" {{ 'open' if loop.index <= 2 }}>
+      <summary>
+        <b>{{ label(c.title) }}</b>
+        <span class="fix-count">{{ ngettext('%(num)d finding', '%(num)d findings', c.findings | length) }}</span>
+      </summary>
+      <p class="fix-why">{{ label(c.why) }}</p>
+      <ol class="fix-steps">{% for s in c.steps %}<li>{{ label(s) }}</li>{% endfor %}</ol>
+      <div class="fix-meta">
+        <span><em>{{ _('Effort') }}</em> {{ label(fix_labels.effort[c.effort]) }}</span>
+        <span><em>{{ _('Who') }}</em> {{ label(fix_labels.owner[c.owner]) }}</span>
+        <span><em>{{ _('Verify') }}</em> {{ label(fix_labels.verify[c.verify]) }}</span>
+      </div>
+      <ul class="fix-findings">{% for f in c.findings[:8] %}<li>{{ f.label }}</li>{% endfor %}{% if c.findings | length > 8 %}<li class="muted">{{ _('and %(n)s more', n=(c.findings | length) - 8) }}</li>{% endif %}</ul>
+    </details>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">{{ _('No fixes needed for the findings in this scan.') }}</p>
+  {% endif %}
+</section>

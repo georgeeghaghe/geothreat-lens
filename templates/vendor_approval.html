@@ -135,7 +135,7 @@
       {% for i in range(5) %}
       {% set f = high[i] if i < (high | length) else none %}
       <div class="cond-row">
-        <input type="text" name="cond_text" maxlength="300" placeholder="{{ _('Condition, for example: close remote desktop') }}" value="{{ _('Fix: %(finding)s', finding=f.label) if f else '' }}" {{ 'disabled' if demo }}>
+        <input type="text" name="cond_text" maxlength="300" placeholder="{{ _('Condition, for example: close remote desktop') }}" value="{% if f %}{% set fx = fix_for(f) %}{{ (label(fx.title) ~ ': ' ~ f.label) if fx else _('Fix: %(finding)s', finding=f.label) }}{% endif %}" {{ 'disabled' if demo }}>
         <input type="date" name="cond_due" {{ 'disabled' if demo }}>
         <select name="cond_fp" {{ 'disabled' if demo }}>
           <option value="">{{ _('No linked finding') }}</option>

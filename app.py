@@ -19,6 +19,7 @@ from flask_babel import Babel, format_date, get_locale, ngettext, gettext as _
 import i18n
 import approvals
 import changes
+import fixes
 import sample_data
 import scanner
 import scoring
@@ -148,6 +149,8 @@ def create_app():
             "band_label": i18n.band_label,
             "approval_label": lambda key: i18n.label(approvals.LABELS.get(key, key)),
             "status_label": lambda key: i18n.label(approvals.STATUS_LABELS.get(key, key)),
+            "fix_for": fixes.for_finding,
+            "fix_labels": {"effort": fixes.EFFORT_LABELS, "owner": fixes.OWNER_LABELS, "verify": fixes.VERIFY_LABELS},
             "approval_scope": {"data_class": approvals.DATA_CLASSES, "environment": approvals.ENVIRONMENTS,
                                "access": approvals.ACCESS_LEVELS},
             "asset_version": asset_version,
@@ -249,11 +252,19 @@ def create_app():
         return render_template("vendors.html", vendors=vendor_list, matches=matches, active="vendors")
 
     # ---------- Layers 1 and 2: evidence and scoring ----------
+    def latest_dims(v):
+        """Evidence of the vendor's latest scan, for fixes and approval."""
+        if using_sample():
+            return v["dimensions"]
+        with repo.connect(db_path) as conn:
+            return repo.latest_dimensions(conn, v["id"])
+
     @app.route("/vendors/<int:vid>")
     def vendor_overview(vid):
         v = load_vendor(vid)
         diff, _ = compare(vid)
-        return render_template("vendor_overview.html", v=v, tab="overview", active="vendors", diff=diff)
+        return render_template("vendor_overview.html", v=v, tab="overview", active="vendors", diff=diff,
+                               fix_cards=fixes.recommend(latest_dims(v)))
 
     # ---------- Layer 3: AI narrative ----------
     @app.route("/vendors/<int:vid>/reports")
@@ -271,7 +282,8 @@ def create_app():
                                        today=sample_data.TODAY)
             conds = [{**c, "state": approvals.condition_state(c, sample_data.TODAY)} for c in demo["conditions"]]
             return ({**state, "approval": demo["approval"], "conditions": conds, "scope": demo["scope"]},
-                    [], demo["notes"], [{**demo["approval"], "conditions": conds}])
+                    approvals.suggested_findings(v["dimensions"]), demo["notes"],
+                    [{**demo["approval"], "conditions": conds}])
         with repo.connect(db_path) as conn:
             dims = repo.latest_dimensions(conn, v["id"])
             state = approvals.refresh(conn, v, dims)
@@ -448,6 +460,7 @@ def create_app():
         }
         state, _f, notes, history = approval_state(v)
         payload["approval"] = approvals.export(state, notes, history)
+        payload["recommended_fixes"] = fixes.export(fixes.recommend(latest_dims(v)))
         resp = jsonify(payload)
         resp.headers["Content-Disposition"] = f'attachment; filename="{v["domain"]}-scores.json"'
         return resp

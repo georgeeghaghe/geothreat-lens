@@ -109,8 +109,8 @@
   <h2>{{ _('Findings at decision time compared with now') }}</h2>
   <div class="cols">
     <div class="col fixed"><h3>{{ _('Fixed (%(n)s)', n=compare.fixed | length) }}</h3><ul>{% for f in compare.fixed %}<li>{{ f.label }}</li>{% else %}<li class="muted">-</li>{% endfor %}</ul></div>
-    <div class="col still"><h3>{{ _('Still open (%(n)s)', n=compare.still_open | length) }}</h3><ul>{% for f in compare.still_open %}<li>{{ f.label }}</li>{% else %}<li class="muted">-</li>{% endfor %}</ul></div>
-    <div class="col new"><h3>{{ _('New since decision (%(n)s)', n=compare.new | length) }}</h3><ul>{% for f in compare.new %}<li>{{ f.label }}</li>{% else %}<li class="muted">-</li>{% endfor %}</ul></div>
+    <div class="col still"><h3>{{ _('Still open (%(n)s)', n=compare.still_open | length) }}</h3><ul>{% for f in compare.still_open %}<li>{{ f.label }}{% set fx = fix_for(f) %}{% if fx %}<div class="small muted">{{ _('Fix') }}: {{ label(fx.title) }}</div>{% endif %}</li>{% else %}<li class="muted">-</li>{% endfor %}</ul></div>
+    <div class="col new"><h3>{{ _('New since decision (%(n)s)', n=compare.new | length) }}</h3><ul>{% for f in compare.new %}<li>{{ f.label }}{% set fx = fix_for(f) %}{% if fx %}<div class="small muted">{{ _('Fix') }}: {{ label(fx.title) }}</div>{% endif %}</li>{% else %}<li class="muted">-</li>{% endfor %}</ul></div>
   </div>
   {% if compare.not_compared %}<p class="small muted">{{ _('Not compared because the source did not answer in one of the two scans: %(list)s. Their findings are not reported as fixed.', list=compare.not_compared | join(', ')) }}</p>{% endif %}
   <p class="small muted">{{ _('Medium and high severity findings from public sources. Controls that cannot be seen from outside, such as MFA, are proven by the notes and conditions above.') }}</p>
