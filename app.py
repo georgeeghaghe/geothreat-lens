@@ -157,7 +157,7 @@ def create_app():
             s = repo.get_scan(conn, scan_id)
         if not s:
             abort(404)
-        return render_template("scan_progress.html", scan=s, sources=scanner.SOURCES)
+        return render_template("scan_progress.html", scan=s, sources=scanner.SOURCES, photo="canopy")
 
     @app.route("/api/scans/<int:scan_id>")
     def scan_status(scan_id):
@@ -253,7 +253,7 @@ def create_app():
 
     @app.errorhandler(404)
     def not_found(e):
-        return render_template("404.html"), 404
+        return render_template("404.html", photo="canopy"), 404
 
     return app
 

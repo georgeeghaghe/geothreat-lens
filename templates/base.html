@@ -12,24 +12,22 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-  <!-- Animated background: faded infinity mark, colour glows and grid -->
+  {#- Each page has its own photo, taken by George Eghaghe at ESAIP, Angers -#}
+  {%- set page_photo = photo if photo is defined else ({'reports': 'pond', 'monitoring': 'river', 'prediction': 'canopy', 'overview': 'bridge'}.get(tab) or ('bridge' if active == 'vendors' else 'sky')) -%}
   <div class="bg" aria-hidden="true">
-    <div class="glow glow-a"></div>
-    <div class="glow glow-b"></div>
-    <div class="grid"></div>
+    <div class="photo photo-{{ page_photo }} {{ 'photo-full' if page_photo == 'sky' and not active }}"
+         style="background-image: url('{{ url_for('static', filename='img/photos/' ~ page_photo ~ '.webp') }}')"></div>
     <svg class="bg-infinity" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet">
       <defs>
         <linearGradient id="infGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#38bdf8"/>
-          <stop offset="50%" stop-color="#8b5cf6"/>
-          <stop offset="100%" stop-color="#38bdf8"/>
+          <stop offset="0%" stop-color="#D4A84B"/>
+          <stop offset="50%" stop-color="#E9C987"/>
+          <stop offset="100%" stop-color="#D4A84B"/>
         </linearGradient>
       </defs>
       <path class="inf-base" pathLength="100"
             d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
       <path class="inf-flow" pathLength="100"
-            d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
-      <path class="inf-flow inf-flow-2" pathLength="100"
             d="M100,50 C120,18 172,18 172,50 C172,82 120,82 100,50 C80,18 28,18 28,50 C28,82 80,82 100,50 Z"/>
     </svg>
   </div>
