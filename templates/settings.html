@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Settings') }} · GeoThreatLens∞{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{{ _('Settings') }}</p>
+    <h1 class="page-title">{{ _('AI provider') }}</h1>
+    <p class="lead small">{{ _('The AI writes reports from your scan evidence. It is optional: scores, findings and fixes work without it.') }}</p>
+  </div>
+</section>
+
+{% if saved %}<div class="form-ok">{{ _('Settings saved.') }}</div>{% endif %}
+
+<form method="post" action="{{ url_for('settings_page') }}" class="panel settings-form" id="ai-form" autocomplete="off">
+  <h2 class="panel-title">{{ _('1. Choose a provider') }}</h2>
+  <div class="provider-grid">
+    {% for pid, p in ai.providers.items() %}
+    <label class="provider-card">
+      <input type="radio" name="provider" value="{{ pid }}" {{ 'checked' if pid == ai.provider }}>
+      <span class="pc-body">
+        <b>{{ p.name }}</b>
+        {% if p.local %}
+        <span class="pc-tag free">{{ _('Free · runs on this computer') }}</span>
+        <span class="pc-note">{{ _('No key. Your data never leaves this machine.') }}</span>
+        {% else %}
+        <span class="pc-tag">{{ _('Cloud · needs an API key') }}</span>
+        <span class="pc-note">{{ _('The scan evidence is sent to this provider.') }}</span>
+        {% endif %}
+        {% if p.key_hint %}<span class="pc-key">{{ _('Key saved') }} {{ p.key_hint }}{% if p.key_from_env %} ({{ _('from .env') }}){% endif %}</span>{% endif %}
+      </span>
+    </label>
+    {% endfor %}
+  </div>
+
+  <h2 class="panel-title">{{ _('2. Connection') }}</h2>
+  {% for pid, p in ai.providers.items() %}
+  <div class="provider-fields" data-provider="{{ pid }}" {{ 'hidden' if pid != ai.provider }}>
+    {% if pid == 'ollama' %}
+    <ol class="help small muted">
+      <li>{{ _('Install Ollama from ollama.com and open it.') }}</li>
+      <li>{{ _('Download a model, for example: ollama pull llama3.1') }}</li>
+      <li>{{ _('Click Load models, pick it, then Test connection.') }}</li>
+    </ol>
+    <label>{{ _('Ollama address') }}
+      <input type="text" name="base_url" value="{{ p.base_url }}" data-field>
+      <span class="small muted">{{ _('In Docker use http://host.docker.internal:11434') }}</span>
+    </label>
+    {% else %}
+    <label>{{ _('API key') }}
+      <input type="password" name="api_key" value="" placeholder="{{ _('Leave empty to keep the saved key') if p.key_hint else _('Paste your API key here') }}" data-field autocomplete="new-password" spellcheck="false">
+      <span class="small muted">{{ _('Stored only in the local database on this computer. Never shown again, never exported.') }}</span>
+    </label>
+    {% if p.key_hint and not p.key_from_env %}
+    <label class="inline-check"><input type="checkbox" name="clear_key" value="1" data-field> {{ _('Remove the saved key') }}</label>
+    {% endif %}
+    {% endif %}
+    <label>{{ _('Model') }}
+      <span class="model-row">
+        <input type="text" name="model" value="{{ p.model }}" list="models-{{ pid }}" data-field placeholder="{{ _('Model name') }}">
+        <datalist id="models-{{ pid }}"></datalist>
+        <button type="button" class="btn ghost small" data-action="models">{{ _('Load models') }}</button>
+      </span>
+    </label>
+  </div>
+  {% endfor %}
+
+  <div class="settings-actions">
+    <button type="button" class="btn ghost" data-action="test">{{ _('Test connection') }}</button>
+    <button type="submit" class="btn">{{ _('Save settings') }}</button>
+    <span class="test-result" id="test-result" aria-live="polite"></span>
+  </div>
+</form>
+
+<section class="panel">
+  <h2 class="panel-title">{{ _('How the AI is kept honest') }}</h2>
+  <ul class="honest-list">
+    <li>{{ _('Scores, dates, counts and CVEs are calculated by the app, not by the AI.') }}</li>
+    <li>{{ _('The AI only receives the evidence from your scan, each fact numbered, and the built-in fixes.') }}</li>
+    <li>{{ _('Every sentence must cite its evidence. A checker rejects anything that is not in the evidence.') }}</li>
+    <li>{{ _('If the AI fails the check twice, the report uses the built-in text instead.') }}</li>
+  </ul>
+</section>
+
+<script>
+(function () {
+  const form = document.getElementById('ai-form');
+  const out = document.getElementById('test-result');
+  const t = {
+    testing: {{ _('Testing…') | tojson }}, loading: {{ _('Loading models…') | tojson }},
+    ok: {{ _('Connected in %(ms)s ms. The model answered: %(text)s', ms='{ms}', text='{text}') | tojson }},
+    found: {{ _('%(n)s models found. Pick one in the Model field.', n='{n}') | tojson }},
+    none: {{ _('No models found. For Ollama, download one first.') | tojson }}
+  };
+  function current() { return form.querySelector('input[name=provider]:checked').value; }
+  function show() {
+    const pid = current();
+    form.querySelectorAll('.provider-fields').forEach(function (box) {
+      const on = box.dataset.provider === pid;
+      box.hidden = !on;
+      box.querySelectorAll('[data-field]').forEach(function (el) { el.disabled = !on; });
+    });
+    out.textContent = ''; out.className = 'test-result';
+  }
+  form.querySelectorAll('input[name=provider]').forEach(function (r) { r.addEventListener('change', show); });
+  show();
+  async function post(url) {
+    const res = await fetch(url, { method: 'POST', body: new FormData(form) });
+    return res.json();
+  }
+  form.addEventListener('click', async function (e) {
+    const b = e.target.closest('[data-action]');
+    if (!b) return;
+    b.disabled = true;
+    try {
+      if (b.dataset.action === 'test') {
+        out.className = 'test-result'; out.textContent = t.testing;
+        const r = await post({{ url_for('settings_test') | tojson }});
+        out.className = 'test-result ' + (r.ok ? 'ok' : 'bad');
+        out.textContent = r.ok ? t.ok.replace('{ms}', r.ms).replace('{text}', r.message) : r.message;
+      } else {
+        out.className = 'test-result'; out.textContent = t.loading;
+        const r = await post({{ url_for('settings_models') | tojson }});
+        const list = document.getElementById('models-' + current());
+        list.innerHTML = '';
+        (r.models || []).forEach(function (m) { const o = document.createElement('option'); o.value = m; list.appendChild(o); });
+        out.className = 'test-result ' + (r.ok && r.models.length ? 'ok' : 'bad');
+        out.textContent = !r.ok ? r.message : (r.models.length ? t.found.replace('{n}', r.models.length) : t.none);
+      }
+    } catch (err) {
+      out.className = 'test-result bad'; out.textContent = String(err);
+    } finally { b.disabled = false; }
+  });
+})();
+</script>
+{% endblock %}

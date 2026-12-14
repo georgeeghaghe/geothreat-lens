@@ -64,7 +64,7 @@ class TestEveryPage(unittest.TestCase):
             self.assertNotIn("Traceback", resp.get_data(as_text=True), url)
 
     def test_sample_pages_in_every_language(self):
-        urls = ["/", "/vendors", "/vendors/99", "/health"]
+        urls = ["/", "/vendors", "/vendors/99", "/health", "/settings"]
         for vid in (1, 2, 3):
             urls += [f"/vendors/{vid}", f"/vendors/{vid}/reports", f"/vendors/{vid}/monitoring",
                      f"/vendors/{vid}/prediction", f"/vendors/{vid}/approval", f"/vendors/{vid}/approval/audit", f"/vendors/{vid}/export.json"]

@@ -18,6 +18,7 @@ from flask_babel import Babel, format_date, get_locale, ngettext, gettext as _
 
 import i18n
 import approvals
+from ai import providers as ai_providers, settings as ai_settings
 import changes
 import fixes
 import sample_data
@@ -402,6 +403,63 @@ def create_app():
             approvals.add_note(conn, vid, note, request.form.get("author", "").strip()[:120],
                                fp if fp in known else None, known.get(fp))
         return redirect(url_for("vendor_approval", vid=vid) + "#notes")
+
+    # ---------- Settings: AI provider (Phase 3) ----------
+    @app.before_request
+    def same_origin_posts():
+        """Refuse form posts sent by other websites (cross-site request forgery).
+
+        The app has no login, so a malicious page could otherwise post to
+        localhost and, for example, point the AI at a server it controls.
+        """
+        if request.method != "POST":
+            return None
+        source = request.headers.get("Origin") or request.headers.get("Referer")
+        if not source:
+            return None                      # command-line tools and tests send neither
+        from urllib.parse import urlparse
+        if urlparse(source).netloc != request.host:
+            abort(403)
+        return None
+
+    @app.route("/settings", methods=["GET", "POST"])
+    def settings_page():
+        saved = None
+        if request.method == "POST":
+            f = request.form
+            provider = f.get("provider")
+            if provider not in ai_providers.PROVIDERS:
+                abort(400)
+            with repo.connect(db_path) as conn:
+                ai_settings.save(conn, provider, model=f.get("model", ""), api_key=f.get("api_key", ""),
+                                 base_url=f.get("base_url") if provider == "ollama" else None,
+                                 clear_key=f.get("clear_key") == "1")
+            return redirect(url_for("settings_page", saved=1))
+        with repo.connect(db_path) as conn:
+            info = ai_settings.public(conn)
+        return render_template("settings.html", active="settings", photo="canopy", ai=info,
+                               saved=request.args.get("saved"))
+
+    def _form_config():
+        f = request.form
+        provider = f.get("provider")
+        if provider not in ai_providers.PROVIDERS:
+            abort(400)
+        with repo.connect(db_path) as conn:
+            return ai_settings.config_for(conn, provider, model=f.get("model") or None,
+                                          base_url=f.get("base_url") or None, api_key=f.get("api_key") or None)
+
+    @app.route("/settings/test", methods=["POST"])
+    def settings_test():
+        ok, message, ms = ai_providers.test(_form_config())
+        return jsonify({"ok": ok, "message": message, "ms": ms})
+
+    @app.route("/settings/models", methods=["POST"])
+    def settings_models():
+        try:
+            return jsonify({"ok": True, "models": ai_providers.list_models(_form_config())})
+        except ai_providers.AIError as e:
+            return jsonify({"ok": False, "message": str(e), "models": []})
 
     # ---------- Layer 5: monitoring ----------
     def compare(vid, from_id=None, to_id=None):
