@@ -30,6 +30,8 @@ FIXES = {
         "steps": [N_("Remove remote desktop from direct internet access."),
                   N_("Put it behind a VPN or a zero-trust access gateway with MFA."),
                   N_("Check the logs for unknown logins since it was exposed.")],
+        "impact": N_("An attacker guesses or reuses a stolen password, logs in to the server remotely, then spreads to other systems or launches ransomware."),
+        "attack": [("T1133", "External Remote Services"), ("T1110", "Brute Force"), ("T1486", "Data Encrypted for Impact")],
         "why": N_("Exposed remote desktop is one of the most common entry points for ransomware."),
         "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 1},
     "database": {
@@ -37,18 +39,24 @@ FIXES = {
         "steps": [N_("Block the database port at the firewall so only application servers can reach it."),
                   N_("Require strong authentication and turn off default or anonymous accounts."),
                   N_("Check whether data was accessed while it was exposed.")],
+        "impact": N_("An attacker connects directly to the database, copies or deletes customer data, or encrypts it and demands a ransom."),
+        "attack": [("T1190", "Exploit Public-Facing Application"), ("T1110", "Brute Force"), ("T1530", "Data from Cloud Storage")],
         "why": N_("A database reachable from the internet can be read, copied or wiped directly."),
         "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 1},
     "file_sharing": {
         "title": N_("Close file sharing to the internet"),
         "steps": [N_("Block SMB and NetBIOS ports at the internet edge."),
                   N_("Use a secure file transfer service instead if files must be shared.")],
+        "impact": N_("An attacker uses a known flaw or a weak password to read shared files, plant malware, or spread across the vendor's network."),
+        "attack": [("T1210", "Exploitation of Remote Services"), ("T1021.002", "SMB/Windows Admin Shares")],
         "why": N_("Internet-facing file sharing has been abused by worms and ransomware for years."),
         "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 1},
     "cleartext_service": {
         "title": N_("Replace unencrypted remote access"),
         "steps": [N_("Turn off Telnet, FTP or VNC on internet-facing hosts."),
                   N_("Use SSH or SFTP with keys, or a VPN, instead.")],
+        "impact": N_("An attacker on the network path reads passwords in clear text, or guesses them, and takes control of the host."),
+        "attack": [("T1040", "Network Sniffing"), ("T1110", "Brute Force")],
         "why": N_("These services send passwords in clear text or are easy to brute force."),
         "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 2},
     "ssh": {
@@ -56,12 +64,16 @@ FIXES = {
         "steps": [N_("Allow SSH only from known addresses or through a VPN."),
                   N_("Use key-based login and turn off password login."),
                   N_("Keep the SSH server patched.")],
+        "impact": N_("An attacker runs automated password guessing or uses a flaw in an old SSH version to get a shell on the server."),
+        "attack": [("T1133", "External Remote Services"), ("T1110", "Brute Force")],
         "why": N_("Open SSH attracts constant password guessing and exploits for old versions."),
         "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 3},
     "exposed_service": {
         "title": N_("Review the exposed service"),
         "steps": [N_("Confirm the service must be reachable from the internet."),
                   N_("If not, block it at the firewall; if yes, patch it and require authentication.")],
+        "impact": N_("An attacker probes the service for default settings or known flaws and uses it as a way in."),
+        "attack": [("T1190", "Exploit Public-Facing Application")],
         "why": N_("Every unnecessary open service adds attack surface."),
         "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 3},
     "cve_exploited": {
@@ -69,36 +81,48 @@ FIXES = {
         "steps": [N_("Apply the vendor patch or the mitigation in the CISA advisory immediately."),
                   N_("If patching is not possible, take the affected service offline or isolate it."),
                   N_("Look for signs of compromise, since attackers are already using this flaw.")],
+        "impact": N_("Attackers already have working tools for this flaw. An unpatched system can be taken over remotely, often within hours of being found."),
+        "attack": [("T1190", "Exploit Public-Facing Application"), ("T1210", "Exploitation of Remote Services")],
         "why": N_("This vulnerability is on the CISA list of flaws being exploited in real attacks."),
         "effort": "days", "owner": "vendor_it", "verify": "proof", "priority": 0},
     "cve_patch": {
         "title": N_("Patch the vulnerable software"),
         "steps": [N_("Upgrade the affected software to a fixed version."),
                   N_("Confirm the version banner changes after patching, or explain a backported fix.")],
+        "impact": N_("An attacker looks up the public details of the flaw and uses them against the outdated software to break in or crash the service."),
+        "attack": [("T1190", "Exploit Public-Facing Application")],
         "why": N_("Known vulnerabilities with public details are the first thing attackers try."),
         "effort": "days", "owner": "vendor_it", "verify": "proof", "priority": 2},
     "cert_untrusted": {
         "title": N_("Install a valid, trusted certificate"),
         "steps": [N_("Issue a certificate from a public authority for the exact hostname."),
                   N_("Install the full certificate chain on every address, IPv4 and IPv6.")],
+        "impact": N_("Users and systems learn to ignore certificate warnings, which makes it easier for an attacker to impersonate the site and steal logins."),
+        "attack": [("T1557", "Adversary-in-the-Middle"), ("T1566", "Phishing")],
         "why": N_("Browsers warn users, and people learn to click through warnings, which helps phishing."),
         "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 2},
     "cert_expired": {
         "title": N_("Renew the expired certificate"),
         "steps": [N_("Renew the certificate or remove the host if it is no longer used."),
                   N_("Automate renewal, for example with ACME, so it does not happen again.")],
+        "impact": N_("The forgotten system behind the expired certificate is likely unpatched and unmonitored, an easy first foothold for an attacker."),
+        "attack": [("T1190", "Exploit Public-Facing Application"), ("T1557", "Adversary-in-the-Middle")],
         "why": N_("Expired certificates break trust and often reveal forgotten, unpatched systems."),
         "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 3},
     "tls_config": {
         "title": N_("Strengthen the TLS configuration"),
         "steps": [N_("Turn off TLS 1.0 and 1.1 and weak ciphers."),
                   N_("Enable TLS 1.2 and 1.3 only, then re-test.")],
+        "impact": N_("An attacker in a position to intercept traffic may read or change data sent to the vendor."),
+        "attack": [("T1557", "Adversary-in-the-Middle"), ("T1040", "Network Sniffing")],
         "why": N_("Weak TLS settings can let attackers read or tamper with traffic."),
         "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 3},
     "internal_host": {
         "title": N_("Remove test and admin systems from the internet"),
         "steps": [N_("Put admin, test, staging and VPN-test hosts behind a VPN or single sign-on."),
                   N_("Delete DNS records for systems that are no longer used.")],
+        "impact": N_("An attacker reaches admin or test tools that were never meant to be public, which often have weaker passwords and unpatched software."),
+        "attack": [("T1133", "External Remote Services"), ("T1190", "Exploit Public-Facing Application")],
         "why": N_("Test and admin systems are often less protected than production and expose internal tools."),
         "effort": "days", "owner": "vendor_it", "verify": "rescan", "priority": 2},
     "stolen_staff": {
@@ -106,12 +130,16 @@ FIXES = {
         "steps": [N_("Force a password reset for the affected staff accounts and end their sessions."),
                   N_("Enforce MFA on the services where the logins were used."),
                   N_("Clean or rebuild the infected computers before staff log in again.")],
-        "why": N_("Stolen working logins let attackers walk straight in, without hacking anything."),
+        "impact": N_("An attacker logs in with a working staff password, with no hacking needed, and uses that access to reach email, internal systems or your data."),
+        "attack": [("T1078", "Valid Accounts"), ("T1555", "Credentials from Password Stores"), ("T1114", "Email Collection")],
+        "why": N_("These passwords were stolen by infostealer malware on infected computers and circulate on criminal markets. Working logins let attackers walk straight in."),
         "effort": "days", "owner": "vendor_it", "verify": "proof", "priority": 1},
     "stolen_users": {
         "title": N_("Protect customer accounts with stolen logins"),
         "steps": [N_("Ask affected users to change passwords and offer MFA."),
                   N_("Watch for unusual logins and block reused passwords.")],
+        "impact": N_("An attacker takes over customer accounts on the vendor's platform to commit fraud or steal personal data."),
+        "attack": [("T1078", "Valid Accounts"), ("T1110.004", "Credential Stuffing")],
         "why": N_("Customers' stolen logins enable account takeover and fraud on the vendor's platform."),
         "effort": "days", "owner": "vendor_dev", "verify": "proof", "priority": 3},
     "breach": {
@@ -119,6 +147,8 @@ FIXES = {
         "steps": [N_("Ask the vendor for the root cause and what was fixed after the breach."),
                   N_("Check whether any of your data or staff accounts were included."),
                   N_("Make sure your contract has a breach notification clause.")],
+        "impact": N_("Data from the past breach may still be used for phishing or password reuse, and the same weakness may still exist."),
+        "attack": [("T1589.001", "Gather Victim Identity Information: Credentials"), ("T1566", "Phishing")],
         "why": N_("A past breach shows what went wrong once; you need proof it cannot happen the same way again."),
         "effort": "quick", "owner": "customer", "verify": "proof", "priority": 3},
 }
@@ -134,6 +164,20 @@ DB_PORTS = {1433, 1521, 3306, 5432, 5984, 6379, 7474, 9042, 9200, 9300, 11211, 2
 SHARE_PORTS = {139, 445, 2049}
 CLEARTEXT_PORTS = {21, 23, 5800, 5900, 5901}
 SSH_PORTS = {22}
+
+
+def port_fix(port):
+    if port in RDP_PORTS:
+        return "remote_desktop"
+    if port in DB_PORTS:
+        return "database"
+    if port in SHARE_PORTS:
+        return "file_sharing"
+    if port in CLEARTEXT_PORTS:
+        return "cleartext_service"
+    if port in SSH_PORTS:
+        return "ssh"
+    return "exposed_service"
 
 
 def fix_key(f):
@@ -162,6 +206,8 @@ def fix_key(f):
         return "cert_untrusted"
     if kind == "cert-expired":
         return "cert_expired"
+    if kind == "cert-host":
+        return "cert_expired" if f.get("value") in ("expired", "expiring") else "cert_untrusted"
     if kind == "tls":
         return "tls_config" if f["severity"] in ("high", "medium", "low") and f.get("value") not in ("T", "M") else None
     if kind == "host":
@@ -175,6 +221,23 @@ def fix_key(f):
     if kind == "stolen-host":
         return "stolen_staff" if "|staff|" in f["fp"] else "stolen_users"
     return None
+
+
+SEVERITY = {0: "critical", 1: "high", 2: "high", 3: "medium"}
+
+
+def severity(card):
+    """Critical, high or medium for a fix card, from its priority and the worst finding it covers."""
+    if card["priority"] == 0:
+        return "critical"
+    if any(f.get("severity") == "high" for f in card.get("findings") or []):
+        return "high"
+    return SEVERITY.get(card["priority"], "medium")
+
+
+def attack_url(tid):
+    """Link to the MITRE ATT&CK page of a technique, e.g. T1110.004 -> .../T1110/004/."""
+    return "https://attack.mitre.org/techniques/" + tid.replace(".", "/") + "/"
 
 
 def get(key):
@@ -206,5 +269,6 @@ def recommend(dims):
 
 def export(cards):
     """Plain English data for the JSON export."""
-    return [{"fix": c["title"], "steps": c["steps"], "why": c["why"], "effort": c["effort"], "owner": c["owner"],
+    return [{"fix": c["title"], "steps": c["steps"], "why": c["why"], "impact": c["impact"],
+             "attack_techniques": [f"{t} {n}" for t, n in c["attack"]], "effort": c["effort"], "owner": c["owner"],
              "verify": c["verify"], "findings": [f["label"] for f in c["findings"]]} for c in cards]

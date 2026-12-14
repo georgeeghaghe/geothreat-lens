@@ -1,39 +1,137 @@
 {% extends "base.html" %}
 {% block title %}{{ _('AI reports') }} · {{ v.domain }} · GeoThreatLens∞{% endblock %}
 
+{% macro cites(c) -%}
+{% for id in c %}<a class="cite" href="#ev-{{ id }}" title="{{ evidence_index[id].text if id in evidence_index }}">{{ id }}</a>{% endfor %}
+{%- endmacro %}
+
+{% macro source_badge(sec) -%}
+{% if report.sources.get(sec) == 'ai' %}<span class="src ai">{{ _('AI · verified') }}</span>{% else %}<span class="src builtin">{{ _('Built-in') }}</span>{% endif %}
+{%- endmacro %}
+
 {% block content %}
 {% include "_vendor_header.html" %}
 
 <section class="panel">
   <div class="report-head">
     <div>
-      <h2 class="panel-title">{{ _('AI narrative') }}</h2>
-      <p class="muted small">{{ _('One scan, four audiences. Written by your chosen AI from the evidence on the Overview tab.') }}</p>
+      <h2 class="panel-title">{{ _('Reports') }}</h2>
+      <p class="muted small">{{ _('One scan, four audiences. Every statement links to the evidence it comes from.') }}</p>
     </div>
-    <span class="badge">AI · {{ _('Phase 3') }}</span>
+    {% if not demo %}
+    <form method="post" action="{{ url_for('reports_generate', vid=v.id) }}" class="gen-form" id="gen-form">
+      {% if ai_ready %}
+      <button class="btn" type="submit">{{ _('Generate with AI') }}</button>
+      <span class="muted small">{{ ai_info.providers[ai_cfg.provider].name }} · {{ ai_cfg.model }}</span>
+      {% else %}
+      <a class="btn ghost" href="{{ url_for('settings_page') }}">{{ _('Set up AI in Settings') }}</a>
+      {% endif %}
+    </form>
+    {% endif %}
   </div>
 
-  {% if not v.reports %}
-  <div class="gated inline">
-    <h2>{{ _('AI reports arrive in Phase 3') }}</h2>
-    <p class="muted">{{ _("Your chosen AI will turn this vendor's findings into a technical report, an executive summary, procurement questions and a remediation list.") }}</p>
+  {% if error %}<div class="form-error">{{ _('The AI could not write the report: %(e)s', e=error) }} {{ _('The built-in report is shown instead.') }}</div>{% endif %}
+  {% if demo %}<p class="small muted">{{ _('Sample vendor: this is the built-in report. Run a real scan to generate AI reports.') }}</p>{% endif %}
+
+  <div class="report-meta">
+    {% if report.provider %}
+    <span>{{ _('Written by %(provider)s (%(model)s) on %(date)s', provider=report.provider, model=report.model, date=report.created_at | fdate) }}</span>
+    {% if report.stats %}<span class="verify-stats">{{ _('%(v)s of %(t)s statements verified against the evidence, %(r)s removed', v=report.stats.verified, t=report.stats.statements, r=report.stats.removed) }}</span>{% endif %}
+    {% else %}
+    <span>{{ _('Built-in report: written by the app from the evidence, without AI.') }}</span>
+    {% endif %}
   </div>
-  {% else %}
+
+  <div class="checked" id="checked">
+    <h3 class="sub">{{ _('What we checked') }}
+      <span class="muted small">{{ _('%(i)s issues · %(c)s clean · %(n)s not checked', i=check_counts.issue, c=check_counts.clean, n=check_counts.not_checked) }}</span></h3>
+    <ul class="check-list">
+      {% for c in checks %}
+      <li class="ck {{ c.status }}"><span class="ck-dot" aria-hidden="true"></span>
+        <span class="ck-status">{{ {'issue': _('Issue'), 'clean': _('Clean'), 'not_checked': _('Not checked')}[c.status] }}</span>
+        {{ check_text(c) }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% if cert_rows %}
+  <details class="cert-table" id="certs" {{ 'open' if cert_rows | selectattr('status', 'in', ['expired', 'name_mismatch', 'untrusted', 'expiring']) | list }}>
+    <summary class="sub">{{ _('Certificates by host') }}
+      <span class="muted small">{{ _('%(n)s hosts checked one by one on %(date)s', n=cert_rows | length, date=cert_checked_at) }}</span></summary>
+    <div class="table-wrap">
+    <table class="vtable ctable">
+      <thead><tr><th>{{ _('Host') }}</th><th>{{ _('Status') }}</th><th>{{ _('Certificate for') }}</th><th>{{ _('Issuer') }}</th>
+        <th>{{ _('Serial number') }}</th><th>{{ _('Valid until') }}</th><th>SHA-256</th></tr></thead>
+      <tbody>
+      {% for r in cert_rows %}{% set c = r.cert or {} %}
+        <tr class="cs-{{ r.status }}">
+          <td class="mono">{{ r.host }}{% if r.ip %}<div class="muted small">{{ r.ip }}</div>{% endif %}</td>
+          <td><span class="cstat {{ r.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS')}[r.status] }}</span>
+            {% if r.error and r.status != 'no_https' %}<div class="muted small">{{ r.error }}</div>{% endif %}</td>
+          <td class="small">{{ c.subject or '-' }}{% if c.names and c.names | length > 1 %}<div class="muted small">+{{ c.names | length - 1 }} {{ _('other names') }}</div>{% endif %}</td>
+          <td class="small">{{ c.issuer or '-' }}</td>
+          <td class="mono small">{{ c.serial or '-' }}</td>
+          <td class="small">{% if c.valid_to %}{{ c.valid_to | fdate }}{% if c.days_left is defined and c.days_left is not none %}<div class="muted small">{{ _('%(n)s days', n=c.days_left) }}</div>{% endif %}{% else %}-{% endif %}</td>
+          <td class="mono small">{% if c.sha256 %}<a href="{{ c.crtsh }}" target="_blank" rel="noopener" title="{{ c.sha256 }}">{{ c.sha256[:16] }}…</a>{% else %}-{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="muted small">{{ _('Each certificate was read directly from the host on port 443, like a browser. The fingerprint links to its public record on crt.sh so anyone can verify it.') }}</p>
+  </details>
+  {% endif %}
+
   <div class="seg" role="tablist">
     <button class="on" data-pane="technical">{{ _('Technical') }}</button>
+    <button data-pane="scenarios">{{ _('What could happen') }}</button>
     <button data-pane="executive">{{ _('Executive summary') }}</button>
     <button data-pane="procurement">{{ _('Procurement') }}</button>
     <button data-pane="remediation">{{ _('Remediation') }}</button>
   </div>
 
   <div class="pane on" id="technical">
-    <h3 class="sub">{{ _('For security engineers') }}</h3>
-    <ul class="report-list">{% for p in v.reports.technical %}<li>{{ p }}</li>{% endfor %}</ul>
+    <h3 class="sub">{{ _('For security engineers') }} {{ source_badge('technical') }}</h3>
+    {% for c in cards %}
+    <article class="fcard sev-{{ c.severity }}">
+      <header>
+        <span class="sev {{ c.severity }}">{{ {'critical': _('Critical'), 'high': _('High'), 'medium': _('Medium')}[c.severity] }}</span>
+        <h4>{{ label(c.title) }}</h4>
+        <a class="cite" href="#ev-{{ c.id }}">{{ c.id }}</a>
+      </header>
+      <dl class="fgrid">
+        <dt>{{ _('What is wrong') }}</dt>
+        <dd>
+          {% for e in c.explanations %}<p>{{ e.text }} {{ cites(e.cites) }}</p>{% endfor %}
+          {% if not c.explanations %}<p>{{ label(c.why) }}</p>{% endif %}
+        </dd>
+        <dt>{{ _('Evidence') }}</dt>
+        <dd><ul class="fev">{% for f in c.facts %}<li>{{ f.text }} {{ cites([f.id]) }}</li>{% else %}<li class="muted">{{ _('See the linked fix for the affected items.') }}</li>{% endfor %}</ul></dd>
+        <dt>{{ _('Attack technique') }}</dt>
+        <dd class="attack">{% for a in c.attack %}<a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.id }} {{ a.name }}</a>{% endfor %}
+          <span class="muted small">MITRE ATT&amp;CK</span></dd>
+        <dt>{{ _('Exposure') }}</dt>
+        <dd class="exposure">{{ label(c.impact) }}</dd>
+        <dt>{{ _('Remediation') }}</dt>
+        <dd><ol class="fsteps">{% for s in c.steps %}<li>{{ label(s) }}</li>{% endfor %}</ol>
+          <p class="fmeta"><span><em>{{ _('Who') }}</em> {{ label(fix_labels_all.owner[c.owner]) }}</span>
+            <span><em>{{ _('Effort') }}</em> {{ label(fix_labels_all.effort[c.effort]) }}</span>
+            <span><em>{{ _('Verify') }}</em> {{ label(fix_labels_all.verify[c.verify]) }}</span></p></dd>
+      </dl>
+    </article>
+    {% else %}
+    <p class="muted">{{ _('No medium or high severity findings in this scan.') }}</p>
+    {% endfor %}
+  </div>
+
+  <div class="pane" id="scenarios">
+    <h3 class="sub">{{ _('Attack scenarios') }} {{ source_badge('scenarios') }}</h3>
+    <div class="scenario-list">{% for p in report.sections.get('scenarios', []) %}<div class="scenario"><span>{{ loop.index }}</span><p>{{ p.text }} {{ cites(p.cites) }}</p></div>{% endfor %}</div>
   </div>
 
   <div class="pane" id="executive">
-    <h3 class="sub">{{ _('For the board and leadership') }}</h3>
-    <p class="exec">{{ v.reports.executive }}</p>
+    <h3 class="sub">{{ _('For the board and leadership') }} {{ source_badge('executive') }}</h3>
+    <p class="exec">{% for p in report.sections.executive %}{{ p.text }} {{ cites(p.cites) }} {% endfor %}</p>
     <div class="exec-kpis">
       <div><span>{{ _('Business risk') }}</span><b class="t-{{ v.level }}">{{ v.overall }}/100</b></div>
       <div><span>{{ _('Trend') }}</span><b>{% if v.delta > 0 %}{{ _('Worsening') }}{% elif v.delta < 0 %}{{ _('Improving') }}{% else %}{{ _('Stable') }}{% endif %}</b></div>
@@ -42,15 +140,70 @@
   </div>
 
   <div class="pane" id="procurement">
-    <h3 class="sub">{{ _('Questions to ask the vendor') }}</h3>
-    <ol class="report-list q">{% for q in v.reports.procurement %}<li>{{ q }}</li>{% endfor %}</ol>
+    <h3 class="sub">{{ _('Questions to ask the vendor') }} {{ source_badge('procurement') }}</h3>
+    <ol class="report-list q">{% for q in report.sections.procurement %}<li>{{ q.text }} {{ cites(q.cites) }}</li>{% endfor %}</ol>
   </div>
 
   <div class="pane" id="remediation">
-    <h3 class="sub">{{ _('Priority actions') }}</h3>
-    <ol class="steps-list">{% for r in v.reports.remediation %}<li><span>{{ loop.index }}</span>{{ r }}</li>{% endfor %}</ol>
+    <h3 class="sub">{{ _('Priority actions') }} {{ source_badge('remediation') }}</h3>
+    <ol class="steps-list">{% for r in report.sections.remediation %}<li><span>{{ loop.index }}</span><div>{{ r.text }} {{ cites(r.cites) }}</div></li>{% endfor %}</ol>
   </div>
+</section>
+
+
+<section class="panel" id="logins">
+  <h2 class="panel-title">{{ _('Stolen logins: evidence') }}</h2>
+  {% if creds_ev.queried_at %}
+  <dl class="kv">
+    <dt>{{ _('Source') }}</dt><dd>Hudson Rock ({{ _('infostealer intelligence') }})</dd>
+    <dt>{{ _('Checked on') }}</dt><dd>{{ creds_ev.queried_at }}</dd>
+    <dt>{{ _('Result') }}</dt><dd>{{ _('%(s)s staff and %(u)s customer logins for this domain', s=creds_ev.employees, u=creds_ev.users) }}</dd>
+    {% if creds_ev.employee_login_hosts %}<dt>{{ _('Staff logins used on') }}</dt><dd>{% for h in creds_ev.employee_login_hosts %}<span class="mono">{{ h.host }}</span> ({{ h.count }}){{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
+    {% if creds_ev.user_login_hosts %}<dt>{{ _('Customer logins used on') }}</dt><dd>{% for h in creds_ev.user_login_hosts %}<span class="mono">{{ h.host }}</span> ({{ h.count }}){{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
+    <dt>{{ _('Answer fingerprint') }}</dt><dd class="mono small">SHA-256 {{ creds_ev.snapshot_sha256 }}</dd>
+    <dt>{{ _('Verify yourself') }}</dt><dd><a href="{{ creds_ev.verify_url }}" target="_blank" rel="noopener">{{ creds_ev.verify_url }}</a></dd>
+  </dl>
+  <p class="muted small">{{ _('This is an exposure indicator: it shows that computers of people using these logins were infected by infostealer malware. It does not prove that the vendor\'s own systems were breached. The source gives no names, and none are collected.') }}</p>
+  {% else %}
+  <p class="muted">{{ _('No evidence details stored for this scan. Run a new scan to record the source, time and fingerprint.') }}</p>
   {% endif %}
+
+  {% if not demo %}
+  <h3 class="sub">{{ _('Check specific accounts (authorised people only)') }}</h3>
+  <p class="muted small">{{ _('For the vendor\'s security team, or for your own company: enter staff email addresses of this domain (up to 20). For each one you get whether it appears in infostealer data and, when the source gives them, the infection date, operating system and malware family. Addresses are stored masked; no passwords are shown or kept.') }}</p>
+  <form method="post" action="{{ url_for('logins_verify', vid=v.id) }}" class="approval-form" id="logins-form">
+    <div class="form-grid">
+      <label class="wide">{{ _('Email addresses, one per line') }}<textarea name="emails" rows="4" placeholder="name@{{ v.domain }}"></textarea></label>
+      <label>{{ _('Your name') }}<input type="text" name="checked_by" maxlength="120"></label>
+      <label class="inline-check" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="authorised" value="1"> {{ _('I am authorised to check these addresses') }}</label>
+    </div>
+    <button class="btn ghost" type="submit">{{ _('Check accounts') }}</button>
+  </form>
+  {% endif %}
+
+  {% if login_check %}
+  <h3 class="sub">{{ _('Last account check: %(date)s', date=login_check.checked_at) }}{% if login_check.checked_by %} · {{ login_check.checked_by }}{% endif %}</h3>
+  <table class="vtable">
+    <thead><tr><th>{{ _('Account') }}</th><th>{{ _('Result') }}</th><th>{{ _('Details from the source') }}</th></tr></thead>
+    <tbody>{% for r in login_check.results %}
+      <tr><td class="mono">{{ r.email }}</td>
+        <td>{% if r.status == 'found' %}<span class="cstat expired">{{ _('Found') }}</span>{% elif r.status == 'not_found' %}<span class="cstat valid">{{ _('Not found') }}</span>{% else %}<span class="cstat no_https">{{ _('Error') }}</span>{% endif %}</td>
+        <td class="small">{% for i in r.infections %}<div>{% for k, val in i.items() %}{{ {'date_compromised': _('Infected on'), 'operating_system': _('System'), 'stealer_family': _('Malware'), 'antiviruses': _('Antivirus'), 'date_uploaded': _('Published on')}.get(k, k) }}: {{ val }}{{ ' · ' if not loop.last }}{% endfor %}</div>{% else %}{{ r.message or ('-' if r.status != 'found' else _('No further details given by the source.')) }}{% endfor %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% endif %}
+</section>
+
+<section class="panel" id="evidence">
+  <details>
+    <summary class="panel-title">{{ _('Evidence used (%(n)s facts, %(f)s fixes)', n=report.pack.facts | length, f=report.pack.fixes | length) }}</summary>
+    <p class="muted small">{{ _('This is everything the AI was allowed to see. It comes from the latest scan and the built-in fixes.') }}</p>
+    <dl class="ev-list">
+      {% for f in report.pack.facts + report.pack.fixes %}
+      <dt id="ev-{{ f.id }}">{{ f.id }}</dt><dd>{{ f.text }}</dd>
+      {% endfor %}
+    </dl>
+  </details>
 </section>
 {% endblock %}
 
@@ -62,6 +215,14 @@
       b.classList.add('on');
       document.getElementById(b.dataset.pane).classList.add('on');
     });
+  });
+  document.querySelectorAll('a.cite').forEach(function (a) {
+    a.addEventListener('click', function () { var d = document.querySelector('#evidence details'); if (d) d.open = true; });
+  });
+  var gen = document.getElementById('gen-form');
+  if (gen) gen.addEventListener('submit', function () {
+    var b = gen.querySelector('button'); b.disabled = true;
+    b.textContent = {{ _('Writing and checking… this can take a minute') | tojson }};
   });
 </script>
 {% endblock %}

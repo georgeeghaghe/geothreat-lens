@@ -19,7 +19,10 @@ Run on its own:  python -m collectors.infostealers example.com
 """
 
 import sys
-from datetime import date, datetime
+import hashlib
+import json
+import time
+from datetime import date, datetime, timezone
 from urllib.parse import urlparse
 
 import requests
@@ -149,6 +152,11 @@ def collect(domain, session=None, today=None):
             resp.raise_for_status()
             data = resp.json() or {}
         s = summarise(data, domain)
+        # Evidence anyone can re-check: when we asked, a fingerprint of the exact answer, and where to verify
+        s["queried_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        body = resp.content if isinstance(getattr(resp, "content", None), bytes) else json.dumps(data, sort_keys=True).encode()
+        s["snapshot_sha256"] = hashlib.sha256(body).hexdigest()
+        s["verify_url"] = f"https://www.hudsonrock.com/search?domain={domain}"
         return result("hudsonrock", "credentials", score(s, today), describe(s), s)
     except ValueError as e:
         return result("hudsonrock", "credentials", error=str(e))
@@ -157,7 +165,74 @@ def collect(domain, session=None, today=None):
 
 
 if __name__ == "__main__":
-    import json
-
     target = sys.argv[1] if len(sys.argv) > 1 else "esaip.org"
     print(json.dumps(collect(target), indent=2))
+
+
+# ---------------------------------------------------------------- per-account check (authorised users only)
+
+EMAIL_API = "https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-email"
+MAX_EMAILS = 20
+KEEP = ("date_compromised", "operating_system", "stealer_family", "antiviruses", "date_uploaded")
+
+
+def mask_email(email):
+    local, _, dom = email.partition("@")
+    return (local[:1] + "***@" + dom) if local else "***@" + dom
+
+
+def _infections(data):
+    """Pull per-infection records from the free answer, keeping only non-identifying fields."""
+    items = []
+    for key in ("stealers", "data", "results"):
+        if isinstance(data.get(key), list):
+            items = data[key]
+            break
+    out = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        rec = {}
+        for k in KEEP:
+            v = it.get(k)
+            if v in (None, "", []):
+                continue
+            if k.startswith("date"):
+                v = _day(v)
+            elif isinstance(v, list):
+                v = ", ".join(str(x) for x in v[:4])
+            rec[k] = str(v)[:80]
+        if rec:
+            out.append(rec)
+    return out
+
+
+def check_emails(emails, domain, session=None, pause=0.6):
+    """Check staff emails of the vendor's own domain. Returns masked results; never stores full emails."""
+    http = session or requests.Session()
+    domain = normalise_domain(domain)
+    results = []
+    for email in emails[:MAX_EMAILS]:
+        email = email.strip().lower()
+        row = {"email": mask_email(email), "status": "error", "infections": [], "message": ""}
+        dom = email.rpartition("@")[2]
+        if "@" not in email or not (dom == domain or dom.endswith("." + domain)):
+            row["message"] = "not an address of this vendor's domain, skipped"
+            results.append(row)
+            continue
+        try:
+            resp = http.get(EMAIL_API, params={"email": email}, headers={"User-Agent": "GeoThreatLens-OSINT"},
+                            timeout=TIMEOUT)
+            data = resp.json() if getattr(resp, "content", b"x") else {}
+            infections = _infections(data if isinstance(data, dict) else {})
+            row["infections"] = infections
+            row["status"] = "found" if infections or (isinstance(data, dict) and data.get("stealers")) else "not_found"
+            row["message"] = str((data or {}).get("message") or "")[:160] if isinstance(data, dict) else ""
+            body = resp.content if isinstance(getattr(resp, "content", None), bytes) else json.dumps(data, sort_keys=True).encode()
+            row["snapshot_sha256"] = hashlib.sha256(body).hexdigest()
+        except (requests.RequestException, ValueError) as e:
+            row["message"] = f"lookup failed: {str(e)[:100]}"
+        row["checked_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        results.append(row)
+        time.sleep(pause)
+    return results

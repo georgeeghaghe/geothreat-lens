@@ -11,15 +11,15 @@ Runs in a background thread so the web page never freezes.
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from collectors import hibp, infostealers, nvd, shodan, ssllabs, subdomains
+from collectors import certs, hibp, infostealers, nvd, shodan, ssllabs, subdomains
 from db import repository as repo
 
 # Order shown on the progress page. crtsh -> shodan -> nvd run as a chain;
 # the others run in parallel with it.
-SOURCES = ["crtsh", "shodan", "nvd", "hibp", "hudsonrock", "ssllabs"]
+SOURCES = ["crtsh", "certs", "shodan", "nvd", "hibp", "hudsonrock", "ssllabs"]
 
 
-DIMENSION_OF = {"crtsh": "surface", "shodan": "ports", "nvd": "cves", "hibp": "breach",
+DIMENSION_OF = {"crtsh": "surface", "certs": "certs", "shodan": "ports", "nvd": "cves", "hibp": "breach",
                 "hudsonrock": "credentials", "ssllabs": "tls"}
 
 
@@ -30,7 +30,7 @@ def _crashed(source, error):
 
 def _run(db_path, scan_id, domain, settings):
     try:
-        with ThreadPoolExecutor(max_workers=6) as pool:
+        with ThreadPoolExecutor(max_workers=7) as pool:
             surface_job = pool.submit(subdomains.collect, domain)
 
             def shodan_after_surface():
@@ -39,6 +39,12 @@ def _run(db_path, scan_id, domain, settings):
                 return shodan.collect(domain, surface_hosts=(found.get("raw") or {}).get("hosts"))
 
             shodan_job = pool.submit(shodan_after_surface)
+
+            def certs_after_surface():
+                # The exact certificate each live subdomain presents
+                found = surface_job.result()
+                return certs.collect(domain, surface_hosts=(found.get("raw") or {}).get("hosts"))
+
 
             def nvd_after_shodan():
                 # NVD enriches the CVE IDs that Shodan found, so it waits for Shodan
@@ -49,6 +55,7 @@ def _run(db_path, scan_id, domain, settings):
             futures = {
                 surface_job: "crtsh",
                 shodan_job: "shodan",
+                pool.submit(certs_after_surface): "certs",
                 pool.submit(nvd_after_shodan): "nvd",
                 pool.submit(hibp.collect, domain, settings["HIBP_USER_AGENT"]): "hibp",
                 pool.submit(infostealers.collect, domain): "hudsonrock",

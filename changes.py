@@ -81,19 +81,30 @@ def extract(dims):
             add(_f("stolen-host", f"{who}|{item['host']}", f"Stolen {who} logins used on {item['host']}",
                    value=item.get("count"), severity="medium", host=item["host"]))
 
+    certs = (dims.get("certs") or {}).get("evidence") or {}
+    names = {"expired": "expired", "name_mismatch": "issued for a different name", "untrusted": "not trusted",
+             "expiring": "expires soon"}
+    for r in certs.get("hosts") or []:
+        if r.get("status") in names:
+            c = r.get("cert") or {}
+            sev = "medium" if r["status"] == "expiring" else "high"
+            add(_f("cert-host", r["host"], f"Certificate on {r['host']} {names[r['status']]} "
+                                           f"(serial {c.get('serial')}, valid to {c.get('valid_to')})",
+                   value=r["status"], severity=sev, host=r["host"]))
+
     surface = (dims.get("surface") or {}).get("evidence") or {}
     for h in surface.get("hosts") or []:
         sev = "medium" if h.get("sensitive") else "info"
         tag = f" [{', '.join(h['sensitive'])}]" if h.get("sensitive") else ""
         add(_f("host", h["host"], f"Live host {h['host']}{tag}", severity=sev, host=h["host"]))
-        if h.get("cert_expired"):
+        if h.get("cert_expired") and not certs.get("hosts"):   # the live check is more exact when present
             add(_f("cert-expired", h["host"], f"Expired certificate on {h['host']}", severity="medium", host=h["host"]))
     return out
 
 
 # Which dimension produced each kind, to know whether its source ran in both scans
 KIND_SOURCE = {"port": "ports", "cve": "cves", "tls": "tls", "cert-untrusted": "tls", "breach": "breach",
-               "stolen": "credentials", "stolen-host": "credentials", "host": "surface", "cert-expired": "surface"}
+               "stolen": "credentials", "stolen-host": "credentials", "host": "surface", "cert-expired": "surface", "cert-host": "certs"}
 
 
 def ran(dims):
@@ -102,7 +113,7 @@ def ran(dims):
     for key, d in dims.items():
         if not d or d.get("error"):
             continue
-        if d.get("score") is not None or key == "surface":
+        if d.get("score") is not None or key in ("surface", "certs"):
             ok.add(key)
     return ok
 

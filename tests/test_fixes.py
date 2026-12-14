@@ -78,7 +78,7 @@ class FixTests(unittest.TestCase):
     def test_every_fix_is_complete(self):
         for key, f in fixes.FIXES.items():
             with self.subTest(fix=key):
-                self.assertTrue(f["title"] and f["why"] and len(f["steps"]) >= 2)
+                self.assertTrue(f["title"] and f["why"] and f["impact"] and len(f["steps"]) >= 2)
                 self.assertIn(f["effort"], fixes.EFFORT_LABELS)
                 self.assertIn(f["owner"], fixes.OWNER_LABELS)
                 self.assertIn(f["verify"], fixes.VERIFY_LABELS)

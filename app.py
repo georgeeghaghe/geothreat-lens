@@ -18,13 +18,15 @@ from flask_babel import Babel, format_date, get_locale, ngettext, gettext as _
 
 import i18n
 import approvals
-from ai import providers as ai_providers, settings as ai_settings
+from ai import evidence as ai_evidence, providers as ai_providers, reports as ai_reports, settings as ai_settings
 import changes
+import logins
+import checks
 import fixes
 import sample_data
 import scanner
 import scoring
-from collectors import breach_watch, hibp
+from collectors import breach_watch, hibp, infostealers
 from collectors.common import normalise_domain
 from config import Config
 from db import repository as repo
@@ -57,6 +59,8 @@ def create_app():
     with repo.connect(db_path) as conn:
         repo.rescore_all(conn)          # keeps old scans comparable when the scoring method changes
         approvals.ensure_tables(conn)
+        ai_reports.ensure_tables(conn)
+        logins.ensure_tables(conn)
     breach_watch.refresh_in_background(db_path, user_agent)
 
     # ---------- template helpers ----------
@@ -113,6 +117,13 @@ def create_app():
         """ISO date -> age band key: recent, mid, older, history, unknown."""
         return hibp.age_band(value)[0]
 
+    def check_text(c):
+        """Translate a check result with its parameters."""
+        params = dict(c.get("params") or {})
+        if "date" in params:
+            params["date"] = fdate(params["date"])
+        return i18n.label(c["text"]) % params if params else i18n.label(c["text"])
+
     def reason_text(r):
         """Translate an approval review reason with its parameters."""
         params = dict(r.get("params") or {})
@@ -156,6 +167,7 @@ def create_app():
                                "access": approvals.ACCESS_LEVELS},
             "asset_version": asset_version,
             "reason_text": reason_text,
+            "check_text": check_text,
             "dimensions": scoring.DIMENSIONS,
             "weights": scoring.WEIGHTS,
             "risk_level": scoring.risk_level,
@@ -270,7 +282,91 @@ def create_app():
     # ---------- Layer 3: AI narrative ----------
     @app.route("/vendors/<int:vid>/reports")
     def vendor_reports(vid):
-        return render_template("vendor_reports.html", v=load_vendor(vid), tab="reports", active="vendors")
+        v = load_vendor(vid)
+        pack, cards, scan_id = report_inputs(v)
+        lang = str(get_locale())
+        stored = None
+        if not using_sample():
+            with repo.connect(db_path) as conn:
+                stored = ai_reports.latest(conn, vid, scan_id, lang)
+                ai_info = ai_settings.public(conn)
+                cfg = ai_settings.load(conn)
+        else:
+            ai_info, cfg = None, {}
+        builtin = ai_reports.builtin(pack, cards, v, _)
+        report = stored or {"sections": builtin, "sources": {s: "builtin" for s in ai_reports.SECTIONS},
+                            "stats": None, "pack": pack, "problems": [], "provider": None}
+        ready = bool(cfg.get("model")) and (not ai_providers.PROVIDERS[cfg["provider"]]["needs_key"] or cfg.get("api_key")) \
+            if cfg else False
+        dims_now = latest_dims(v) or {}
+        check_list = checks.run(dims_now)
+        cert_ev = (dims_now.get("certs") or {}).get("evidence") or {}
+        login_check = None
+        if not using_sample():
+            with repo.connect(db_path) as conn:
+                login_check = logins.latest(conn, vid)
+        return render_template("vendor_reports.html", v=v, tab="reports", active="vendors", report=report,
+                               checks=check_list, check_counts=checks.counts(check_list),
+                               cert_rows=sorted(cert_ev.get("hosts") or [], key=lambda r: (
+                                   ["expired", "name_mismatch", "untrusted", "expiring", "valid", "no_https"].index(r["status"])
+                                   if r["status"] in ["expired", "name_mismatch", "untrusted", "expiring", "valid", "no_https"] else 9,
+                                   r["host"])),
+                               cert_checked_at=cert_ev.get("checked_at"), login_check=login_check,
+                               creds_ev=(dims_now.get("credentials") or {}).get("evidence") or {},
+                               cards=ai_reports.finding_cards(report["pack"], cards, report),
+                               fix_labels_all={"effort": fixes.EFFORT_LABELS, "owner": fixes.OWNER_LABELS,
+                                               "verify": fixes.VERIFY_LABELS},
+                               evidence_index=ai_evidence.by_id(report["pack"]), ai_cfg=cfg, ai_ready=ready,
+                               ai_info=ai_info, demo=using_sample(), error=request.args.get("error"))
+
+    def report_inputs(v):
+        """Evidence pack, fix cards and scan id for this vendor's latest scan."""
+        dims = latest_dims(v)
+        cards = fixes.recommend(dims)
+        state = approval_state(v)[0]
+        scan_id = None
+        if not using_sample():
+            with repo.connect(db_path) as conn:
+                scans = repo.list_scans(conn, v["id"])
+                scan_id = scans[-1]["id"] if scans else None
+        login_check = None
+        if not using_sample():
+            with repo.connect(db_path) as conn:
+                login_check = logins.latest(conn, v["id"])
+        return ai_evidence.build(v, dims, cards, state, login_check), cards, scan_id
+
+    @app.route("/vendors/<int:vid>/logins/verify", methods=["POST"])
+    def logins_verify(vid):
+        """Per-account stolen-login check, for people authorised to check these addresses."""
+        if using_sample():
+            abort(403)
+        v = load_vendor(vid)
+        if request.form.get("authorised") != "1":
+            return redirect(url_for("vendor_reports", vid=vid, error="Tick the box to confirm you are authorised.") + "#logins")
+        import re as _re
+        emails = [e for e in _re.split(r"[\s,;]+", request.form.get("emails", "")) if e][:infostealers.MAX_EMAILS]
+        if not emails:
+            return redirect(url_for("vendor_reports", vid=vid) + "#logins")
+        results = infostealers.check_emails(emails, v["domain"])
+        with repo.connect(db_path) as conn:
+            logins.save(conn, vid, results, request.form.get("checked_by", "").strip()[:120] or None)
+        return redirect(url_for("vendor_reports", vid=vid) + "#logins")
+
+    @app.route("/vendors/<int:vid>/reports/generate", methods=["POST"])
+    def reports_generate(vid):
+        if using_sample():
+            abort(403)
+        v = load_vendor(vid)
+        pack, cards, scan_id = report_inputs(v)
+        with repo.connect(db_path) as conn:
+            cfg = ai_settings.load(conn)
+        result = ai_reports.generate(cfg, pack, cards, v, str(get_locale()), _)
+        if result["error"] and all(src == "builtin" for src in result["sources"].values()):
+            from urllib.parse import quote
+            return redirect(url_for("vendor_reports", vid=vid) + "?error=" + quote(result["error"][:200]))
+        with repo.connect(db_path) as conn:
+            ai_reports.save(conn, vid, scan_id, result)
+        return redirect(url_for("vendor_reports", vid=vid))
 
     # ---------- Decide: conditional vendor approval ----------
     def approval_state(v):
