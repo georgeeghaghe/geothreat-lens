@@ -282,15 +282,38 @@ def create_app():
     # ---------- Layer 3: AI narrative ----------
     @app.route("/vendors/<int:vid>/reports")
     def vendor_reports(vid):
+        ctx = report_context(vid)
+        return render_template("vendor_reports.html", tab="reports", active="vendors",
+                               error=request.args.get("error"), **ctx)
+
+    AUDIENCES = ("executive", "technical", "procurement")
+
+    @app.route("/vendors/<int:vid>/report/print")
+    def report_print_default(vid):
+        return redirect(url_for("report_print", vid=vid, audience="executive"))
+
+    @app.route("/vendors/<int:vid>/report/<audience>/print")
+    def report_print(vid, audience):
+        """One report per audience, as a printable page: Print, then Save as PDF."""
+        if audience not in AUDIENCES:
+            abort(404)
+        ctx = report_context(vid)
+        return render_template("report_print.html", audience=audience,
+                               generated=datetime.now().strftime("%Y-%m-%d %H:%M"),
+                               approval=approval_state(ctx["v"])[0], **ctx)
+
+    def report_context(vid):
+        """Everything the Reports tab and the PDF report show, from the latest scan."""
         v = load_vendor(vid)
         pack, cards, scan_id = report_inputs(v)
         lang = str(get_locale())
-        stored = None
+        stored, login_check = None, None
         if not using_sample():
             with repo.connect(db_path) as conn:
                 stored = ai_reports.latest(conn, vid, scan_id, lang)
                 ai_info = ai_settings.public(conn)
                 cfg = ai_settings.load(conn)
+                login_check = logins.latest(conn, vid)
         else:
             ai_info, cfg = None, {}
         builtin = ai_reports.builtin(pack, cards, v, _)
@@ -299,25 +322,23 @@ def create_app():
         ready = bool(cfg.get("model")) and (not ai_providers.PROVIDERS[cfg["provider"]]["needs_key"] or cfg.get("api_key")) \
             if cfg else False
         dims_now = latest_dims(v) or {}
-        check_list = checks.run(dims_now)
+        check_list = sorted([c for c in checks.run(dims_now) if c["status"] != "not_checked"],   # only what was checked
+                            key=lambda c: c["status"] != "issue")                          # issues first
         cert_ev = (dims_now.get("certs") or {}).get("evidence") or {}
-        login_check = None
-        if not using_sample():
-            with repo.connect(db_path) as conn:
-                login_check = logins.latest(conn, vid)
-        return render_template("vendor_reports.html", v=v, tab="reports", active="vendors", report=report,
-                               checks=check_list, check_counts=checks.counts(check_list),
-                               cert_rows=sorted(cert_ev.get("hosts") or [], key=lambda r: (
-                                   ["expired", "name_mismatch", "untrusted", "expiring", "valid", "no_https"].index(r["status"])
-                                   if r["status"] in ["expired", "name_mismatch", "untrusted", "expiring", "valid", "no_https"] else 9,
-                                   r["host"])),
-                               cert_checked_at=cert_ev.get("checked_at"), login_check=login_check,
-                               creds_ev=(dims_now.get("credentials") or {}).get("evidence") or {},
-                               cards=ai_reports.finding_cards(report["pack"], cards, report),
-                               fix_labels_all={"effort": fixes.EFFORT_LABELS, "owner": fixes.OWNER_LABELS,
-                                               "verify": fixes.VERIFY_LABELS},
-                               evidence_index=ai_evidence.by_id(report["pack"]), ai_cfg=cfg, ai_ready=ready,
-                               ai_info=ai_info, demo=using_sample(), error=request.args.get("error"))
+        order = ["expired", "name_mismatch", "untrusted", "expiring", "valid", "no_https"]
+        finding_cards = ai_reports.finding_cards(report["pack"], cards, report)
+        return {
+            "v": v, "report": report, "checks": check_list, "check_counts": checks.counts(check_list),
+            "summary": checks.summary(check_list, finding_cards),
+            "cert_rows": sorted(cert_ev.get("hosts") or [],
+                                key=lambda r: (order.index(r["status"]) if r["status"] in order else 9, r["host"])),
+            "cert_checked_at": cert_ev.get("checked_at"), "login_check": login_check,
+            "creds_ev": (dims_now.get("credentials") or {}).get("evidence") or {},
+            "cards": finding_cards,
+            "fix_labels_all": {"effort": fixes.EFFORT_LABELS, "owner": fixes.OWNER_LABELS, "verify": fixes.VERIFY_LABELS},
+            "evidence_index": ai_evidence.by_id(report["pack"]), "ai_cfg": cfg, "ai_ready": ready,
+            "ai_info": ai_info, "demo": using_sample(),
+        }
 
     def report_inputs(v):
         """Evidence pack, fix cards and scan id for this vendor's latest scan."""

@@ -42,9 +42,19 @@
     {% endif %}
   </div>
 
+  <div class="verdict-line">
+    <b>{% if summary.issues %}{{ ngettext('%(num)d issue needs action', '%(num)d issues need action', summary.issues) }}{% else %}{{ _('No issues found') }}{% endif %}</b>
+    <span>({{ _('%(c)s critical, %(h)s high, %(m)s medium', c=summary.critical, h=summary.high, m=summary.medium) }}) ·
+      {{ _('%(n)s checks clean', n=summary.clean) }}</span>
+    <span class="pdf-links">{{ _('PDF') }}:
+      <a href="{{ url_for('report_print', vid=v.id, audience='executive') }}" target="_blank" rel="noopener">{{ _('Executive') }}</a> ·
+      <a href="{{ url_for('report_print', vid=v.id, audience='technical') }}" target="_blank" rel="noopener">{{ _('Technical') }}</a> ·
+      <a href="{{ url_for('report_print', vid=v.id, audience='procurement') }}" target="_blank" rel="noopener">{{ _('Procurement') }}</a></span>
+  </div>
+
   <div class="checked" id="checked">
     <h3 class="sub">{{ _('What we checked') }}
-      <span class="muted small">{{ _('%(i)s issues · %(c)s clean · %(n)s not checked', i=check_counts.issue, c=check_counts.clean, n=check_counts.not_checked) }}</span></h3>
+      <span class="muted small">{{ _('%(i)s issues · %(c)s clean', i=check_counts.issue, c=check_counts.clean) }}</span></h3>
     <ul class="check-list">
       {% for c in checks %}
       <li class="ck {{ c.status }}"><span class="ck-dot" aria-hidden="true"></span>

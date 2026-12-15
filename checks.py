@@ -187,3 +187,14 @@ def _rest(dims, today, out, add):
 
 def counts(results):
     return {s: sum(1 for r in results if r["status"] == s) for s in ("issue", "clean", "not_checked")}
+
+
+def summary(results, cards=None):
+    """One-line verdict for the top of a report: how many issues need action, and the worst ones."""
+    c = counts(results)
+    sev = {"critical": 0, "high": 0, "medium": 0}
+    for card in cards or []:
+        sev[card["severity"]] = sev.get(card["severity"], 0) + 1
+    return {"issues": c["issue"], "clean": c["clean"], "not_checked": c["not_checked"],
+            "critical": sev["critical"], "high": sev["high"], "medium": sev["medium"],
+            "top": [r for r in results if r["status"] == "issue"][:4]}

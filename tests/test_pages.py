@@ -67,7 +67,7 @@ class TestEveryPage(unittest.TestCase):
         urls = ["/", "/vendors", "/vendors/99", "/health", "/settings"]
         for vid in (1, 2, 3):
             urls += [f"/vendors/{vid}", f"/vendors/{vid}/reports", f"/vendors/{vid}/monitoring",
-                     f"/vendors/{vid}/prediction", f"/vendors/{vid}/approval", f"/vendors/{vid}/approval/audit", f"/vendors/{vid}/export.json"]
+                     f"/vendors/{vid}/prediction", f"/vendors/{vid}/approval", f"/vendors/{vid}/approval/audit", f"/vendors/{vid}/report/executive/print", f"/vendors/{vid}/report/technical/print", f"/vendors/{vid}/report/procurement/print", f"/vendors/{vid}/export.json"]
         for code in LANGUAGES:
             c = self.app.test_client()
             c.set_cookie(key="lang", value=code)

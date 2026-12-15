@@ -147,6 +147,27 @@ class VerifyRouteTests(unittest.TestCase):
         self.assertIn("BB12", page)
         self.assertIn("Wrong name", page)
 
+    def test_each_audience_gets_its_own_report(self):
+        get = lambda a: self.c.get(f"/vendors/{self.vid}/report/{a}/print").get_data(as_text=True)
+        exe, tech, proc = get("executive"), get("technical"), get("procurement")
+        for page in (exe, tech, proc):
+            for text in ("gtl-watermark", "Created by", "George Eghaghe", "issues need action"):
+                self.assertIn(text, page)
+        self.assertIn("Executive Summary Report", exe)
+        self.assertIn("Technical Report", tech)
+        self.assertIn("Procurement Report", proc)
+        self.assertIn("How the score is built", exe)
+        self.assertIn("Why this matters for compliance", exe)
+        self.assertNotIn("Evidence appendix", exe)
+        self.assertIn("Certificates by host", tech)
+        self.assertIn("BB12", tech)
+        self.assertIn("Evidence appendix", tech)
+        self.assertNotIn("How the score is built", tech)
+        self.assertIn("Requirements before signing or renewing", proc)
+        self.assertIn("Standard security terms", proc)
+        self.assertNotIn("Evidence appendix", proc)
+        self.assertEqual(self.c.get(f"/vendors/{self.vid}/report/everything/print").status_code, 404)
+
     def test_account_check_needs_authorisation(self):
         with patch("collectors.infostealers.check_emails") as chk:
             self.c.post(f"/vendors/{self.vid}/logins/verify", data={"emails": "a@acme.example"})

@@ -16,7 +16,14 @@
     <p class="muted small">{{ _('Last scan %(date)s', date=v.last_scan) }} · {{ ngettext('%(num)d scan on record', '%(num)d scans on record', v.scan_count) }}</p>
   </div>
   <div class="exports">
-    <button class="btn ghost" disabled title="{{ _('PDF report arrives in Phase 3') }}">{{ _('PDF report') }} <em>{{ _('Phase 3') }}</em></button>
+    <details class="pdf-menu">
+      <summary class="btn ghost">{{ _('PDF report') }} ▾</summary>
+      <div class="pdf-list">
+        <a href="{{ url_for('report_print', vid=v.id, audience='executive') }}" target="_blank" rel="noopener"><b>{{ _('Executive Summary Report') }}</b><span>{{ _('For managers and the board') }}</span></a>
+        <a href="{{ url_for('report_print', vid=v.id, audience='technical') }}" target="_blank" rel="noopener"><b>{{ _('Technical Report') }}</b><span>{{ _('For security teams and the vendor\'s IT') }}</span></a>
+        <a href="{{ url_for('report_print', vid=v.id, audience='procurement') }}" target="_blank" rel="noopener"><b>{{ _('Procurement Report') }}</b><span>{{ _('For buyers, legal and vendor managers') }}</span></a>
+      </div>
+    </details>
     <a class="btn ghost" href="{{ url_for('vendor_json', vid=v.id) }}">{{ _('JSON export') }}</a>
   </div>
 </section>

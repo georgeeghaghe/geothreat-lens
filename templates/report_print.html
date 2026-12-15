@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}" dir="{{ text_dir }}" translate="no" class="notranslate">
+<head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="author" content="George Eghaghe">
+  <title>{{ {'executive': _('Executive Summary Report'), 'technical': _('Technical Report'), 'procurement': _('Procurement Report')}[audience] }} · {{ v.domain }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg', v=asset_version()) }}">
+  <style>
+    /* Printable report: light paper layout, separate from the dark app theme */
+    body { font-family: "Segoe UI", system-ui, Arial, sans-serif; color: #1d2430; background: #e9e6df; margin: 0; font-size: 13.5px; line-height: 1.55; }
+    .page { max-width: 880px; margin: 24px auto; background: #fff; padding: 40px 48px; box-shadow: 0 4px 30px rgba(0,0,0,.12); position: relative; z-index: 1; }
+    h1 { font-family: Georgia, serif; font-weight: 400; font-size: 30px; margin: 0; }
+    .titlebar { text-align: center; padding: 6px 0 18px; margin-bottom: 18px; border-bottom: 1px solid #e3ddd0; }
+    .brandline { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #8a6414; }
+    .rtitle { font-size: 34px; margin: 8px 0 4px; color: #1d2430; }
+    .reader { margin: 0; color: #6b7280; font-size: 13px; }
+    .label-sm { margin: 0 0 2px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #6b7280; }
+    .vname { margin: 0; font-family: Georgia, serif; font-size: 24px; }
+    h2 { font-family: Georgia, serif; font-weight: 400; font-size: 20px; margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #d9d4c7; break-after: avoid; }
+    h3 { font-size: 15px; margin: 0; }
+    .head { display: flex; justify-content: space-between; gap: 20px; border-bottom: 3px solid #D4A84B; padding-bottom: 16px; }
+    .muted { color: #6b7280; } .small { font-size: 11.5px; } .mono { font-family: Consolas, ui-monospace, monospace; word-break: break-all; }
+    .score { text-align: right; }
+    .score b { font-family: Georgia, serif; font-size: 40px; font-weight: 400; }
+    .lvl { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .lvl.high { background: #f8e4e1; color: #8f2a22; } .lvl.medium { background: #fbf3e1; color: #8a6414; } .lvl.low { background: #eef3e6; color: #4f6b2e; }
+    .verdict { margin: 18px 0 4px; padding: 14px 18px; border-radius: 10px; background: #faf7f0; border: 1px solid #e6dfcf; }
+    .verdict p { margin: 0; font-size: 15px; } .verdict ul { margin: 8px 0 0; padding-left: 18px; }
+    .checks { list-style: none; padding: 0; margin: 0; }
+    .checks li { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 5px 0; border-bottom: 1px solid #f0ece3; }
+    .st { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+    .st.issue { color: #a3471f; } .st.clean { color: #4f6b2e; } .st.not_checked { color: #8a8f99; }
+    .card { border: 1px solid #e3ddd0; border-left: 4px solid #D4A84B; border-radius: 8px; padding: 12px 16px; margin: 0 0 12px; break-inside: avoid; }
+    .card.critical { border-left-color: #B8342C; } .card.high { border-left-color: #C8643B; }
+    .card header { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .sev { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 2px 8px; border-radius: 5px; color: #fff; background: #9C7A2E; }
+    .sev.critical { background: #B8342C; } .sev.high { background: #C8643B; }
+    dl.f { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; margin: 0; }
+    dl.f dt { color: #6b7280; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+    dl.f dd { margin: 0; } dl.f ul, dl.f ol { margin: 0; padding-left: 18px; }
+    .exp { color: #8f2a22; }
+    .cite { font-size: 10px; color: #8a6414; border: 1px solid #e2cf9e; border-radius: 4px; padding: 0 4px; margin-left: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid #ebe7dd; vertical-align: top; }
+    th { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; font-weight: 600; }
+    .cs { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+    .cs.valid { color: #4f6b2e; border: 1px solid #8FA36B; } .cs.no_https { color: #6b7280; border: 1px solid #ccc; }
+    .cs.expired, .cs.name_mismatch, .cs.untrusted { color: #fff; background: #C8643B; } .cs.expiring { background: #D4A84B; }
+    .scen { border-left: 3px solid #E3A184; padding: 4px 12px; margin: 0 0 10px; break-inside: avoid; }
+    ol.plain { padding-left: 20px; } ol.plain li { margin-bottom: 6px; }
+    .kv { display: grid; grid-template-columns: 170px 1fr; gap: 5px 12px; margin: 0; } .kv dt { color: #6b7280; } .kv dd { margin: 0; }
+    .glance { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .glance div { border: 1px solid #e3ddd0; border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+    .glance span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; }
+    .glance b { display: block; font-family: Georgia, serif; font-weight: 400; font-size: 24px; margin: 2px 0; }
+    .glance b.small-b { font-size: 15px; } .glance em { font-style: normal; font-size: 11.5px; color: #6b7280; }
+    .reasons li { color: #8f2a22; }
+    .ev { display: grid; grid-template-columns: 40px 1fr; gap: 4px 10px; font-size: 10.5px; color: #374151; }
+    .ev dt { font-weight: 700; color: #8a6414; } .ev dd { margin: 0; }
+    .toolbar { max-width: 880px; margin: 18px auto 0; display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+    .toolbar a, .toolbar button { font: inherit; font-size: 14px; padding: 8px 16px; border-radius: 8px; border: 1px solid #b9b3a5; background: #fff; color: #1d2430; cursor: pointer; text-decoration: none; }
+    .toolbar button { background: #D4A84B; border-color: #D4A84B; font-weight: 700; color: #1a1408; }
+    .toolbar span { font-size: 12px; color: #6b7280; margin-right: auto; }
+    footer { margin-top: 30px; font-size: 10.5px; color: #8a8f99; border-top: 1px solid #ebe7dd; padding-top: 10px; }
+    a { color: #8a6414; }
+    @media print {
+      body { background: #fff; } .page { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+      .toolbar { display: none; } a { color: inherit; text-decoration: none; }
+      @page { margin: 15mm 14mm; }
+    }
+  </style>
+</head>
+<body>
+{% include "_watermark.html" %}
+<div class="toolbar">
+  <span>{{ _('Tip: in the print window, tick "Background graphics" to keep the watermark.') }}</span>
+  <a href="{{ url_for('report_print', vid=v.id, audience='executive') }}" {{ 'style=font-weight:700' if audience == 'executive' }}>{{ _('Executive') }}</a>
+  <a href="{{ url_for('report_print', vid=v.id, audience='technical') }}" {{ 'style=font-weight:700' if audience == 'technical' }}>{{ _('Technical') }}</a>
+  <a href="{{ url_for('report_print', vid=v.id, audience='procurement') }}" {{ 'style=font-weight:700' if audience == 'procurement' }}>{{ _('Procurement') }}</a>
+  <button type="button" onclick="window.print()">{{ _('Print or save as PDF') }}</button>
+</div>
+
+<div class="page">
+  {% set titles = {'executive': _('Executive Summary Report'), 'technical': _('Technical Report'), 'procurement': _('Procurement Report')} %}
+  {% set readers = {'executive': _('For managers and the board'), 'technical': _('For security teams and the vendor\'s IT'), 'procurement': _('For buyers, legal and vendor managers')} %}
+  <div class="titlebar">
+    <span class="brandline">GeoThreatLens∞ · {{ _('Vendor risk assessment') }}</span>
+    <h1 class="rtitle">{{ titles[audience] }}</h1>
+    <p class="reader">{{ readers[audience] }}</p>
+  </div>
+  <div class="head">
+    <div>
+      <p class="label-sm">{{ _('Vendor') }}</p>
+      <p class="vname">{{ v.domain }}</p>
+      <p class="muted" style="margin:4px 0 0">{{ label(v.sector) }}{% for c in v.crown_jewels %} · {{ label(c) }}{% endfor %}</p>
+      <p class="small muted" style="margin:4px 0 0">{{ _('Scan of %(date)s · report generated %(gen)s', date=v.last_scan | fdate, gen=generated) }}</p>
+    </div>
+    <div class="score">
+      <p class="label-sm">{{ _('Business risk') }}</p>
+      <b>{{ v.overall }}</b><span class="muted">/100</span><br>
+      <span class="lvl {{ v.level }}">{{ risk_label(v.level) }}</span>
+    </div>
+  </div>
+  {% if demo %}<p class="small muted">{{ _('Sample data: this report uses fictional vendors.') }}</p>{% endif %}
+
+  <div class="verdict">
+    <p><b>{% if summary.issues %}{{ ngettext('%(num)d issue needs action', '%(num)d issues need action', summary.issues) }}{% else %}{{ _('No issues found') }}{% endif %}</b>
+      ({{ _('%(c)s critical, %(h)s high, %(m)s medium', c=summary.critical, h=summary.high, m=summary.medium) }}).
+      {{ _('%(n)s checks clean', n=summary.clean) }}.</p>
+    {% if summary.top %}<ul>{% for c in summary.top %}<li>{{ check_text(c) }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+
+{% macro checks_list() %}
+  <ul class="checks">
+    {% for c in checks %}<li><span class="st {{ c.status }}">{{ {'issue': _('Issue'), 'clean': _('Clean')}.get(c.status, '') }}</span><span>{{ check_text(c) }}</span></li>{% endfor %}
+  </ul>
+{% endmacro %}
+
+{% macro scenarios() %}
+  {% for p in report.sections.get('scenarios', []) %}<div class="scen">{{ p.text }}</div>{% endfor %}
+{% endmacro %}
+
+{% macro decision_block() %}
+  {% if approval and approval.approval %}{% set a = approval.approval %}
+  <dl class="kv">
+    <dt>{{ _('Current decision') }}</dt><dd><b>{{ approval_label(a.decision) }}</b> · {{ status_label(approval.status) }}</dd>
+    <dt>{{ _('Approved use') }}</dt><dd>{{ approval_label(a.data_class) }} · {{ approval_label(a.environment) }} · {{ approval_label(a.access) }}</dd>
+    <dt>{{ _('Decided by') }}</dt><dd>{{ a.decided_by }}, {{ a.decided_at | fdate }}</dd>
+    <dt>{{ _('Reason') }}</dt><dd>{{ a.rationale }}</dd>
+  </dl>
+  {% if approval.conditions %}
+  <table style="margin-top:8px"><thead><tr><th>{{ _('Condition') }}</th><th>{{ _('Due') }}</th><th>{{ _('Status') }}</th></tr></thead>
+    <tbody>{% for c in approval.conditions %}<tr><td>{{ c.text }}</td><td>{{ c.due_date | fdate if c.due_date else '-' }}</td>
+      <td>{{ {'open': _('Open'), 'met': _('Met'), 'waived': _('Waived'), 'overdue': _('Overdue')}[c.state] }}</td></tr>{% endfor %}</tbody></table>
+  {% endif %}
+  {% if approval.reasons %}<ul class="reasons">{% for r in approval.reasons %}<li>{{ reason_text(r) }}</li>{% endfor %}</ul>{% endif %}
+  {% else %}
+  <p>{{ _('No approval decision has been recorded yet for this vendor.') }}</p>
+  {% endif %}
+{% endmacro %}
+
+{% if audience == 'executive' %}
+  <h2>{{ _('Bottom line') }}</h2>
+  {% for p in report.sections.executive %}<p>{{ p.text }}</p>{% endfor %}
+
+  <h2>{{ _('Risk at a glance') }}</h2>
+  <div class="glance">
+    <div><span>{{ _('Business risk') }}</span><b>{{ v.overall }}/100</b><em>{{ risk_label(v.level) }}</em></div>
+    <div><span>{{ _('Trend since last scan') }}</span><b>{% if v.previous is none %}-{% elif v.delta > 0 %}+{{ v.delta }}{% else %}{{ v.delta }}{% endif %}</b>
+      <em>{% if v.previous is none %}{{ _('First scan') }}{% elif v.delta > 0 %}{{ _('Worsening') }}{% elif v.delta < 0 %}{{ _('Improving') }}{% else %}{{ _('Stable') }}{% endif %}</em></div>
+    <div><span>{{ _('Issues needing action') }}</span><b>{{ summary.issues }}</b><em>{{ _('%(c)s critical, %(h)s high', c=summary.critical, h=summary.high) }}</em></div>
+    <div><span>{{ _('Data at stake') }}</span><b class="small-b">{{ v.crown_jewels | map('label') | join(', ') or '-' }}</b><em>{{ label(v.sector) }}</em></div>
+  </div>
+
+  <h2>{{ _('How the score is built') }}</h2>
+  <p>{{ _('The technical score is %(t)s out of 100, based on what is visible from the internet. It is multiplied by %(m)s because of the sector (%(s)s) and the data the vendor would handle, giving a business risk of %(o)s.', t=v.base_score, m=v.multiplier, s=label(v.sector), o=v.overall) }}</p>
+  {% if v.drivers %}<p>{{ _('The score was raised by these serious findings:') }}</p>
+  <ul>{% for d in v.drivers %}<li>{{ label(d.reason) % (d.params or {}) }}</li>{% endfor %}</ul>{% endif %}
+
+  <h2>{{ _('Top risks for the business') }}</h2>
+  {% for c in cards[:5] %}
+  <div class="card {{ c.severity }}">
+    <header><span class="sev {{ c.severity }}">{{ {'critical': _('Critical'), 'high': _('High'), 'medium': _('Medium')}[c.severity] }}</span><h3>{{ label(c.title) }}</h3></header>
+    <dl class="f">
+      <dt>{{ _('The risk') }}</dt><dd>{{ label(c.why) }}</dd>
+      <dt>{{ _('Business impact') }}</dt><dd class="exp">{{ label(c.impact) }}</dd>
+      <dt>{{ _('Scale') }}</dt><dd>{{ ngettext('%(num)d affected item', '%(num)d affected items', c.count) }}</dd>
+      <dt>{{ _('What is needed') }}</dt><dd>{{ label(c.steps[0]) }} <span class="small muted">({{ label(fix_labels_all.owner[c.owner]) }} · {{ label(fix_labels_all.effort[c.effort]) }})</span></dd>
+    </dl>
+  </div>
+  {% else %}<p>{{ _('No medium or high severity findings in this scan.') }}</p>{% endfor %}
+
+  <h2>{{ _('What could happen') }}</h2>
+  {{ scenarios() }}
+
+  <h2>{{ _('What we checked') }}</h2>
+  {{ checks_list() }}
+
+  <h2>{{ _('Decision') }}</h2>
+  {{ decision_block() }}
+  {% if cards %}
+  <p>{{ _('Suggested conditions if the vendor is approved:') }}</p>
+  <ol class="plain">{% for c in cards %}<li>{{ label(c.title) }} <span class="small muted">({{ label(fix_labels_all.verify[c.verify]) }})</span></li>{% endfor %}</ol>
+  {% endif %}
+
+  <h2>{{ _('Why this matters for compliance') }}</h2>
+  <p>{{ _('Managing supplier risk and keeping evidence of it is expected by ISO/IEC 27001 (supplier relationship controls 5.19 to 5.22), by NIS2 (Article 21, supply chain security) for entities in scope, and by DORA for financial entities (ICT third-party risk). This report and the approval record can serve as part of that evidence.') }}</p>
+
+  <h2>{{ _('Recommended next steps') }}</h2>
+  <ol class="plain">
+    <li>{{ _('Share the technical report with the vendor and ask for a remediation plan with dates.') }}</li>
+    <li>{{ _('Use the procurement report to agree conditions before signing or renewing.') }}</li>
+    <li>{{ _('Record the decision and its conditions in the Approval tab.') }}</li>
+    <li>{{ _('Re-scan after the agreed dates: fixed items are confirmed automatically.') }}</li>
+  </ol>
+
+{% elif audience == 'technical' %}
+  <h2>{{ _('What we checked') }}</h2>
+  {{ checks_list() }}
+
+  <h2>{{ _('Findings') }}</h2>
+  {% for c in cards %}
+  <div class="card {{ c.severity }}">
+    <header><span class="sev {{ c.severity }}">{{ {'critical': _('Critical'), 'high': _('High'), 'medium': _('Medium')}[c.severity] }}</span><h3>{{ label(c.title) }}</h3><span class="cite">{{ c.id }}</span></header>
+    <dl class="f">
+      <dt>{{ _('What is wrong') }}</dt>
+      <dd>{% for e in c.explanations %}<p style="margin:0 0 4px">{{ e.text }} {% for id in e.cites %}<span class="cite">{{ id }}</span>{% endfor %}</p>{% else %}{{ label(c.why) }}{% endfor %}</dd>
+      <dt>{{ _('Evidence') }}</dt>
+      <dd><ul>{% for f in c.facts %}<li>{{ f.text }} <span class="cite">{{ f.id }}</span></li>{% else %}<li class="muted">-</li>{% endfor %}</ul></dd>
+      <dt>{{ _('Attack technique') }}</dt>
+      <dd>{% for a in c.attack %}{{ a.id }} {{ a.name }}{{ ', ' if not loop.last }}{% endfor %} <span class="muted small">(MITRE ATT&amp;CK)</span></dd>
+      <dt>{{ _('Exposure') }}</dt><dd class="exp">{{ label(c.impact) }}</dd>
+      <dt>{{ _('Remediation') }}</dt>
+      <dd><ol>{% for s in c.steps %}<li>{{ label(s) }}</li>{% endfor %}</ol>
+        <span class="small muted">{{ _('Who') }}: {{ label(fix_labels_all.owner[c.owner]) }} · {{ _('Effort') }}: {{ label(fix_labels_all.effort[c.effort]) }} · {{ _('Verify') }}: {{ label(fix_labels_all.verify[c.verify]) }}</span></dd>
+    </dl>
+  </div>
+  {% else %}<p class="muted">{{ _('No medium or high severity findings in this scan.') }}</p>{% endfor %}
+
+  <h2>{{ _('Attack scenarios') }}</h2>
+  {{ scenarios() }}
+
+  {% if cert_rows %}
+  <h2>{{ _('Certificates by host') }}</h2>
+  <p class="small muted">{{ _('%(n)s hosts checked one by one on %(date)s', n=cert_rows | length, date=cert_checked_at) }}</p>
+  <table>
+    <thead><tr><th>{{ _('Host') }}</th><th>{{ _('Status') }}</th><th>{{ _('Certificate for') }}</th><th>{{ _('Issuer') }}</th><th>{{ _('Serial number') }}</th><th>{{ _('Valid until') }}</th></tr></thead>
+    <tbody>{% for r in cert_rows %}{% set c = r.cert or {} %}
+      <tr><td class="mono">{{ r.host }}{% if r.ip %}<br><span class="muted">{{ r.ip }}</span>{% endif %}</td>
+        <td><span class="cs {{ r.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS')}[r.status] }}</span>{% if r.error and r.status != 'no_https' %}<br><span class="small muted">{{ r.error }}</span>{% endif %}</td>
+        <td>{{ c.subject or '-' }}</td><td>{{ c.issuer or '-' }}</td><td class="mono">{{ c.serial or '-' }}</td>
+        <td>{{ c.valid_to | fdate if c.valid_to else '-' }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% endif %}
+
+  {% if creds_ev.queried_at %}
+  <h2>{{ _('Stolen logins: evidence') }}</h2>
+  <dl class="kv">
+    <dt>{{ _('Source') }}</dt><dd>Hudson Rock ({{ _('infostealer intelligence') }})</dd>
+    <dt>{{ _('Checked on') }}</dt><dd>{{ creds_ev.queried_at }}</dd>
+    <dt>{{ _('Result') }}</dt><dd>{{ _('%(s)s staff and %(u)s customer logins for this domain', s=creds_ev.employees, u=creds_ev.users) }}</dd>
+    {% if creds_ev.employee_login_hosts %}<dt>{{ _('Staff logins used on') }}</dt><dd>{% for h in creds_ev.employee_login_hosts %}{{ h.host }} ({{ h.count }}){{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
+    {% if creds_ev.user_login_hosts %}<dt>{{ _('Customer logins used on') }}</dt><dd>{% for h in creds_ev.user_login_hosts %}{{ h.host }} ({{ h.count }}){{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
+    <dt>{{ _('Answer fingerprint') }}</dt><dd class="mono small">SHA-256 {{ creds_ev.snapshot_sha256 }}</dd>
+    <dt>{{ _('Verify yourself') }}</dt><dd class="small">{{ creds_ev.verify_url }}</dd>
+  </dl>
+  <p class="small muted">{{ _('This is an exposure indicator: it shows that computers of people using these logins were infected by infostealer malware. It does not prove that the vendor\'s own systems were breached. The source gives no names, and none are collected.') }}</p>
+  {% if login_check %}
+  <table style="margin-top:8px">
+    <thead><tr><th>{{ _('Account') }}</th><th>{{ _('Result') }}</th><th>{{ _('Details from the source') }}</th></tr></thead>
+    <tbody>{% for r in login_check.results %}<tr><td class="mono">{{ r.email }}</td><td>{{ {'found': _('Found'), 'not_found': _('Not found')}.get(r.status, _('Error')) }}</td>
+      <td>{% for i in r.infections %}{% for k, val in i.items() %}{{ k.replace('_', ' ') }}: {{ val }}{{ ' · ' if not loop.last }}{% endfor %}<br>{% else %}-{% endfor %}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  {% endif %}
+
+  <h2>{{ _('Remediation plan') }}</h2>
+  <ol class="plain">{% for r in report.sections.remediation %}<li>{{ r.text }}</li>{% endfor %}</ol>
+
+  <h2>{{ _('Method and sources') }}</h2>
+  <ul>
+    <li>{{ _('Subdomains: public certificate transparency logs (crt.sh).') }}</li>
+    <li>{{ _('Certificates: TLS handshake on port 443 with each live host, like a browser.') }}</li>
+    <li>{{ _('TLS configuration of the main domain: Qualys SSL Labs.') }}</li>
+    <li>{{ _('Open ports and software: Shodan InternetDB. Vulnerability details: NIST NVD and the CISA list of exploited vulnerabilities.') }}</li>
+    <li>{{ _('Breaches: Have I Been Pwned. Stolen logins: Hudson Rock infostealer data.') }}</li>
+    <li>{{ _('No intrusive testing was done: only public data and normal connections.') }}</li>
+  </ul>
+
+  <h2>{{ _('Evidence appendix') }}</h2>
+  <p class="small muted">
+    {% if report.provider %}{{ _('Explanations written by %(provider)s (%(model)s) and checked against this evidence: %(v)s of %(t)s statements verified, %(r)s removed.', provider=report.provider, model=report.model, v=report.stats.verified if report.stats else 0, t=report.stats.statements if report.stats else 0, r=report.stats.removed if report.stats else 0) }}
+    {% else %}{{ _('Built-in report: written by the app from the evidence, without AI.') }}{% endif %}
+  </p>
+  <dl class="ev">{% for f in report.pack.facts + report.pack.fixes %}<dt>{{ f.id }}</dt><dd>{{ f.text }}</dd>{% endfor %}
+  {% for r in cert_rows if r.cert %}<dt>SHA</dt><dd class="mono">{{ r.host }}: {{ r.cert.sha256 }}</dd>{% endfor %}</dl>
+
+{% else %}
+  <h2>{{ _('Summary for procurement') }}</h2>
+  {% for p in report.sections.executive[:3] %}<p>{{ p.text }}</p>{% endfor %}
+
+  <h2>{{ _('Approval status') }}</h2>
+  {{ decision_block() }}
+
+  <h2>{{ _('Requirements before signing or renewing') }}</h2>
+  {% if cards %}
+  <table>
+    <thead><tr><th>{{ _('Requirement') }}</th><th>{{ _('Priority') }}</th><th>{{ _('Who') }}</th><th>{{ _('How we confirm it') }}</th></tr></thead>
+    <tbody>{% for c in cards %}<tr><td><b>{{ label(c.title) }}</b><br><span class="small muted">{{ label(c.why) }}</span></td>
+      <td><span class="sev {{ c.severity }}">{{ {'critical': _('Critical'), 'high': _('High'), 'medium': _('Medium')}[c.severity] }}</span></td>
+      <td>{{ label(fix_labels_all.owner[c.owner]) }}</td>
+      <td>{% if c.verify == 'rescan' %}{{ _('Our next scan confirms it automatically.') }}{% else %}{{ _('The vendor must send evidence (screenshot, report or policy).') }}{% endif %}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p>{{ _('No specific requirements arise from this scan.') }}</p>{% endif %}
+
+  <h2>{{ _('Questions to ask the vendor') }}</h2>
+  <ol class="plain">{% for q in report.sections.procurement %}<li>{{ q.text }}</li>{% endfor %}</ol>
+
+  <h2>{{ _('Standard security terms to include in the contract') }}</h2>
+  <ul>
+    <li>{{ _('Notification of any security incident affecting your data, within an agreed number of hours.') }}</li>
+    <li>{{ _('A named security contact and an agreed time to fix critical vulnerabilities.') }}</li>
+    <li>{{ _('Multi-factor authentication for all staff and administrator access.') }}</li>
+    <li>{{ _('Your right to ask for evidence of security controls, and to re-assess the vendor periodically.') }}</li>
+    <li>{{ _('Return or deletion of your data at the end of the contract.') }}</li>
+  </ul>
+  <p class="small muted">{{ _('These are common practice, not legal advice. Agree the exact wording with your legal team.') }}</p>
+
+  <h2>{{ _('What we checked') }}</h2>
+  {{ checks_list() }}
+
+  <h2>{{ _('Next steps') }}</h2>
+  <ol class="plain">
+    <li>{{ _('Send the questions and requirements to the vendor, with the technical report.') }}</li>
+    <li>{{ _('Agree due dates and record them as conditions in the Approval tab.') }}</li>
+    <li>{{ _('Re-scan on the due dates; items checked by scan are confirmed automatically.') }}</li>
+  </ol>
+{% endif %}
+
+  <footer><b>GeoThreatLens∞ &middot; {{ _('Created by') }} George Eghaghe</b> &middot; github.com/georgeeghaghe/geothreat-lens<br>
+    {{ _('Based on public OSINT sources at the time of the scan. Findings are indicators to verify with the vendor, not proof of compromise.') }}</footer>
+</div>
+</body>
+</html>

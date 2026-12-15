@@ -56,6 +56,8 @@ def build(v, dims, fix_cards, approval_state=None, login_check=None):
     ev = lambda k: (d.get(k) or {}).get("evidence") or {}
 
     for c in checks.run(d):
+        if c["status"] == "not_checked":
+            continue
         add("check", f"Check ({c['status'].replace('_', ' ')}): " + _fmt(c["text"], c["params"]))
 
     # Exposed services: host, address, port, service, why it is risky, software seen

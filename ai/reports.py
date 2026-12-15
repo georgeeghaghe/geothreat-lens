@@ -54,7 +54,9 @@ technical: one item per fix (F1, F2 ...), with "fix" set to that F ID. In 3 to 5
 Use the "Check" facts to state clearly what was checked and found clean (for example no expired certificates).
 scenarios: 2 to 4 realistic attack scenarios. Each is a short story (3 to 4 sentences) showing how an attacker could combine the findings,
   step by step, and what the business impact would be. Cite every finding and fix used.
-executive: 3 to 5 sentences for leadership. Business impact, the most serious risk, and the decision needed. No jargon.
+executive: 6 to 10 sentences for leadership, no jargon. Cover: the overall risk level and what it means for the business;
+  the three most serious issues and their business consequences; what was checked and found clean;
+  what the company should require from the vendor and what decision is needed.
 procurement: 4 to 8 precise questions to ask the vendor, each tied to a specific finding, asking for evidence (screenshot, report, policy).
 remediation: one entry per fix in priority order. Each says what to do, on which hosts or items, who does it, and how it will be verified."""
 
@@ -101,6 +103,14 @@ def builtin(pack, fix_cards, v, gettext):
         out["executive"].append({"text": _("The score is driven mainly by: %(reason)s",
                                            reason=drivers[0]["text"].split("because: ", 1)[-1]),
                                  "cites": [drivers[0]["id"]]})
+    issues = [f for f in facts if f["group"] == "check" and f["text"].startswith("Check (issue)")]
+    clean = [f for f in facts if f["group"] == "check" and f["text"].startswith("Check (clean)")]
+    for f in issues[:4]:
+        out["executive"].append({"text": f["text"].split("): ", 1)[-1], "cites": [f["id"]]})
+    if clean:
+        out["executive"].append({"text": _("Checked and found clean: %(list)s",
+                                           list=" ".join(f["text"].split("): ", 1)[-1] for f in clean[:3])),
+                                 "cites": [f["id"] for f in clean[:3]]})
     if fixes:
         out["executive"].append({"text": _("%(n)s fixes are recommended. The most urgent: %(fix)s.",
                                            n=len(fixes), fix=label(fix_cards[0]["title"])), "cites": [fixes[0]["id"]]})
