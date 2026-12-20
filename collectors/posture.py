@@ -37,7 +37,7 @@ UA = "GeoThreatLens-OSINT (passive security check; https://github.com/georgeegha
 DOH = ["https://cloudflare-dns.com/dns-query", "https://dns.google/resolve"]
 DKIM_SELECTORS = ["default", "google", "selector1", "selector2", "k1", "s1", "s2", "mail", "dkim", "smtp"]
 HSTS_MIN = 15552000          # 180 days, the usual minimum (and required for browser preload lists)
-TYPES = {"A": 1, "TXT": 16, "DS": 43, "MX": 15}
+TYPES = {"A": 1, "NS": 2, "TXT": 16, "DS": 43, "MX": 15}
 
 
 def _now():
@@ -228,11 +228,9 @@ def check_security_txt(domain, today=None):
     path = "/.well-known/security.txt"
     cmd = f"curl -s https://{domain}{path}"
     link = f"https://{domain}{path}"
-    try:
-        url, status, h, body = fetch_page(domain, path)
-    except (OSError, http.client.HTTPException) as e:
-        return [_item("security_txt", "issue", f"No security.txt (no answer: {str(e)[:60]})", cmd, link,
-                      severity="low")]
+    # A site that cannot be reached proves nothing about security.txt: the error is
+    # raised so the group shows as "not checked", never as missing.
+    url, status, h, body = fetch_page(domain, path)
     ctype = (h.get("content-type") or "").lower()
     contact = re.search(r"^\s*Contact:\s*(\S+)", body, re.I | re.M)
     if status != 200 or "html" in ctype or not contact:

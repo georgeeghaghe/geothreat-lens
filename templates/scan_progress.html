@@ -9,7 +9,9 @@
   "shodan": ("Shodan InternetDB", _("Exposed services")),
   "nvd": ("NVD", _("Known vulnerabilities")),
   "ssllabs": ("SSL Labs", _("TLS configuration")),
-  "posture": ("DNS and HTTPS", _("Email, website and DNS security settings"))
+  "posture": ("DNS and HTTPS", _("Email, website and DNS security settings")),
+  "lookalike": ("Public DNS", _("Look-alike domains")),
+  "abuseipdb": ("AbuseIPDB", _("Abuse reports against the vendor's servers"))
 } %}
 
 {% block content %}
@@ -24,7 +26,7 @@
   <div class="source-list">
     {% for s in sources %}
     {% set f = scan.findings.get(s) %}
-    <div class="source-row" id="src-{{ s }}" data-state="{{ 'error' if f and f.error else 'done' if f else 'running' }}">
+    <div class="source-row" id="src-{{ s }}" data-state="{{ ('skipped' if 'not configured' in f.error else 'error') if f and f.error else 'done' if f else 'running' }}">
       <span class="state"></span>
       <div>
         <b>{{ labels[s][0] }}</b>
@@ -51,7 +53,7 @@
       Object.keys(s.findings).forEach(function (src) {
         var f = s.findings[src], row = document.getElementById('src-' + src);
         if (!row) return;
-        row.dataset.state = f.error ? 'error' : 'done';
+        row.dataset.state = f.error ? (f.error.indexOf('not configured') >= 0 ? 'skipped' : 'error') : 'done';
         row.querySelector('.detail').textContent = f.error || f.finding;
         row.querySelector('.score').textContent = f.score == null ? '' : Math.round(f.score);
       });

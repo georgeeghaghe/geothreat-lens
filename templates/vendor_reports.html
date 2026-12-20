@@ -43,7 +43,7 @@
     {% endif %}
   </div>
 
-  <div class="verdict-line">
+  <div class="verdict-line" id="verdict">
     <b>{% if summary.issues %}{{ ngettext('%(num)d issue needs action', '%(num)d issues need action', summary.issues) }}{% else %}{{ _('No issues found') }}{% endif %}</b>
     <span>({{ _('%(c)s critical, %(h)s high, %(m)s medium', c=summary.critical, h=summary.high, m=summary.medium) }}) ·
       {{ _('%(n)s checks clean', n=summary.clean) }}{% if pf.strength(summary.evidence) | trim %} · {{ pf.strength(summary.evidence) }}{% endif %}</span>
@@ -52,6 +52,13 @@
       <a href="{{ url_for('report_print', vid=v.id, audience='technical') }}" target="_blank" rel="noopener">{{ _('Technical') }}</a> ·
       <a href="{{ url_for('report_print', vid=v.id, audience='procurement') }}" target="_blank" rel="noopener">{{ _('Procurement') }}</a></span>
   </div>
+  {% if not demo %}
+  <form method="post" action="{{ url_for('vendor_reverify', vid=v.id) }}" class="reverify-bar">
+    <button type="submit" class="btn ghost small" data-busy>{{ _('Re-verify now') }}</button>
+    <span class="muted small">{% if reverify %}{{ pf.reverify_line(reverify) }}{% else %}{{ _('Re-check certificates, email, website and DNS findings right now, before you send a report (about 20 seconds).') }}{% endif %}</span>
+    <a class="small" href="{{ url_for('evidence_bundle_download', vid=v.id) }}">{{ _('Download evidence bundle (ZIP)') }}</a>
+  </form>
+  {% endif %}
 
   <div class="checked" id="checked">
     <h3 class="sub">{{ _('What we checked') }}
@@ -66,7 +73,7 @@
   </div>
 
   {% if cert_rows %}
-  <details class="cert-table" id="certs" {{ 'open' if cert_rows | selectattr('status', 'in', ['expired', 'name_mismatch', 'untrusted', 'expiring']) | list }}>
+  <details class="cert-table" id="certs" {{ 'open' if cert_rows | selectattr('status', 'in', ['expired', 'name_mismatch', 'untrusted', 'chain_incomplete', 'expiring']) | list }}>
     <summary class="sub">{{ _('Certificates by host') }}
       <span class="muted small">{{ _('%(n)s hosts checked one by one on %(date)s', n=cert_rows | length, date=cert_checked_at) }}</span></summary>
     <div class="table-wrap">
@@ -77,7 +84,7 @@
       {% for r in cert_rows %}{% set c = r.cert or {} %}
         <tr class="cs-{{ r.status }}">
           <td class="mono">{{ r.host }}{% if r.ip %}<div class="muted small">{{ r.ip }}</div>{% endif %}</td>
-          <td><span class="cstat {{ r.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS'), 'not_public': _('Private address')}.get(r.status, r.status) }}</span>
+          <td><span class="cstat {{ r.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'chain_incomplete': _('Incomplete chain'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS'), 'not_public': _('Private address')}.get(r.status, r.status) }}</span>
             {% if r.error and r.status != 'no_https' %}<div class="muted small">{{ r.error }}</div>{% endif %}</td>
           <td class="small">{{ c.subject or '-' }}{% if c.names and c.names | length > 1 %}<div class="muted small">+{{ c.names | length - 1 }} {{ _('other names') }}</div>{% endif %}</td>
           <td class="small">{{ c.issuer or '-' }}</td>
@@ -206,6 +213,45 @@
   </table>
   {% endif %}
 </section>
+
+{% if not demo %}
+<section class="panel" id="disputes">
+  <h2 class="panel-title">{{ _('Vendor disputes') }}</h2>
+  <p class="muted small">{{ _('When the vendor says a finding is wrong, record their reply here. The app settles it from the evidence: Re-verify now or the next scan marks it Confirmed or Fixed. You can also accept the risk, with your reason.') }}</p>
+  {% if error == 'dispute' %}<div class="form-error">{{ _('Choose a finding and write the vendor\'s reason.') }}</div>{% endif %}
+  {% if error == 'accept' %}<div class="form-error">{{ _('Write why the risk is accepted.') }}</div>{% endif %}
+  {% if dispute_choices %}
+  <form method="post" action="{{ url_for('dispute_add', vid=v.id) }}" class="dispute-form">
+    <label>{{ _('Finding') }}
+      <select name="fp" required>{% for fp, lbl in dispute_choices %}<option value="{{ fp }}">{{ lbl }}</option>{% endfor %}</select></label>
+    <label>{{ _('Vendor\'s reason') }}<textarea name="reason" rows="2" required maxlength="2000" placeholder="{{ _('For example: this server was retired last month') }}"></textarea></label>
+    <label>{{ _('Raised by') }} <em>{{ _('optional') }}</em><input type="text" name="raised_by" maxlength="120" placeholder="{{ _('Name and company') }}"></label>
+    <button type="submit" class="btn ghost small">{{ _('Record dispute') }}</button>
+  </form>
+  {% endif %}
+  {% if disputes %}
+  <table class="dispute-table">
+    <thead><tr><th>{{ _('Finding') }}</th><th>{{ _('Vendor\'s reason') }}</th><th>{{ _('Raised') }}</th><th>{{ _('Status') }}</th><th></th></tr></thead>
+    <tbody>{% for d in disputes %}
+      <tr>
+        <td class="small">{{ d.label }}</td>
+        <td class="small">{{ d.reason }}</td>
+        <td class="small">{{ d.raised_at }}{% if d.raised_by %}<br><span class="muted">{{ d.raised_by }}</span>{% endif %}</td>
+        <td><span class="dstat {{ d.result.status }}">{{ pf.dispute_label(d.result.status) }}</span>
+          <div class="muted small">{{ pf.dispute_why(d.result) }}</div></td>
+        <td>{% if d.result.status == 'accepted' %}
+          <form method="post" action="{{ url_for('dispute_reopen', vid=v.id, did=d.id) }}"><button class="btn ghost small" type="submit">{{ _('Reopen') }}</button></form>
+          {% else %}
+          <form method="post" action="{{ url_for('dispute_accept', vid=v.id, did=d.id) }}" class="accept-form">
+            <input type="text" name="note" maxlength="1000" placeholder="{{ _('Why the risk is accepted') }}" required>
+            <input type="text" name="by" maxlength="120" placeholder="{{ _('Your name') }}">
+            <button class="btn ghost small" type="submit">{{ _('Accept risk') }}</button></form>
+          {% endif %}</td>
+      </tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+</section>
+{% endif %}
 
 <section class="panel" id="evidence">
   <details>

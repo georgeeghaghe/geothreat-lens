@@ -95,6 +95,9 @@ The interface is available in **English** and **French**, with more languages on
 | Certificates on every host | One TLS handshake per live host, like a browser | No |
 | Email spoofing (SPF, DMARC, DKIM), DNSSEC | Public DNS (DNS over HTTPS) | No |
 | Website security headers, security.txt | One normal HTTPS page request | No |
+| Exposed AI services (Ollama, Ray, vector databases...) | Shodan InternetDB (same lookup as exposed services) | No |
+| Look-alike domains (fake-invoice domains such as vendor-invoice.com) | Public DNS and the public domain registry (RDAP) for registration dates. Domains on the vendor's own servers or DNS are treated as the vendor's; domains registered over two years ago are listed as probably unrelated | No |
+| Abuse reports against the vendor's servers | AbuseIPDB (shared-hosting results labelled and weighed lower) | Optional, free (Settings page) |
 
 Every check is passive: public sources, public DNS, and the same requests a browser makes when visiting the site. No port scanning, no exploitation, no password guessing.
 
@@ -109,6 +112,14 @@ Every finding carries a confidence label and a "Verify it yourself" panel, in th
 | **Possible** | Inferred, not proven | A CVE matched from a software version, which may already be patched |
 
 Each finding also shows the source, when it was checked (UTC), a command the vendor can run to see the same thing (for example `nslookup -type=TXT _dmarc.vendor.com`), and links to the public record (crt.sh, NVD, CISA, Shodan, HIBP). Reports summarise the evidence strength, for example "Evidence: 9 confirmed, 2 reported, 1 possible".
+
+Three more tools make findings hard to dismiss:
+
+- **Re-verify now** (Reports tab): re-checks certificates, email, website, DNS and look-alike findings in seconds before you send a report, and marks each one *Still present*, *Fixed* or *Could not re-check*. A check that cannot run is never counted as fixed.
+- **Evidence bundle (ZIP)**: the raw answer of every source, the findings with their proof, and a `manifest.sha256`. Its fingerprint is printed in the technical PDF, so anyone can prove the evidence was not edited (`Get-FileHash` on Windows, `sha256sum -c manifest.sha256` on macOS and Linux).
+- **Vendor disputes**: record the vendor's reply against a finding. Re-verify or the next scan settles it as *Confirmed* or *Fixed*; you can also *Accept the risk* with a reason. Disputes appear in the reports, the evidence bundle and the approval audit record.
+
+"What changed" never reports something as fixed when it was not looked at again: hosts missing from a shorter subdomain list, or checks that did not answer, are listed as *Not checked this time*.
 
 ## For developers
 

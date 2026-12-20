@@ -113,6 +113,7 @@ def get_scan(conn, scan_id):
 
 
 CERT_PROBLEMS = {"expired": "expired certificate", "name_mismatch": "certificate for the wrong name",
+                 "chain_incomplete": "incomplete certificate chain",
                  "untrusted": "untrusted certificate", "expiring": "certificate expiring soon"}
 
 

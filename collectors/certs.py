@@ -14,7 +14,10 @@ SHA-256 fingerprint, validity dates, and a status:
   expiring       valid but expires within 14 days
   expired        past its end date
   name_mismatch  the certificate is for a different name
-  untrusted      not trusted for another reason (self-signed, broken chain...)
+  chain_incomplete  the server does not send the intermediate certificate. Most
+                 browsers repair this silently, but apps, APIs, payment and
+                 older systems refuse the connection
+  untrusted      not trusted for another reason (self-signed, unknown authority...)
   no_https       nothing answered on port 443
   not_public     the name points to a private or internal address; not
                  contacted, so a hostile DNS record cannot make this tool
@@ -84,6 +87,12 @@ def name_matches(host, names):
     return False
 
 
+def incomplete_chain(error, cert):
+    """'unable to get local issuer certificate' on a certificate from a public authority
+    (not self-signed) means the server left out the intermediate certificate."""
+    return "unable to get local issuer" in (error or "").lower() and not (cert or {}).get("self_signed")
+
+
 def check_host(host, now=None):
     """One host -> row. Never raises."""
     now = now or datetime.now(timezone.utc)
@@ -123,6 +132,9 @@ def check_host(host, now=None):
         row["status"] = "expired"
     elif not name_matches(host, cert["names"] or [cert["subject"]]):
         row["status"] = "name_mismatch"
+    elif trust_error and incomplete_chain(trust_error, cert):
+        row["status"] = "chain_incomplete"
+        row["error"] = trust_error[:160]
     elif trust_error:
         row["status"] = "untrusted"
         row["error"] = trust_error[:160]
@@ -133,7 +145,7 @@ def check_host(host, now=None):
     return row
 
 
-PROBLEMS = ("expired", "name_mismatch", "untrusted", "expiring")
+PROBLEMS = ("expired", "name_mismatch", "untrusted", "chain_incomplete", "expiring")
 
 
 def collect(domain, surface_hosts=None):

@@ -376,3 +376,37 @@ class PostureWhatChangedTest(unittest.TestCase):
             self.assertIn("timed out", html)
         finally:
             os.remove(db)
+
+
+class MissingHostTest(unittest.TestCase):
+    def scan(self, hosts, cert_rows, ports):
+        return {"surface": {"score": None, "evidence": {"hosts": [{"host": h, "ips": []} for h in hosts]}},
+                "certs": {"score": None, "evidence": {"hosts": cert_rows}},
+                "ports": {"score": 10, "evidence": {"hosts": ports}}}
+
+    def test_host_not_found_is_not_checked_not_fixed(self):
+        bad = {"host": "app.acme.example", "status": "name_mismatch", "cert": {"serial": "5E"}}
+        old = self.scan(["acme.example", "app.acme.example"], [bad, {"host": "acme.example", "status": "valid"}],
+                        [{"ip": "203.0.113.5", "names": ["acme.example"], "ports": [21],
+                          "risky": [{"port": 21, "service": "FTP", "points": 20}]}])
+        new = self.scan(["acme.example"], [{"host": "acme.example", "status": "valid"}], [])
+        new["surface"]["evidence"]["ct_source"] = "Cert Spotter"      # backup list, may be shorter
+        d = changes.diff(old, new)
+        self.assertEqual(d["gone"], [])
+        kinds = {f["kind"] for f in d["not_checked"]}
+        self.assertIn("cert-host", kinds)
+        self.assertIn("port", kinds)                     # the address was not looked up this time
+
+    def test_host_really_removed_is_gone(self):
+        bad = {"host": "app.acme.example", "status": "name_mismatch", "cert": {}}
+        old = self.scan(["acme.example", "app.acme.example"], [bad], [])
+        new = self.scan(["acme.example"], [], [])                          # same source (crt.sh) both times
+        gone = {f["fp"] for f in changes.diff(old, new)["gone"]}
+        self.assertIn("host|app.acme.example", gone)
+        self.assertIn("cert-host|app.acme.example", gone)
+
+    def test_host_checked_and_fixed_is_reported(self):
+        bad = {"host": "app.acme.example", "status": "name_mismatch", "cert": {}}
+        old = self.scan(["app.acme.example"], [bad], [])
+        new = self.scan(["app.acme.example"], [{"host": "app.acme.example", "status": "valid"}], [])
+        self.assertEqual([f["fp"] for f in changes.diff(old, new)["gone"]], ["cert-host|app.acme.example"])

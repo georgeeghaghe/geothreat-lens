@@ -18,7 +18,11 @@ from flask_babel import Babel, format_date, get_locale, ngettext, gettext as _
 
 import i18n
 import approvals
+import disputes
+import evidence_bundle
+import reverify
 import security
+import source_keys
 from ai import evidence as ai_evidence, providers as ai_providers, reports as ai_reports, settings as ai_settings
 import changes
 import logins
@@ -63,6 +67,9 @@ def create_app():
         ai_reports.ensure_tables(conn)
         logins.ensure_tables(conn)
         ai_settings.encrypt_saved_keys(conn)   # keys saved by older versions
+        source_keys.encrypt_saved_keys(conn)
+        reverify.ensure_tables(conn)
+        disputes.ensure_tables(conn)
     breach_watch.refresh_in_background(db_path, user_agent)
 
     # ---------- protections for the app itself (security.py) ----------
@@ -259,7 +266,9 @@ def create_app():
         if email and ("@" not in email or len(email) > 254):
             return home(_("That alert email does not look valid"), form, 400)
 
-        scan_id = scanner.start_scan(db_path, domain, sector, crown, email, app.config)
+        with repo.connect(db_path) as conn:
+            scan_settings = {**app.config, "ABUSEIPDB_API_KEY": source_keys.get(conn, "abuseipdb")}
+        scan_id = scanner.start_scan(db_path, domain, sector, crown, email, scan_settings)
         return redirect(url_for("scan_progress", scan_id=scan_id))
 
     @app.route("/scans/<int:scan_id>")
@@ -295,12 +304,109 @@ def create_app():
         with repo.connect(db_path) as conn:
             return repo.latest_dimensions(conn, v["id"])
 
+    def latest_scan_id(vid):
+        if using_sample():
+            return None
+        with repo.connect(db_path) as conn:
+            scans = repo.list_scans(conn, vid)
+        return scans[-1]["id"] if scans else None
+
+    def latest_reverify(vid, scan_id):
+        if not scan_id:
+            return None
+        with repo.connect(db_path) as conn:
+            return reverify.latest(conn, vid, scan_id)
+
+    def vendor_disputes(vid):
+        """Disputes with their evidence-based status ([] for sample data)."""
+        if using_sample():
+            return []
+        with repo.connect(db_path) as conn:
+            scans = repo.list_scans(conn, vid)
+            rv = reverify.latest(conn, vid, scans[-1]["id"]) if scans else None
+            return disputes.evaluated(conn, vid, scans, lambda sid: repo.scan_dimensions(conn, sid), rv)
+
+    def bundle_contents(vid):
+        """Evidence bundle files for the latest scan, or None."""
+        v = load_vendor(vid)
+        if using_sample():
+            return v, None, None
+        with repo.connect(db_path) as conn:
+            scans = repo.list_scans(conn, vid)
+        if not scans:
+            return v, None, None
+        scan = scans[-1]
+        dims = latest_dims(v)
+        cards = fixes.recommend(dims, v["domain"])
+        rv = latest_reverify(vid, scan["id"])
+        reverify.apply(cards, rv)
+        items = vendor_disputes(vid)
+        disputes.apply(cards, items)
+        return v, scan, evidence_bundle.files(v, scan, dims, cards, rv, disputes.export(items))
+
+    @app.route("/vendors/<int:vid>/evidence.zip")
+    def evidence_bundle_download(vid):
+        v, scan, contents = bundle_contents(vid)
+        if not contents:
+            abort(404)
+        resp = make_response(evidence_bundle.build_zip(contents, scan["at"]))
+        resp.headers["Content-Type"] = "application/zip"
+        resp.headers["Content-Disposition"] = f'attachment; filename="{v["domain"]}-evidence-scan{scan["id"]}.zip"'
+        resp.headers["X-Evidence-Fingerprint"] = evidence_bundle.fingerprint(contents)
+        return resp
+
+    @app.route("/vendors/<int:vid>/disputes", methods=["POST"])
+    def dispute_add(vid):
+        v = _real_vendor(vid)
+        scan_id = latest_scan_id(vid)
+        f = request.form
+        known = {x["fp"]: x["label"] for c in fixes.recommend(latest_dims(v), v["domain"]) for x in c["findings"]}
+        fp, reason = f.get("fp"), (f.get("reason") or "").strip()
+        if fp not in known or not reason or not scan_id:
+            return redirect(url_for("vendor_reports", vid=vid, error="dispute") + "#disputes")
+        with repo.connect(db_path) as conn:
+            disputes.add(conn, vid, scan_id, fp, known[fp], reason, f.get("raised_by"))
+        return redirect(url_for("vendor_reports", vid=vid) + "#disputes")
+
+    @app.route("/vendors/<int:vid>/disputes/<int:did>/accept", methods=["POST"])
+    def dispute_accept(vid, did):
+        _real_vendor(vid)
+        note = (request.form.get("note") or "").strip()
+        if not note:
+            return redirect(url_for("vendor_reports", vid=vid, error="accept") + "#disputes")
+        with repo.connect(db_path) as conn:
+            disputes.accept(conn, vid, did, note, request.form.get("by"))
+        return redirect(url_for("vendor_reports", vid=vid) + "#disputes")
+
+    @app.route("/vendors/<int:vid>/disputes/<int:did>/reopen", methods=["POST"])
+    def dispute_reopen(vid, did):
+        _real_vendor(vid)
+        with repo.connect(db_path) as conn:
+            disputes.reopen(conn, vid, did)
+        return redirect(url_for("vendor_reports", vid=vid) + "#disputes")
+
     @app.route("/vendors/<int:vid>")
     def vendor_overview(vid):
         v = load_vendor(vid)
         diff, _ = compare(vid)
+        cards = fixes.recommend(latest_dims(v), v["domain"])
+        reverify.apply(cards, latest_reverify(vid, latest_scan_id(vid)))
+        disputes.apply(cards, vendor_disputes(vid))
         return render_template("vendor_overview.html", v=v, tab="overview", active="vendors", diff=diff,
-                               fix_cards=fixes.recommend(latest_dims(v), v["domain"]))
+                               fix_cards=cards)
+
+    @app.route("/vendors/<int:vid>/reverify", methods=["POST"])
+    def vendor_reverify(vid):
+        """Re-check the latest scan's live findings now (certificates, email/web/DNS, look-alikes)."""
+        v = load_vendor(vid)
+        scan_id = latest_scan_id(vid)
+        if not scan_id:
+            return redirect(url_for("vendor_reports", vid=vid))
+        findings = [f for c in fixes.recommend(latest_dims(v), v["domain"]) for f in c["findings"]]
+        outcome = reverify.run(v["domain"], findings)
+        with repo.connect(db_path) as conn:
+            reverify.save(conn, vid, scan_id, outcome)
+        return redirect(url_for("vendor_reports", vid=vid) + "#verdict")
 
     # ---------- Layer 3: AI narrative ----------
     @app.route("/vendors/<int:vid>/reports")
@@ -321,6 +427,8 @@ def create_app():
         if audience not in AUDIENCES:
             abort(404)
         ctx = report_context(vid)
+        _v, _scan, contents = bundle_contents(vid)
+        ctx["bundle_fingerprint"] = evidence_bundle.fingerprint(contents) if contents else None
         return render_template("report_print.html", audience=audience,
                                generated=datetime.now().strftime("%Y-%m-%d %H:%M"),
                                approval=approval_state(ctx["v"])[0], **ctx)
@@ -348,10 +456,13 @@ def create_app():
         check_list = sorted([c for c in checks.run(dims_now) if c["status"] != "not_checked"],   # only what was checked
                             key=lambda c: c["status"] != "issue")                          # issues first
         cert_ev = (dims_now.get("certs") or {}).get("evidence") or {}
-        order = ["expired", "name_mismatch", "untrusted", "expiring", "valid", "no_https", "not_public"]
+        order = ["expired", "name_mismatch", "untrusted", "chain_incomplete", "expiring", "valid", "no_https", "not_public"]
         finding_cards = ai_reports.finding_cards(report["pack"], cards, report)
         return {
             "v": v, "report": report, "checks": check_list, "check_counts": checks.counts(check_list),
+            "reverify": reverify.summary(latest_reverify(vid, scan_id)), "scan_id": scan_id,
+            "disputes": vendor_disputes(vid),
+            "dispute_choices": [(f["fp"], f["label"]) for c in cards for f in c["findings"]],
             "summary": checks.summary(check_list, finding_cards),
             "cert_rows": sorted(cert_ev.get("hosts") or [],
                                 key=lambda r: (order.index(r["status"]) if r["status"] in order else 9, r["host"])),
@@ -377,6 +488,8 @@ def create_app():
         if not using_sample():
             with repo.connect(db_path) as conn:
                 login_check = logins.latest(conn, v["id"])
+        reverify.apply(cards, latest_reverify(v["id"], scan_id))
+        disputes.apply(cards, vendor_disputes(v["id"]))
         return ai_evidence.build(v, dims, cards, state, login_check), cards, scan_id
 
     @app.route("/vendors/<int:vid>/logins/verify", methods=["POST"])
@@ -504,7 +617,7 @@ def create_app():
                 compare = approvals.compare_findings(repo.scan_dimensions(conn, a["scan_id"]),
                                                      repo.latest_dimensions(conn, vid))
         return render_template("approval_audit.html", v=v, state=state, notes=notes, history=history,
-                               compare=compare, demo=using_sample(),
+                               compare=compare, demo=using_sample(), disputes=vendor_disputes(vid),
                                generated=datetime.now().strftime("%Y-%m-%d %H:%M"))
 
     @app.route("/vendors/<int:vid>/approval/scope", methods=["POST"])
@@ -577,8 +690,17 @@ def create_app():
             return redirect(url_for("settings_page", saved=1))
         with repo.connect(db_path) as conn:
             info = ai_settings.public(conn)
-        return render_template("settings.html", active="settings", photo="canopy", ai=info,
+            sources = source_keys.public(conn)
+        return render_template("settings.html", active="settings", photo="canopy", ai=info, sources=sources,
                                saved=request.args.get("saved"))
+
+    @app.route("/settings/sources", methods=["POST"])
+    def settings_sources():
+        f = request.form
+        with repo.connect(db_path) as conn:
+            for sid in source_keys.SOURCES:
+                source_keys.save(conn, sid, api_key=f.get(f"{sid}_key", ""), clear=f.get(f"{sid}_clear") == "1")
+        return redirect(url_for("settings_page", saved=1) + "#sources")
 
     def _form_config():
         f = request.form

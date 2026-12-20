@@ -27,6 +27,16 @@ def fake_posture(domain):
     return result("posture", "posture", None, "settings in place", {"checks": [], "checked_at": "2026-12-20 12:00 UTC"})
 
 
+def fake_lookalike(domain):
+    """No real network in tests."""
+    return result("lookalike", "lookalike", None, "none", {"checked": 0, "found": []})
+
+
+def fake_abuse(domain, ips, key):
+    """No real network in tests."""
+    return result("abuseipdb", "abuse", error="AbuseIPDB not configured (optional)")
+
+
 def fake_surface(domain, **kwargs):
     return result("crtsh", "surface", None, "1 live host", {"hosts": [], "live_count": 1, "names_in_logs": 1,
                                                           "expired_certs": [], "sensitive_hosts": []})
@@ -84,6 +94,8 @@ class TestScanFlow(unittest.TestCase):
         with patch("collectors.breach_watch.refresh_in_background"):
             return self.client.post("/scan", data=data)
 
+    @patch("scanner.abuseipdb.collect", side_effect=fake_abuse)
+    @patch("scanner.lookalike.collect", side_effect=fake_lookalike)
     @patch("scanner.posture.collect", side_effect=fake_posture)
     @patch("scanner.certs.collect", side_effect=fake_certs)
     @patch("scanner.subdomains.collect", side_effect=fake_surface)
@@ -110,6 +122,8 @@ class TestScanFlow(unittest.TestCase):
         listing = self.client.get("/vendors").get_data(as_text=True)
         self.assertNotIn("northwind-pay.example", listing)   # samples hidden once real data exists
 
+    @patch("scanner.abuseipdb.collect", side_effect=fake_abuse)
+    @patch("scanner.lookalike.collect", side_effect=fake_lookalike)
     @patch("scanner.posture.collect", side_effect=fake_posture)
     @patch("scanner.certs.collect", side_effect=fake_certs)
     @patch("scanner.subdomains.collect", side_effect=fake_surface)
@@ -190,6 +204,8 @@ class TestCrashIsolation(unittest.TestCase):
                  patch("scanner.shodan.collect", side_effect=fake_shodan), \
                  patch("scanner.certs.collect", side_effect=fake_certs), \
                  patch("scanner.posture.collect", side_effect=fake_posture), \
+                 patch("scanner.lookalike.collect", side_effect=fake_lookalike), \
+                 patch("scanner.abuseipdb.collect", side_effect=fake_abuse), \
                  patch("collectors.breach_watch.refresh_in_background"):
                 resp = c.post("/scan", data={"domain": "acme.com", "sector": "Other"})
                 scan_id = resp.headers["Location"].rstrip("/").split("/")[-1]

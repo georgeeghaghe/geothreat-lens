@@ -28,6 +28,16 @@ def fake_posture(domain):
     return result("posture", "posture", None, "settings in place", {"checks": [], "checked_at": "2026-12-20 12:00 UTC"})
 
 
+def fake_lookalike(domain):
+    """No real network in tests."""
+    return result("lookalike", "lookalike", None, "none", {"checked": 0, "found": []})
+
+
+def fake_abuse(domain, ips, key):
+    """No real network in tests."""
+    return result("abuseipdb", "abuse", error="AbuseIPDB not configured (optional)")
+
+
 def fake_surface(domain, **kwargs):
     return result("crtsh", "surface", None, "1 live host", {"hosts": [], "live_count": 1, "names_in_logs": 1,
                                                           "expired_certs": [], "sensitive_hosts": []})
@@ -85,6 +95,8 @@ class TestEveryPage(unittest.TestCase):
             with self.subTest(lang=code):
                 self.get_all(c, urls)
 
+    @patch("scanner.abuseipdb.collect", side_effect=fake_abuse)
+    @patch("scanner.lookalike.collect", side_effect=fake_lookalike)
     @patch("scanner.posture.collect", side_effect=fake_posture)
     @patch("scanner.certs.collect", side_effect=fake_certs)
     @patch("scanner.subdomains.collect", side_effect=fake_surface)

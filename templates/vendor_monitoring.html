@@ -50,6 +50,14 @@
   {% endif %}
   {% endfor %}
 
+  {% if diff.not_checked %}
+  <h3 class="sub">{{ _('Not checked this time') }}</h3>
+  <p class="muted small">{{ _('These hosts or addresses were not looked at in the newer scan (for example the certificate logs listed fewer subdomains), so their findings are neither confirmed nor reported as fixed. Re-scan to check them again.') }}</p>
+  <ul class="change-list same">
+    {% for f in diff.not_checked %}<li class="sev-{{ f.severity }}"><span class="mark"></span><span class="what">{{ f.label }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+
   {% if diff.skipped_sources %}
   <p class="muted small">{{ _('Not compared because the source did not answer in one of the two scans: %(list)s. Their findings are not reported as fixed.', list=diff.skipped_sources | map('label_dimension') | join(', ')) }}</p>
   {% endif %}

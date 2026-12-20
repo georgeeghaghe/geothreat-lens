@@ -709,3 +709,20 @@ details.verify dt { color: var(--muted); } details.verify dd { margin: 0; word-b
 details.verify code { font-family: Consolas, "SF Mono", monospace; font-size: .78rem; background: rgba(0,0,0,.35);
                       padding: .1rem .35rem; border-radius: 4px; user-select: all; }
 .posture-list dd { margin-bottom: .45rem; } .posture-list code { font-size: .74rem; color: var(--muted); user-select: all; }
+.source-row[data-state="skipped"] .state { border-color: var(--line); background: transparent; }
+.source-row[data-state="skipped"] .detail { color: var(--muted); }
+.sources-form .src-row { display: grid; grid-template-columns: 1fr minmax(220px, 340px) auto; gap: .8rem; align-items: center; }
+.rv { display: inline-block; font-size: .66rem; font-weight: 700; padding: .08rem .4rem; border-radius: 4px; margin-right: .25rem; vertical-align: 1px; }
+.rv.present { background: rgba(200,100,59,.2); color: #E3A184; } .rv.fixed { background: rgba(143,163,107,.2); color: #B5C690; }
+.rv.not_checked { color: var(--muted); border: 1px solid var(--line); }
+.reverify-bar { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin: .6rem 0 1rem; }
+.dispute-form { display: grid; grid-template-columns: minmax(200px, 1.2fr) 2fr 1fr auto; gap: .7rem; align-items: end; margin: .6rem 0 1rem; }
+.dispute-form label { display: flex; flex-direction: column; gap: .25rem; font-size: .8rem; color: var(--muted); }
+.dispute-table td { vertical-align: top; } .accept-form { display: flex; flex-wrap: wrap; gap: .35rem; }
+.accept-form input { min-width: 140px; }
+.dstat { display: inline-block; font-size: .68rem; font-weight: 700; padding: .08rem .45rem; border-radius: 4px; margin-right: .25rem; }
+.dstat.open { color: #E2C27A; border: 1px solid #D4A84B; } .dstat.confirmed { background: rgba(200,100,59,.22); color: #E3A184; }
+.dstat.fixed { background: rgba(143,163,107,.22); color: #B5C690; } .dstat.accepted { color: var(--muted); border: 1px solid var(--line); }
+@media (max-width: 900px) { .dispute-form { grid-template-columns: 1fr; } }
+.dispute-table th { text-align: left; }
+.cstat.chain_incomplete { color: #1a1408; background: #D4A84B; }

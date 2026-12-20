@@ -92,7 +92,9 @@ class TestTimelinePages(unittest.TestCase):
              patch("scanner.infostealers.collect", fake("hudsonrock", "credentials", 0, "none", {"employees": 0, "users": 0})), \
              patch("scanner.ssllabs.collect", fake("ssllabs", "tls", 5, "Grade A", {"endpoints": []})), \
              patch("scanner.certs.collect", fake("certs", "certs", None, "none", {"hosts": []})), \
-             patch("scanner.posture.collect", fake("posture", "posture", None, "none", {"checks": []})):
+             patch("scanner.posture.collect", fake("posture", "posture", None, "none", {"checks": []})), \
+             patch("scanner.lookalike.collect", fake("lookalike", "lookalike", None, "none", {"checked": 0, "found": []})), \
+             patch("scanner.abuseipdb.collect", fake("abuseipdb", "abuse", None, "none", {"addresses": []})):
             resp = self.client.post("/scan", data={"domain": "acme.com", "sector": "Other"})
             sid = resp.headers["Location"].rstrip("/").split("/")[-1]
             for _ in range(60):

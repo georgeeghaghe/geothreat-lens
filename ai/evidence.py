@@ -70,6 +70,28 @@ def build(v, dims, fix_cards, approval_state=None, login_check=None):
             add("finding", f"{c['observed']} (domain {v['domain']}, observed {post.get('checked_at')}).{how}",
                 fixes.POSTURE_FIX.get(c["id"]))
 
+    # Abuse reports against the vendor's addresses (AbuseIPDB)
+    ab = ev("abuse")
+    for a in [x for x in ab.get("addresses") or [] if x.get("reports")][:10]:
+        caveat = (" The address belongs to a hosting provider and does not carry the vendor's name, so the reports may "
+                  "concern another customer of that provider.") if a.get("shared") else ""
+        add("finding", f"Address {a['ip']} was reported for abuse by {a['reporters']} organisations ({a['reports']} reports "
+                       f"in {ab.get('days')} days, last {a.get('last_reported')}), AbuseIPDB confidence {a['score']}%, "
+                       f"provider {a.get('isp')}.{caveat}",
+            "abuse_reports" if (a.get("severity") in ("high", "medium") or a["score"] >= 25) else None)
+
+    # Look-alike domains registered by others
+    look = ev("lookalike")
+    for f in [x for x in look.get("found") or [] if not x.get("vendor_owned")][:15]:
+        mail = f" It has mail servers ({', '.join(f['mx'][:2])}), so it can send and receive email." if f.get("mx") else ""
+        when = f" Registered on {f['registered']}." if f.get("registered") else " Registration date unknown."
+        old = " Registered over two years ago, so it probably belongs to an unrelated organisation." \
+            if f.get("age") == "old" else ""
+        add("finding", f"Look-alike domain {f['domain']} ({f['how']}) exists"
+                       f"{' and resolves to ' + ', '.join(f['ips'][:2]) if f.get('ips') else ''}.{mail}{when}{old} "
+                       f"Owner unknown; observed {look.get('checked_at')}.",
+            "lookalike_domains" if f.get("age") != "old" else None)
+
     # How strong the evidence is
     t = proof.tally(fix_cards)
     if any(t.values()):
@@ -113,6 +135,8 @@ def build(v, dims, fix_cards, approval_state=None, login_check=None):
     # Certificates actually presented by each host (live HTTPS check)
     crow = ev("certs").get("hosts") or []
     status_text = {"expired": "EXPIRED", "name_mismatch": "issued for a different name", "untrusted": "NOT trusted",
+                   "chain_incomplete": "sent WITHOUT its intermediate certificate (incomplete chain; most browsers "
+                                       "repair this, apps and older systems fail)",
                    "expiring": "expiring within 14 days"}
     for r in crow:
         c = r.get("cert") or {}
@@ -122,7 +146,8 @@ def build(v, dims, fix_cards, approval_state=None, login_check=None):
                            f"issued for {c.get('subject')} (names: {', '.join(c.get('names') or []) or 'none'}), "
                            f"issuer {c.get('issuer')}, serial {c.get('serial')}, SHA-256 {c.get('sha256')}, "
                            f"valid {c.get('valid_from')} to {c.get('valid_to')}.{why}",
-                "cert_expired" if r["status"] in ("expired", "expiring") else "cert_untrusted")
+                "cert_expired" if r["status"] in ("expired", "expiring") else
+                "cert_chain" if r["status"] == "chain_incomplete" else "cert_untrusted")
     if crow:
         valid = [r["host"] for r in crow if r["status"] == "valid"]
         none = [r["host"] for r in crow if r["status"] == "no_https"]

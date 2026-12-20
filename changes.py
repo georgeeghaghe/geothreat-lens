@@ -83,11 +83,12 @@ def extract(dims):
 
     certs = (dims.get("certs") or {}).get("evidence") or {}
     names = {"expired": "expired", "name_mismatch": "issued for a different name", "untrusted": "not trusted",
+             "chain_incomplete": "sent without its intermediate certificate (incomplete chain)",
              "expiring": "expires soon"}
     for r in certs.get("hosts") or []:
         if r.get("status") in names:
             c = r.get("cert") or {}
-            sev = "medium" if r["status"] == "expiring" else "high"
+            sev = "medium" if r["status"] in ("expiring", "chain_incomplete") else "high"
             add(_f("cert-host", r["host"], f"Certificate on {r['host']} {names[r['status']]} "
                                            f"(serial {c.get('serial')}, valid to {c.get('valid_to')})",
                    value=r["status"], severity=sev, host=r["host"]))
@@ -96,6 +97,29 @@ def extract(dims):
     for c in posture.get("checks") or []:
         if c.get("status") == "issue":
             add(_f("posture", c["id"], c["observed"], value=c["observed"], severity=c.get("severity") or "low"))
+
+    abuse = (dims.get("abuse") or {}).get("evidence") or {}
+    for a in abuse.get("addresses") or []:
+        if a.get("reports"):
+            note = " (shared hosting address: may concern another customer)" if a.get("shared") else ""
+            add(_f("abuse", a["ip"], f"{a['ip']} reported for abuse: confidence {a['score']}%, {a['reports']} reports "
+                                     f"by {a['reporters']} organisations, last {a.get('last_reported')}{note}",
+                   value=a["score"], severity=a.get("severity") or "low", host=a["ip"]))
+
+    look = (dims.get("lookalike") or {}).get("evidence") or {}
+    for d in look.get("found") or []:
+        if d.get("vendor_owned"):
+            continue
+        age = d.get("age") or "unknown"
+        when = f"registered {d['registered']}" if d.get("registered") else "registration date unknown"
+        mail = ", can send and receive email" if d.get("mx") else ""
+        note = ", probably an unrelated organisation" if age == "old" else ""
+        sev = ("info" if age == "old" else
+               "high" if age == "recent" and d.get("mx") else
+               "medium" if age == "recent" or d.get("mx") else "low")
+        add(_f("lookalike", d["domain"],
+               f"Look-alike domain {d['domain']} exists ({d['how']}; owner unknown, {when}{mail}{note})",
+               value=d.get("registered"), severity=sev))
 
     surface = (dims.get("surface") or {}).get("evidence") or {}
     for h in surface.get("hosts") or []:
@@ -110,7 +134,8 @@ def extract(dims):
 # Which dimension produced each kind, to know whether its source ran in both scans
 KIND_SOURCE = {"port": "ports", "cve": "cves", "tls": "tls", "cert-untrusted": "tls", "breach": "breach",
                "stolen": "credentials", "stolen-host": "credentials", "host": "surface", "cert-expired": "surface", "cert-host": "certs",
-               "posture": "posture"}
+               "posture": "posture", "lookalike": "lookalike",
+               "abuse": "abuse"}
 
 
 def ran(dims):
@@ -119,9 +144,37 @@ def ran(dims):
     for key, d in dims.items():
         if not d or d.get("error"):
             continue
-        if d.get("score") is not None or key in ("surface", "certs", "posture"):
+        if d.get("score") is not None or key in ("surface", "certs", "posture", "lookalike", "abuse"):
             ok.add(key)
     return ok
+
+
+# Which list of the newer scan must contain a finding's host or address
+TARGET_OF = {"host": "surface", "cert-expired": "surface", "cert-host": "certs", "port": "ports",
+             "abuse": "abuse", "tls": "tls", "cert-untrusted": "tls"}
+
+
+def _target(f):
+    key = f["fp"].split("|", 1)[1]
+    if f["kind"] == "port":
+        return key.rsplit("|", 1)[0]          # port|ip|port -> ip
+    return key
+
+
+def _ct_source(dims):
+    return ((((dims or {}).get("surface") or {}).get("evidence") or {}).get("ct_source")) or "crt.sh"
+
+
+def looked_at(dims):
+    """Hosts and addresses each host-based source actually looked at in this scan."""
+    ev = lambda k: ((dims or {}).get(k) or {}).get("evidence") or {}
+    return {
+        "surface": {h.get("host") for h in ev("surface").get("hosts") or []},
+        "certs": {r.get("host") for r in ev("certs").get("hosts") or []},
+        "ports": {h.get("ip") for h in ev("ports").get("hosts") or []},
+        "abuse": {a.get("ip") for a in ev("abuse").get("addresses") or []},
+        "tls": {e.get("ip") for e in ev("tls").get("endpoints") or []},
+    }
 
 
 def _posture_ids(dims):
@@ -142,8 +195,21 @@ def diff(old_dims, new_dims):
             return "posture" in both and f["fp"].split("|", 1)[1] in checked
         return KIND_SOURCE.get(f["kind"]) in both
 
+    # A host or address that was not looked at in the newer scan (for example because
+    # the certificate logs were busy and listed fewer subdomains) is "not checked",
+    # never "no longer observed".
+    seen = looked_at(new_dims)
+    # Same subdomain list source in both scans: a host missing now has really gone
+    # (removed from DNS). Different source (backup list used): it may just not be listed.
+    same_discovery = "surface" in both and _ct_source(old_dims) == _ct_source(new_dims)
+
+    def still_looked_at(f):
+        target = TARGET_OF.get(f["kind"])
+        return target is None or _target(f) in seen[target] or same_discovery
+
     appeared = [f for fp, f in new.items() if fp not in old and comparable(f)]
-    gone = [f for fp, f in old.items() if fp not in new and comparable(f)]
+    gone = [f for fp, f in old.items() if fp not in new and comparable(f) and still_looked_at(f)]
+    not_checked = [f for fp, f in old.items() if fp not in new and comparable(f) and not still_looked_at(f)]
     changed = []
     for fp, f in new.items():
         if fp in old and old[fp]["value"] != f["value"]:
@@ -155,6 +221,7 @@ def diff(old_dims, new_dims):
         "appeared": sorted(appeared, key=order),
         "changed": sorted(changed, key=order),
         "gone": sorted(gone, key=order),
+        "not_checked": sorted(not_checked, key=order),
         "skipped_sources": skipped,
         "unchanged": sum(1 for fp in new if fp in old and old[fp]["value"] == new[fp]["value"]),
     }

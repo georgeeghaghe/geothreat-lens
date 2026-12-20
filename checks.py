@@ -87,6 +87,7 @@ def _rest(dims, today, out, add):
             ("expired", N_("Expired certificate on %(n)s hosts: %(list)s.")),
             ("name_mismatch", N_("Certificate for the wrong name on %(n)s hosts: %(list)s.")),
             ("untrusted", N_("Untrusted certificate on %(n)s hosts: %(list)s.")),
+            ("chain_incomplete", N_("Incomplete certificate chain on %(n)s hosts (most browsers repair it; apps and older systems fail): %(list)s.")),
             ("expiring", N_("Certificate expiring within 14 days on %(n)s hosts: %(list)s.")),
         ):
             bad = [r["host"] for r in rows if r["status"] == status]
@@ -156,6 +157,13 @@ def _rest(dims, today, out, add):
                 n=len(risky), list=", ".join(risky[:6]))
         else:
             add("ports", "clean", N_("No risky services (remote desktop, databases, file sharing...) open to the internet."))
+        import fixes
+        ai = [f"{r.get('service')} ({r['port']}) on {(h.get('names') or [h.get('ip')])[0]}"
+              for h in ports.get("hosts") or [] for r in h.get("risky") or [] if r["port"] in fixes.AI_PORTS]
+        if ai:
+            add("ai_exposure", "issue", N_("%(n)s AI services open to the internet: %(list)s."), n=len(ai), list=", ".join(ai[:6]))
+        else:
+            add("ai_exposure", "clean", N_("No exposed AI services (Ollama, Ray, vector databases...) seen."))
 
     # Breaches (HIBP)
     ok, br = _dim(dims, "breach")
@@ -184,7 +192,47 @@ def _rest(dims, today, out, add):
             add("logins", "clean", N_("No stolen staff or customer logins found in infostealer data."))
 
     _posture(dims, add)
+    _lookalike(dims, add)
+    _abuse(dims, add)
     return out
+
+
+def _abuse(dims, add):
+    d = (dims or {}).get("abuse") or {}
+    rows = (d.get("evidence") or {}).get("addresses")
+    if d.get("error") or not rows:
+        add("abuse", "not_checked", N_("Abuse reports: not checked (no AbuseIPDB key, or source unavailable)."))
+        return
+    bad = [r for r in rows if r.get("reports")]
+    if bad:
+        shared = sum(1 for r in bad if r.get("shared"))
+        add("abuse", "issue", N_("%(n)s of %(total)s vendor addresses reported for abuse in the last 90 days "
+                                 "(%(shared)s on shared hosting): %(list)s."),
+            n=len(bad), total=len(rows), shared=shared,
+            list=", ".join(f"{r['ip']} ({r['score']}%)" for r in bad[:5]))
+    else:
+        add("abuse", "clean", N_("No abuse reports in the last 90 days for the %(total)s vendor addresses checked."),
+            total=len(rows))
+
+
+def _lookalike(dims, add):
+    d = (dims or {}).get("lookalike") or {}
+    ev = d.get("evidence") or {}
+    if d.get("error") or "checked" not in ev:
+        add("lookalike", "not_checked", N_("Look-alike domains: not checked (source unavailable)."))
+        return
+    found = [f for f in ev.get("found") or [] if not f.get("vendor_owned")]
+    bad = [f["domain"] for f in found if f.get("age") != "old"]
+    older = len(found) - len(bad)
+    if bad:
+        add("lookalike", "issue", N_("%(n)s look-alike domains of unknown owner (%(recent)s registered in the last year, "
+                                     "%(mail)s can send email): %(list)s."),
+            n=len(bad), recent=sum(1 for f in found if f.get("age") == "recent"),
+            mail=sum(1 for f in found if f.get("age") != "old" and f.get("mx")), list=", ".join(bad[:6]))
+    else:
+        add("lookalike", "clean", N_("No recent look-alike domains (%(n)s variants checked; %(older)s older ones "
+                                     "probably belong to unrelated organisations)."),
+            n=ev.get("checked", 0), older=older)
 
 
 HEADER_NAMES = {"csp": "Content-Security-Policy", "clickjacking": "clickjacking protection",

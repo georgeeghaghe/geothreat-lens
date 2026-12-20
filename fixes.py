@@ -102,6 +102,14 @@ FIXES = {
         "attack": [("T1557", "Adversary-in-the-Middle"), ("T1566", "Phishing")],
         "why": N_("Browsers warn users, and people learn to click through warnings, which helps phishing."),
         "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 2},
+    "cert_chain": {
+        "title": N_("Send the full certificate chain"),
+        "steps": [N_("Configure the web server to send the intermediate certificate together with the site certificate (the full chain file from the certificate authority)."),
+                  N_("Check every host on the same server or load balancer, then test again with an SSL checker.")],
+        "impact": N_("Browsers often repair the missing link, but apps, APIs, payment systems and older devices refuse the connection, and people learn to click through certificate errors."),
+        "attack": [("T1557", "Adversary-in-the-Middle")],
+        "why": N_("The server leaves out the intermediate certificate that links its certificate to a trusted authority."),
+        "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 3},
     "cert_expired": {
         "title": N_("Renew the expired certificate"),
         "steps": [N_("Renew the certificate or remove the host if it is no longer used."),
@@ -152,6 +160,33 @@ FIXES = {
         "attack": [("T1589.001", "Gather Victim Identity Information: Credentials"), ("T1566", "Phishing")],
         "why": N_("A past breach shows what went wrong once; you need proof it cannot happen the same way again."),
         "effort": "quick", "owner": "customer", "verify": "proof", "priority": 3},
+    "ai_service": {
+        "title": N_("Take the exposed AI service off the internet"),
+        "steps": [N_("Block the AI service port at the firewall, or bind it to localhost only."),
+                  N_("If remote access is needed, put it behind a VPN or an authenticating reverse proxy."),
+                  N_("Check what models, documents or prompts it held, and rotate any keys stored on the server.")],
+        "impact": N_("Anyone on the internet uses the vendor's AI service for free, reads the documents or prompts it holds, or runs their own jobs on the vendor's servers."),
+        "attack": [("T1190", "Exploit Public-Facing Application"), ("T1496", "Resource Hijacking"), ("T1530", "Data from Cloud Storage")],
+        "why": N_("AI servers such as Ollama, Ray and vector databases usually have no login by default, and thousands are exposed online."),
+        "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 1},
+    "abuse_reports": {
+        "title": N_("Investigate servers reported for attacking others"),
+        "steps": [N_("Ask the vendor whether these addresses are theirs alone or shared with other customers of their host."),
+                  N_("If the server is theirs, check it for malware, unknown accounts and outgoing traffic, and rebuild it if compromised."),
+                  N_("Ask for the outcome in writing before giving the vendor access to your data.")],
+        "impact": N_("A server that attacks or spams others may already be controlled by criminals, who could use the same access to reach your data through the vendor."),
+        "attack": [("T1584", "Compromise Infrastructure"), ("T1496", "Resource Hijacking")],
+        "why": N_("Several independent organisations reported attacks, spam or scanning coming from the vendor's addresses."),
+        "effort": "days", "owner": "vendor_it", "verify": "proof", "priority": 2},
+    "lookalike_domains": {
+        "title": N_("Watch and take down look-alike domains"),
+        "steps": [N_("Check who owns each look-alike domain (registry lookup link) and whether the vendor registered it."),
+                  N_("Report domains used for fraud to the registrar or host for takedown, and register the most obvious ones defensively."),
+                  N_("Tell finance teams on both sides to confirm any change of bank details by phone, using a known number.")],
+        "impact": N_("A criminal emails your staff from a domain that looks like the vendor's, with a fake invoice or new bank details, and the payment goes to the criminal."),
+        "attack": [("T1583.001", "Acquire Infrastructure: Domains"), ("T1566", "Phishing"), ("T1656", "Impersonation")],
+        "why": N_("SPF and DMARC protect only the vendor's real domain; look-alike domains bypass them completely."),
+        "effort": "days", "owner": "customer", "verify": "rescan", "priority": 2},
     "email_spoofing": {
         "title": N_("Stop criminals sending email as the vendor"),
         "steps": [N_("Publish one SPF record listing the vendor's real mail senders, ending in -all (or ~all while testing)."),
@@ -209,9 +244,12 @@ DB_PORTS = {1433, 1521, 3306, 5432, 5984, 6379, 7474, 9042, 9200, 9300, 11211, 2
 SHARE_PORTS = {139, 445, 2049}
 CLEARTEXT_PORTS = {21, 23, 5800, 5900, 5901}
 SSH_PORTS = {22}
+AI_PORTS = {11434, 8265, 6333, 19530, 7860, 8188}
 
 
 def port_fix(port):
+    if port in AI_PORTS:
+        return "ai_service"
     if port in RDP_PORTS:
         return "remote_desktop"
     if port in DB_PORTS:
@@ -231,18 +269,7 @@ def fix_key(f):
     if kind == "port":
         if f["severity"] == "info":
             return None
-        port = int(f["fp"].rsplit("|", 1)[-1])
-        if port in RDP_PORTS:
-            return "remote_desktop"
-        if port in DB_PORTS:
-            return "database"
-        if port in SHARE_PORTS:
-            return "file_sharing"
-        if port in CLEARTEXT_PORTS:
-            return "cleartext_service"
-        if port in SSH_PORTS:
-            return "ssh"
-        return "exposed_service"
+        return port_fix(int(f["fp"].rsplit("|", 1)[-1]))
     if kind == "cve":
         if f.get("value") == "kev":
             return "cve_exploited"
@@ -252,6 +279,8 @@ def fix_key(f):
     if kind == "cert-expired":
         return "cert_expired"
     if kind == "cert-host":
+        if f.get("value") == "chain_incomplete":
+            return "cert_chain"
         return "cert_expired" if f.get("value") in ("expired", "expiring") else "cert_untrusted"
     if kind == "tls":
         return "tls_config" if f["severity"] in ("high", "medium", "low") and f.get("value") not in ("T", "M") else None
@@ -267,6 +296,10 @@ def fix_key(f):
         return "stolen_staff" if "|staff|" in f["fp"] else "stolen_users"
     if kind == "posture":
         return POSTURE_FIX.get(f["fp"].split("|", 1)[1])
+    if kind == "lookalike":
+        return "lookalike_domains" if f["severity"] != "info" else None
+    if kind == "abuse":
+        return "abuse_reports" if f["severity"] in ("high", "medium") or (f.get("value") or 0) >= 25 else None
     return None
 
 

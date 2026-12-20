@@ -100,6 +100,17 @@ def _for(f, dims, domain):
                      if i.get("id") == key), {})
         links = [("Public record", item["link"])] if item.get("link") else []
         return _p("confirmed", "GeoThreatLens (public DNS and HTTPS)", _when(dims, "posture"), item.get("command"), links)
+    if kind == "abuse":
+        a = next((x for x in ((dims.get("abuse") or {}).get("evidence") or {}).get("addresses") or []
+                  if x.get("ip") == key), {})
+        return _p("reported", "AbuseIPDB (reports by other organisations)", _when(dims, "abuse"), None,
+                  [("AbuseIPDB", a.get("link") or f"https://www.abuseipdb.com/check/{key}")])
+    if kind == "lookalike":
+        d = next((x for x in ((dims.get("lookalike") or {}).get("evidence") or {}).get("found") or []
+                  if x.get("domain") == key), {})
+        links = [("DNS record", d["link"])] if d.get("link") else []
+        links.append(("Registry lookup (owner, date)", d.get("whois") or f"https://lookup.icann.org/en/lookup?name={key}"))
+        return _p("confirmed", "GeoThreatLens (public DNS)", _when(dims, "lookalike"), f"nslookup {key}", links)
     return _p("reported", "-", None)
 
 

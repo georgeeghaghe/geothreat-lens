@@ -73,6 +73,27 @@
   </div>
 </form>
 
+<form method="post" action="{{ url_for('settings_sources') }}" class="panel settings-form sources-form" id="sources" autocomplete="off">
+  <h2 class="panel-title">{{ _('Optional data sources') }}</h2>
+  <p class="muted small">{{ _('Scans work without these. A free key adds one more check. Keys are encrypted on this computer and never shown again in full.') }}</p>
+  {% for sid, src in sources.items() %}
+  <div class="src-row">
+    <div>
+      <b>{{ src.name }}</b>
+      <span class="pc-note">{{ _('Abuse reports against the vendor\'s servers (attacks, spam, scanning). Free: %(free)s.', free=src.free) }}
+        <a href="{{ src.signup }}" target="_blank" rel="noopener">{{ _('Get a free key') }}</a></span>
+      {% if src.key_hint %}<span class="pc-key">{{ _('Key saved') }} {{ src.key_hint }}{% if src.key_from_env %} ({{ _('from .env') }}){% endif %}</span>{% endif %}
+      {% if src.key_unreadable %}<span class="pc-key warn">{{ _('Saved key cannot be read (encryption key file missing). Please enter it again.') }}</span>{% endif %}
+    </div>
+    <input type="password" name="{{ sid }}_key" value="" placeholder="{{ _('Leave empty to keep the saved key') if src.key_hint else _('Paste your API key here') }}" autocomplete="new-password" spellcheck="false">
+    <div>
+      {% if src.key_hint and not src.key_from_env %}<label class="small"><input type="checkbox" name="{{ sid }}_clear" value="1"> {{ _('Remove the saved key') }}</label>{% endif %}
+      <button type="submit" class="btn">{{ _('Save') }}</button>
+    </div>
+  </div>
+  {% endfor %}
+</form>
+
 <section class="panel">
   <h2 class="panel-title">{{ _('How the AI is kept honest') }}</h2>
   <ul class="honest-list">

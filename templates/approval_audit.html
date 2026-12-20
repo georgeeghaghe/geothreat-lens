@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% import "_proof.html" as pf with context %}
 <html lang="{{ current_lang }}" dir="{{ text_dir }}" translate="no" class="notranslate">
 <head>
   <meta charset="utf-8">
@@ -123,6 +124,16 @@
     <tbody>{% for n in notes %}<tr><td class="small">{{ n.created_at | fdate }}</td><td>{{ n.note }}</td><td class="small">{{ n.finding or _('General') }}</td><td class="small">{{ n.author or _('Unknown') }}</td></tr>{% endfor %}</tbody>
   </table>
   {% else %}<p class="muted">{{ _('No notes yet.') }}</p>{% endif %}
+
+  <h2>{{ _('Vendor disputes') }}</h2>
+  {% if disputes %}
+  <table>
+    <thead><tr><th>{{ _('Finding') }}</th><th>{{ _('Vendor\'s reason') }}</th><th>{{ _('Raised') }}</th><th>{{ _('Status') }}</th></tr></thead>
+    <tbody>{% for d in disputes %}<tr><td class="small">{{ d.label }}</td><td>{{ d.reason }}</td>
+      <td class="small">{{ d.raised_at }}{% if d.raised_by %}<br>{{ d.raised_by }}{% endif %}</td>
+      <td><b>{{ pf.dispute_label(d.result.status) }}</b><br><span class="small muted">{{ pf.dispute_why(d.result) }}</span></td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted">{{ _('No disputes recorded.') }}</p>{% endif %}
 
   <h2>{{ _('Decision history') }}</h2>
   {% if history %}

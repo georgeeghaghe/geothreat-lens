@@ -212,9 +212,10 @@
     <h3 class="sub">{{ _('Quick read') }}</h3>
     {% if v.reports %}
     <p class="exec-snippet">{{ v.reports.executive }}</p>
-    <a class="link" href="{{ url_for('vendor_reports', vid=v.id) }}">{{ _('Read all four AI reports') }} →</a>
+    <a class="link" href="{{ url_for('vendor_reports', vid=v.id) }}">{{ _('Open the reports: findings, evidence and PDFs for each audience') }} →</a>
     {% else %}
-    <p class="exec-snippet muted">{{ ngettext('The AI executive summary appears here from Phase 3. Until then the score covers the %(num)d source collected so far.', 'The AI executive summary appears here from Phase 3. Until then the score covers the %(num)d sources collected so far.', v.scored_dimensions) }}</p>
+    <p class="exec-snippet muted">{{ ngettext('The score covers the %(num)d source that answered in this scan.', 'The score covers the %(num)d sources that answered in this scan.', v.scored_dimensions) }}
+      <a class="link" href="{{ url_for('vendor_reports', vid=v.id) }}">{{ _('Open the reports: findings, evidence and PDFs for each audience') }} →</a></p>
     <form method="post" action="{{ url_for('scan') }}">
       <input type="hidden" name="domain" value="{{ v.domain }}">
       <input type="hidden" name="sector" value="{{ v.sector }}">
@@ -246,7 +247,7 @@
           <td><b>{{ r.host }}</b>{% for w in r.sensitive %} <span class="tag warn">{{ w }}</span>{% endfor %}</td>
           <td class="mono small">{{ r.ips | join(', ') }}</td>
           <td>{% for p in r.ports %}{% set rk = r.risky | selectattr('port', 'equalto', p) | first %}<span class="port {{ ('risky' if rk.points >= 20 else 'minor') if rk }}">{{ p }}</span>{% else %}<span class="muted small">{{ _('no data') }}</span>{% endfor %}</td>
-          <td class="small">{% if r.live_cert %}<span class="cstat {{ r.live_cert.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS'), 'not_public': _('Private address')}.get(r.live_cert.status, r.live_cert.status) }}</span>{% if r.live_cert.valid_to %} <span class="muted">{{ _('to %(date)s', date=r.live_cert.valid_to) }}</span>{% endif %}{% elif r.cert_expiry %}<span class="{{ 't-high' if r.cert_expired }}">{{ _('expired %(date)s', date=r.cert_expiry) if r.cert_expired else _('valid to %(date)s', date=r.cert_expiry) }}</span>{% if r.cert_wildcard and not r.cert_expired %} <span class="muted">({{ _('wildcard') }})</span>{% endif %}{% else %}<span class="muted">-</span>{% endif %}</td>
+          <td class="small">{% if r.live_cert %}<span class="cstat {{ r.live_cert.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'chain_incomplete': _('Incomplete chain'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS'), 'not_public': _('Private address')}.get(r.live_cert.status, r.live_cert.status) }}</span>{% if r.live_cert.valid_to %} <span class="muted">{{ _('to %(date)s', date=r.live_cert.valid_to) }}</span>{% endif %}{% elif r.cert_expiry %}<span class="{{ 't-high' if r.cert_expired }}">{{ _('expired %(date)s', date=r.cert_expiry) if r.cert_expired else _('valid to %(date)s', date=r.cert_expiry) }}</span>{% if r.cert_wildcard and not r.cert_expired %} <span class="muted">({{ _('wildcard') }})</span>{% endif %}{% else %}<span class="muted">-</span>{% endif %}</td>
           <td>{% if r.affected %}<span class="kev">{{ _('Affected') }}</span><div class="small t-high">{{ r.reasons | join(', ') }}</div>{% else %}<span class="ok-pill">{{ _('No issue seen') }}</span>{% endif %}</td>
         </tr>
         {% endfor %}

@@ -5,9 +5,13 @@
 
 {% macro badge(p) %}{% if p %}<span class="conf {{ p.confidence }}" title="{{ conf_help(p.confidence) }}">{{ conf_label(p.confidence) }}</span>{% endif %}{% endmacro %}
 
+{% macro rv_label(st) %}{{ {'present': _('Still present'), 'fixed': _('Fixed'), 'not_checked': _('Could not re-check'), 'source': _('Third-party source: refreshed by a full re-scan')}.get(st, st) }}{% endmacro %}
+
+{% macro rv_badge(r) %}{% if r and r.status != 'source' %}<span class="rv {{ r.status }}" title="{{ _('Re-checked %(at)s', at=r.at) }}">{{ rv_label(r.status) }}</span>{% endif %}{% endmacro %}
+
 {% macro finding(f) %}
 <li class="proof-item">
-  {{ badge(f.proof) }} {{ f.label }}
+  {{ badge(f.proof) }} {{ rv_badge(f.reverify) }}{% if f.dispute %}<span class="dstat {{ f.dispute.result.status }}" title="{{ f.dispute.reason }}">{{ _('Disputed') }}: {{ dispute_label(f.dispute.result.status) }}</span> {% endif %}{{ f.label }}
   {% if f.proof %}
   <details class="verify">
     <summary>{{ _('Verify it yourself') }}</summary>
@@ -17,6 +21,7 @@
       {% if f.proof.command %}<dt>{{ _('Command') }}</dt><dd><code>{{ f.proof.command }}</code></dd>{% endif %}
       {% if f.proof.links %}<dt>{{ _('Public record') }}</dt><dd>{% for l in f.proof.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>{{ ' · ' if not loop.last }}{% endfor %}</dd>{% endif %}
       <dt>{{ _('Confidence') }}</dt><dd>{{ conf_label(f.proof.confidence) }}: {{ conf_help(f.proof.confidence) }}</dd>
+      {% if f.reverify %}<dt>{{ _('Re-checked') }}</dt><dd>{{ f.reverify.at }}: {{ rv_label(f.reverify.status) }}{% if f.reverify.detail %} ({{ f.reverify.detail }}){% endif %}</dd>{% endif %}
     </dl>
   </details>
   {% endif %}
@@ -24,7 +29,7 @@
 {% endmacro %}
 
 {% macro finding_print(f) %}
-<li>{% if f.proof %}<b class="cf {{ f.proof.confidence }}">{{ conf_label(f.proof.confidence) }}</b> {% endif %}{{ f.label }}
+<li>{% if f.proof %}<b class="cf {{ f.proof.confidence }}">{{ conf_label(f.proof.confidence) }}</b> {% endif %}{% if f.reverify and f.reverify.status != 'source' %}<b class="cf rv-{{ f.reverify.status }}">{{ rv_label(f.reverify.status) }} · {{ f.reverify.at }}</b> {% endif %}{% if f.dispute %}<b class="cf">{{ _('Disputed') }}: {{ dispute_label(f.dispute.result.status) }}</b> {% endif %}{{ f.label }}
   {% if f.proof %}<div class="small muted">{{ _('Source') }}: {{ f.proof.source }} · {{ _('Checked') }}: {{ f.proof.checked_at or '-' }}</div>
   {% if f.proof.command %}<div class="cmd">{{ f.proof.command }}</div>{% endif %}
   {% for l in f.proof.links %}<div class="small">{{ l.label }}: {{ l.url }}</div>{% endfor %}{% endif %}
@@ -32,3 +37,9 @@
 {% endmacro %}
 
 {% macro strength(e) %}{% if e and (e.confirmed or e.reported or e.possible) %}{{ _('Evidence: %(c)s confirmed, %(r)s reported, %(p)s possible', c=e.confirmed, r=e.reported, p=e.possible) }}{% endif %}{% endmacro %}
+
+{% macro reverify_line(r) %}{% if r %}{{ _('Re-verified %(at)s: %(p)s still present, %(f)s fixed, %(n)s could not be re-checked; %(s)s from third-party sources (refreshed by a full re-scan).', at=r.at, p=r.present, f=r.fixed, n=r.not_checked, s=r.source) }}{% endif %}{% endmacro %}
+
+{% macro dispute_label(st) %}{{ {'open': _('Open'), 'confirmed': _('Confirmed'), 'fixed': _('Fixed'), 'accepted': _('Accepted risk')}.get(st, st) }}{% endmacro %}
+
+{% macro dispute_why(r) %}{% if r.status == 'accepted' %}{{ r.why }} ({{ r.at }}){% elif r.status == 'confirmed' %}{{ _('Still there when checked again on %(at)s.', at=r.at) }}{% elif r.status == 'fixed' %}{{ _('Gone when checked again on %(at)s.', at=r.at) }}{% elif 'not looked' in r.why %}{{ _('Not checked again yet: the source or host was not looked at in the later scan.') }}{% else %}{{ _('Waiting for Re-verify now or the next scan.') }}{% endif %}{% endmacro %}

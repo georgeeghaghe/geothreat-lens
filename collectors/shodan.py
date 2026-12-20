@@ -62,7 +62,16 @@ RISKY_PORTS = {
     8000: ("Dev server", 8, "development or admin service"),
     8888: ("Dev server", 8, "development or notebook server"),
     22: ("SSH", 5, "remote shell; fine if keys only and patched"),
+    # AI services: usually no login by default, and they can expose models, prompts and company data
+    11434: ("Ollama AI", 30, "AI model server with no login by default: anyone can use, pull or delete models"),
+    8265: ("Ray dashboard", 35, "AI compute cluster dashboard; unauthenticated job submission has been exploited in the wild"),
+    6333: ("Qdrant vector DB", 30, "AI vector database, often holding company documents, frequently left without a key"),
+    19530: ("Milvus vector DB", 30, "AI vector database, often holding company documents"),
+    7860: ("Gradio AI app", 20, "AI demo app, often an internal prototype left online"),
+    8188: ("ComfyUI", 20, "AI image generation server with no login by default"),
 }
+# Subset of RISKY_PORTS that are AI services (their own fix card)
+AI_PORTS = {11434, 8265, 6333, 19530, 7860, 8188}
 # Ports every public website or mail server is expected to have
 EXPECTED_PORTS = {25, 53, 80, 443, 465, 587, 993, 995}
 OTHER_PORT_POINTS = 2      # each unexpected port not listed above

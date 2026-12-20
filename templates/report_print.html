@@ -34,6 +34,7 @@
     .st.issue { color: #a3471f; } .st.clean { color: #4f6b2e; } .st.not_checked { color: #8a8f99; }
     .card { border: 1px solid #e3ddd0; border-left: 4px solid #D4A84B; border-radius: 8px; padding: 12px 16px; margin: 0 0 12px; break-inside: avoid; }
     .cf { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; padding: 1px 5px; border-radius: 4px; border: 1px solid; }
+    .cf.rv-present { color: #8f2a22; } .cf.rv-fixed { color: #4f6b2e; } .cf.rv-not_checked { color: #6b7280; }
     .cf.confirmed { color: #4f6b2e; } .cf.reported { color: #7a5c12; } .cf.possible { color: #6b7280; }
     .cmd { font-family: Consolas, monospace; font-size: 10.5px; background: #f4f1ea; padding: 2px 6px; border-radius: 4px; margin: 2px 0; word-break: break-all; }
     ul.proof { padding-left: 16px; margin: 0; } ul.proof li { margin-bottom: 6px; }
@@ -51,7 +52,7 @@
     th { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; font-weight: 600; }
     .cs { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
     .cs.valid { color: #4f6b2e; border: 1px solid #8FA36B; } .cs.no_https, .cs.not_public { color: #6b7280; border: 1px solid #ccc; }
-    .cs.expired, .cs.name_mismatch, .cs.untrusted { color: #fff; background: #C8643B; } .cs.expiring { background: #D4A84B; }
+    .cs.expired, .cs.name_mismatch, .cs.untrusted { color: #fff; background: #C8643B; } .cs.expiring, .cs.chain_incomplete { background: #D4A84B; }
     .scen { border-left: 3px solid #E3A184; padding: 4px 12px; margin: 0 0 10px; break-inside: avoid; }
     ol.plain { padding-left: 20px; } ol.plain li { margin-bottom: 6px; }
     .kv { display: grid; grid-template-columns: 170px 1fr; gap: 5px 12px; margin: 0; } .kv dt { color: #6b7280; } .kv dd { margin: 0; }
@@ -113,6 +114,7 @@
     <p><b>{% if summary.issues %}{{ ngettext('%(num)d issue needs action', '%(num)d issues need action', summary.issues) }}{% else %}{{ _('No issues found') }}{% endif %}</b>
       ({{ _('%(c)s critical, %(h)s high, %(m)s medium', c=summary.critical, h=summary.high, m=summary.medium) }}).
       {{ _('%(n)s checks clean', n=summary.clean) }}.{% if pf.strength(summary.evidence) | trim %} {{ pf.strength(summary.evidence) }}.{% endif %}</p>
+    {% if reverify %}<p class="small" style="margin:6px 0 0">{{ pf.reverify_line(reverify) }}</p>{% endif %}
     {% if summary.top %}<ul>{% for c in summary.top %}<li>{{ check_text(c) }}</li>{% endfor %}</ul>{% endif %}
   </div>
 
@@ -235,7 +237,7 @@
     <thead><tr><th>{{ _('Host') }}</th><th>{{ _('Status') }}</th><th>{{ _('Certificate for') }}</th><th>{{ _('Issuer') }}</th><th>{{ _('Serial number') }}</th><th>{{ _('Valid until') }}</th></tr></thead>
     <tbody>{% for r in cert_rows %}{% set c = r.cert or {} %}
       <tr><td class="mono">{{ r.host }}{% if r.ip %}<br><span class="muted">{{ r.ip }}</span>{% endif %}</td>
-        <td><span class="cs {{ r.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS'), 'not_public': _('Private address')}.get(r.status, r.status) }}</span>{% if r.error and r.status != 'no_https' %}<br><span class="small muted">{{ r.error }}</span>{% endif %}</td>
+        <td><span class="cs {{ r.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'chain_incomplete': _('Incomplete chain'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS'), 'not_public': _('Private address')}.get(r.status, r.status) }}</span>{% if r.error and r.status != 'no_https' %}<br><span class="small muted">{{ r.error }}</span>{% endif %}</td>
         <td>{{ c.subject or '-' }}</td><td>{{ c.issuer or '-' }}</td><td class="mono">{{ c.serial or '-' }}</td>
         <td>{{ c.valid_to | fdate if c.valid_to else '-' }}</td></tr>
     {% endfor %}</tbody>
@@ -268,13 +270,29 @@
 
   <h2>{{ _('Method and sources') }}</h2>
   <ul>
-    <li>{{ _('Subdomains: public certificate transparency logs (crt.sh).') }}</li>
+    <li>{{ _('Subdomains: public certificate transparency logs (crt.sh, Cert Spotter as backup).') }}</li>
+    <li>{{ _('Email, website and DNS settings: public DNS and one normal page request. Look-alike domains: public DNS only.') }}</li>
+    <li>{{ _('Abuse reports against the vendor\'s addresses: AbuseIPDB (when a key is set).') }}</li>
     <li>{{ _('Certificates: TLS handshake on port 443 with each live host, like a browser.') }}</li>
     <li>{{ _('TLS configuration of the main domain: Qualys SSL Labs.') }}</li>
     <li>{{ _('Open ports and software: Shodan InternetDB. Vulnerability details: NIST NVD and the CISA list of exploited vulnerabilities.') }}</li>
     <li>{{ _('Breaches: Have I Been Pwned. Stolen logins: Hudson Rock infostealer data.') }}</li>
     <li>{{ _('No intrusive testing was done: only public data and normal connections.') }}</li>
   </ul>
+
+  {% if disputes %}
+  <h2>{{ _('Vendor disputes') }}</h2>
+  <table><thead><tr><th>{{ _('Finding') }}</th><th>{{ _('Vendor\'s reason') }}</th><th>{{ _('Raised') }}</th><th>{{ _('Status') }}</th></tr></thead>
+  <tbody>{% for d in disputes %}<tr><td>{{ d.label }}</td><td>{{ d.reason }}</td><td class="small">{{ d.raised_at }}{% if d.raised_by %}<br>{{ d.raised_by }}{% endif %}</td>
+    <td><b>{{ pf.dispute_label(d.result.status) }}</b><br><span class="small muted">{{ pf.dispute_why(d.result) }}</span></td></tr>{% endfor %}</tbody></table>
+  {% endif %}
+
+  {% if bundle_fingerprint %}
+  <h2>{{ _('Evidence bundle') }}</h2>
+  <p>{{ _('The raw answers of every source, the findings and their proof can be downloaded as a ZIP from the Reports tab. Its fingerprint (SHA-256 of manifest.sha256) is:') }}</p>
+  <p class="mono">{{ bundle_fingerprint }}</p>
+  <p class="small muted">{{ _('Anyone can check the ZIP has not been changed: PowerShell Get-FileHash -Algorithm SHA256 manifest.sha256, or sha256sum manifest.sha256 on macOS and Linux, must give this value.') }}</p>
+  {% endif %}
 
   <h2>{{ _('Evidence appendix') }}</h2>
   <p class="small muted">
