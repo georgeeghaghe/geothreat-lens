@@ -58,8 +58,25 @@ Settings live in a `.env` file, created automatically from `.env.example` on fir
 | `SSLLABS_EMAIL` | Your email registered with the [SSL Labs API](https://github.com/ssllabs/ssllabs-scan/blob/master/ssllabs-api-docs-v4.md). Free work or school email; Gmail and similar are refused. |
 | `NVD_API_KEY` | Optional free key from [NVD](https://nvd.nist.gov/developers/request-an-api-key). Makes vulnerability lookups faster. |
 | `HOST`, `PORT` | Where the app listens. Default `127.0.0.1:5000` (this computer only). |
+| `APP_PASSWORD` | Optional. Asks for a password before showing any page. Set it whenever `HOST` is not `127.0.0.1`. |
+| `ALLOWED_HOSTS` | Extra names the app answers to, comma separated. `localhost` always works. |
+| `GEOTHREAT_KEY_FILE` | Optional. Where the key that encrypts saved API keys is kept. Default: your user profile, outside the project folder. |
 
 Breach data needs no key.
+
+## Security of the app itself
+
+GeoThreatLens handles API keys and vendor findings, so it protects itself too:
+
+- **Local only by default.** It listens on `127.0.0.1` and only answers requests addressed to `localhost`, which blocks DNS-rebinding attacks from malicious websites.
+- **Encrypted API keys.** Keys saved in Settings are encrypted (Fernet: AES with HMAC) before they reach `geothreat.db`. The encryption key is kept in a separate file in your user profile, so a copied or shared database reveals no key. If that file is lost, the app asks you to enter your keys again.
+- **Browser protections.** Content-Security-Policy with a fresh nonce on every page, no inline event handlers, clickjacking and MIME-sniffing protection, no referrer leaks, and a same-origin check on every form.
+- **Safe network checks.** The tool only connects to public internet addresses. A vendor name pointing to a private address (for example `192.168.x.x`) is reported as "Private address" and never contacted.
+- **Optional password.** Set `APP_PASSWORD` if the app is reachable from other computers. Development mode (`FLASK_DEBUG=1`) refuses to start on anything but `127.0.0.1`.
+- **Checked on every push.** GitHub Actions run pip-audit (known vulnerable dependencies), Bandit (insecure code patterns) and Gitleaks (secrets committed by mistake). Dependabot proposes security updates weekly.
+- **Passive by design.** No exploitation, no brute force, no port scanning by the tool itself: findings come from public sources and one normal HTTPS handshake per host.
+
+Found a security problem? Please open a private report via GitHub's "Report a vulnerability" button on the Security tab rather than a public issue.
 
 ## Languages
 

@@ -26,7 +26,7 @@
   <div class="stat"><span>{{ _('Vendors monitored') }}</span><b>{{ vendors | length }}</b></div>
   <div class="stat"><span>{{ _('High risk') }}</span><b class="t-high">{{ high | length }}</b></div>
   <div class="stat"><span>{{ _('Alerts this week') }}</span><b class="t-medium">{{ alerts | length }}</b></div>
-  <div class="stat"><span>{{ _('Average score') }}</span><b>{{ ((vendors | sum(attribute='overall')) / (vendors | length)) | round | int }}</b></div>
+  <div class="stat"><span>{{ _('Average score') }}</span><b>{{ ((vendors | sum(attribute='overall')) / (vendors | length)) | round | int if vendors else '–' }}</b></div>
 </section>
 
 <section class="panel table-panel">
@@ -36,13 +36,13 @@
     </thead>
     <tbody>
       {% for v in vendors %}
-      <tr onclick="location.href='{{ url_for('vendor_overview', vid=v.id) }}'">
+      <tr data-href="{{ url_for('vendor_overview', vid=v.id) }}">
         <td><a class="vlink" href="{{ url_for('vendor_overview', vid=v.id) }}">{{ v.domain }}</a></td>
         <td>{{ label(v.sector) }}</td>
         <td>{% for c in v.crown_jewels %}<span class="tag">{{ label(c) }}</span>{% endfor %}</td>
         <td><span class="score-pill {{ v.level }}">{{ v.overall }}</span></td>
         {% set st = (v.approval_state or {}).status or 'none' %}
-        <td><a class="status-badge {{ st }}" href="{{ url_for('vendor_approval', vid=v.id) }}" onclick="event.stopPropagation()">{{ status_label(st) }}</a></td>
+        <td><a class="status-badge {{ st }}" href="{{ url_for('vendor_approval', vid=v.id) }}">{{ status_label(st) }}</a></td>
         <td class="delta {{ 'up' if v.delta > 0 else 'down' if v.delta < 0 else '' }}">
           {% if v.delta > 0 %}▲ {{ v.delta }}{% elif v.delta < 0 %}▼ {{ -v.delta }}{% else %}–{% endif %}
         </td>

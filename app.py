@@ -13,11 +13,12 @@ import webbrowser
 from datetime import date, datetime, timezone
 from urllib.parse import urlparse
 
-from flask import Flask, abort, jsonify, make_response, redirect, render_template, request, url_for
+from flask import Flask, Response, abort, g, jsonify, make_response, redirect, render_template, request, url_for
 from flask_babel import Babel, format_date, get_locale, ngettext, gettext as _
 
 import i18n
 import approvals
+import security
 from ai import evidence as ai_evidence, providers as ai_providers, reports as ai_reports, settings as ai_settings
 import changes
 import logins
@@ -61,7 +62,29 @@ def create_app():
         approvals.ensure_tables(conn)
         ai_reports.ensure_tables(conn)
         logins.ensure_tables(conn)
+        ai_settings.encrypt_saved_keys(conn)   # keys saved by older versions
     breach_watch.refresh_in_background(db_path, user_agent)
+
+    # ---------- protections for the app itself (security.py) ----------
+    @app.before_request
+    def guard_request():
+        g.csp_nonce = security.new_nonce()
+        if not security.host_allowed(request.host):
+            # a website using DNS rebinding sends its own name, not localhost
+            return Response("Host not allowed. Add it to ALLOWED_HOSTS if this is intended.",
+                            status=400, mimetype="text/plain")
+        if request.path != "/health" and not security.check_basic_auth(request.headers.get("Authorization")):
+            return Response("Password required", status=401, mimetype="text/plain",
+                            headers={"WWW-Authenticate": 'Basic realm="GeoThreatLens", charset="UTF-8"'})
+        return None
+
+    @app.after_request
+    def security_headers(resp):
+        return security.apply_headers(resp, getattr(g, "csp_nonce", "none"))
+
+    @app.context_processor
+    def inject_nonce():
+        return {"csp_nonce": getattr(g, "csp_nonce", "")}
 
     # ---------- template helpers ----------
     @app.template_filter("compact")
@@ -325,7 +348,7 @@ def create_app():
         check_list = sorted([c for c in checks.run(dims_now) if c["status"] != "not_checked"],   # only what was checked
                             key=lambda c: c["status"] != "issue")                          # issues first
         cert_ev = (dims_now.get("certs") or {}).get("evidence") or {}
-        order = ["expired", "name_mismatch", "untrusted", "expiring", "valid", "no_https"]
+        order = ["expired", "name_mismatch", "untrusted", "expiring", "valid", "no_https", "not_public"]
         finding_cards = ai_reports.finding_cards(report["pack"], cards, report)
         return {
             "v": v, "report": report, "checks": check_list, "check_counts": checks.counts(check_list),
@@ -657,14 +680,20 @@ def main():
     host = os.getenv("HOST", "127.0.0.1")
     port = int(os.getenv("PORT", "5000"))
     url = f"http://localhost:{port}"
+    if security.exposed(host) and not security.password() and not os.getenv("GEOTHREAT_IN_DOCKER"):
+        print("WARNING: HOST is not 127.0.0.1, so other computers may reach this app.\n"
+              "         Set APP_PASSWORD in .env to require a password.")
 
     # --open: launch the browser once (start scripts use this)
     if "--open" in sys.argv and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         threading.Timer(1.5, lambda: webbrowser.open(url)).start()
 
     if app.config["DEBUG"]:
+        if security.exposed(host):
+            # the debugger can run code: never offer it to other computers
+            sys.exit("Development mode (DEBUG) only runs on 127.0.0.1. Remove DEBUG or set HOST=127.0.0.1.")
         print(f"Development mode: open {url}")
-        app.run(host=host, port=port, debug=True)
+        app.run(host=host, port=port, debug=True)  # nosec B201 - loopback only, checked above
     else:
         from waitress import serve
         print(f"GeoThreatLens is running at {url}  (press Ctrl+C to stop)")

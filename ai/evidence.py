@@ -109,8 +109,11 @@ def build(v, dims, fix_cards, approval_state=None, login_check=None):
     if crow:
         valid = [r["host"] for r in crow if r["status"] == "valid"]
         none = [r["host"] for r in crow if r["status"] == "no_https"]
+        private = [r["host"] for r in crow if r["status"] == "not_public"]
         add("certs", f"Certificates checked live on {len(crow)} hosts. Valid on {len(valid)}: "
-                     f"{', '.join(valid[:30]) or 'none'}. No HTTPS answer from {len(none)}: {', '.join(none[:20]) or 'none'}.")
+                     f"{', '.join(valid[:30]) or 'none'}. No HTTPS answer from {len(none)}: {', '.join(none[:20]) or 'none'}."
+                     + (f" Not contacted because the name points to a private address: {', '.join(private[:20])}."
+                        if private else ""))
 
     # Attack surface: non-public looking and expired-certificate subdomains
     surf = ev("surface")

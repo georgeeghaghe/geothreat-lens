@@ -40,7 +40,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
+<script nonce="{{ csp_nonce }}">
 (function () {
   var url = "{{ url_for('scan_status', scan_id=scan.id) }}";
   var started = Date.now();

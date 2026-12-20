@@ -103,6 +103,7 @@
       <span class="status"><i></i> v0.2 &middot; {{ _('Local instance') }}</span>
     </div>
   </footer>
+  <script src="{{ url_for('static', filename='js/app.js', v=asset_version()) }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

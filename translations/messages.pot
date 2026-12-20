@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 01:13+0100\n"
+"POT-Creation-Date: 2026-12-20 12:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,44 +17,44 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app.py:86
+#: app.py:109
 msgid "today"
 msgstr ""
 
-#: app.py:88
+#: app.py:111
 msgid "yesterday"
 msgstr ""
 
-#: app.py:90
+#: app.py:113
 #, python-format
 msgid "%(num)d day ago"
 msgid_plural "%(num)d days ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:91 app.py:112
+#: app.py:114 app.py:135
 #, python-format
 msgid "%(num)d month ago"
 msgid_plural "%(num)d months ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:110
+#: app.py:133
 msgid "this month"
 msgstr ""
 
-#: app.py:113
+#: app.py:136
 #, python-format
 msgid "%(num)d year ago"
 msgid_plural "%(num)d years ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:232
+#: app.py:255
 msgid "Enter a valid vendor domain, for example acmecorp.com"
 msgstr ""
 
-#: app.py:237
+#: app.py:260
 msgid "That alert email does not look valid"
 msgstr ""
 
@@ -1925,6 +1925,10 @@ msgstr ""
 msgid "No HTTPS"
 msgstr ""
 
+#: templates/report_print.html:231 templates/vendor_reports.html:79
+msgid "Private address"
+msgstr ""
+
 #: templates/report_print.html:239 templates/vendor_reports.html:165
 msgid "Stolen logins: evidence"
 msgstr ""
@@ -2230,117 +2234,123 @@ msgstr ""
 msgid "from .env"
 msgstr ""
 
-#: templates/settings.html:36
+#: templates/settings.html:31
+msgid ""
+"Saved key cannot be read (encryption key file missing). Please enter it "
+"again."
+msgstr ""
+
+#: templates/settings.html:37
 msgid "2. Connection"
 msgstr ""
 
-#: templates/settings.html:41
+#: templates/settings.html:42
 msgid "Install Ollama from ollama.com and open it."
 msgstr ""
 
-#: templates/settings.html:42
+#: templates/settings.html:43
 msgid "Download a model, for example: ollama pull llama3.1"
 msgstr ""
 
-#: templates/settings.html:43
+#: templates/settings.html:44
 msgid "Click Load models, pick it, then Test connection."
 msgstr ""
 
-#: templates/settings.html:45
+#: templates/settings.html:46
 msgid "Ollama address"
 msgstr ""
 
-#: templates/settings.html:47
+#: templates/settings.html:48
 msgid "In Docker use http://host.docker.internal:11434"
 msgstr ""
 
-#: templates/settings.html:50
+#: templates/settings.html:51
 msgid "API key"
 msgstr ""
 
-#: templates/settings.html:51
+#: templates/settings.html:52
 msgid "Leave empty to keep the saved key"
 msgstr ""
 
-#: templates/settings.html:51
+#: templates/settings.html:52
 msgid "Paste your API key here"
 msgstr ""
 
-#: templates/settings.html:52
+#: templates/settings.html:53
 msgid ""
 "Stored only in the local database on this computer. Never shown again, "
 "never exported."
 msgstr ""
 
-#: templates/settings.html:55
+#: templates/settings.html:56
 msgid "Remove the saved key"
 msgstr ""
 
-#: templates/settings.html:58 templates/vendor_prediction.html:26
+#: templates/settings.html:59 templates/vendor_prediction.html:26
 msgid "Model"
 msgstr ""
 
-#: templates/settings.html:60
+#: templates/settings.html:61
 msgid "Model name"
 msgstr ""
 
-#: templates/settings.html:62
+#: templates/settings.html:63
 msgid "Load models"
 msgstr ""
 
-#: templates/settings.html:69
+#: templates/settings.html:70
 msgid "Test connection"
 msgstr ""
 
-#: templates/settings.html:70
+#: templates/settings.html:71
 msgid "Save settings"
 msgstr ""
 
-#: templates/settings.html:76
+#: templates/settings.html:77
 msgid "How the AI is kept honest"
 msgstr ""
 
-#: templates/settings.html:78
+#: templates/settings.html:79
 msgid "Scores, dates, counts and CVEs are calculated by the app, not by the AI."
 msgstr ""
 
-#: templates/settings.html:79
+#: templates/settings.html:80
 msgid ""
 "The AI only receives the evidence from your scan, each fact numbered, and"
 " the built-in fixes."
 msgstr ""
 
-#: templates/settings.html:80
+#: templates/settings.html:81
 msgid ""
 "Every sentence must cite its evidence. A checker rejects anything that is"
 " not in the evidence."
 msgstr ""
 
-#: templates/settings.html:81
+#: templates/settings.html:82
 msgid ""
 "If the AI fails the check twice, the report uses the built-in text "
 "instead."
 msgstr ""
 
-#: templates/settings.html:90
+#: templates/settings.html:91
 msgid "Testing…"
 msgstr ""
 
-#: templates/settings.html:90
-msgid "Loading models…"
-msgstr ""
-
 #: templates/settings.html:91
-#, python-format
-msgid "Connected in %(ms)s ms. The model answered: %(text)s"
+msgid "Loading models…"
 msgstr ""
 
 #: templates/settings.html:92
 #, python-format
-msgid "%(n)s models found. Pick one in the Model field."
+msgid "Connected in %(ms)s ms. The model answered: %(text)s"
 msgstr ""
 
 #: templates/settings.html:93
+#, python-format
+msgid "%(n)s models found. Pick one in the Model field."
+msgstr ""
+
+#: templates/settings.html:94
 msgid "No models found. For Ollama, download one first."
 msgstr ""
 

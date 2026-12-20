@@ -16,6 +16,9 @@ SHA-256 fingerprint, validity dates, and a status:
   name_mismatch  the certificate is for a different name
   untrusted      not trusted for another reason (self-signed, broken chain...)
   no_https       nothing answered on port 443
+  not_public     the name points to a private or internal address; not
+                 contacted, so a hostile DNS record cannot make this tool
+                 connect into the user's own network
 
 Each row links to the certificate's public record on crt.sh so anyone can verify it.
 Nothing is sent to the host apart from a normal TLS handshake.
@@ -26,6 +29,7 @@ import ssl
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
+import security
 from collectors.common import result
 
 PORT = 443
@@ -89,11 +93,15 @@ def check_host(host, now=None):
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
-        with socket.create_connection((host, PORT), timeout=TIMEOUT) as sock:
+        with security.connect_public(host, PORT, TIMEOUT) as sock:
             row["ip"] = sock.getpeername()[0]
             with ctx.wrap_socket(sock, server_hostname=host) as tls:
                 der = tls.getpeercert(binary_form=True)
         row["cert"] = _decode(der)
+    except PermissionError as e:
+        row["status"] = "not_public"
+        row["error"] = str(e)[:120]
+        return row
     except (OSError, ValueError) as e:
         row["error"] = str(e)[:120]
         return row
@@ -101,7 +109,7 @@ def check_host(host, now=None):
     trust_error = None
     try:
         ctx = ssl.create_default_context()
-        with socket.create_connection((host, PORT), timeout=TIMEOUT) as sock:
+        with socket.create_connection((row["ip"], PORT), timeout=TIMEOUT) as sock:
             with ctx.wrap_socket(sock, server_hostname=host):
                 pass
     except ssl.SSLCertVerificationError as e:
@@ -135,7 +143,7 @@ def collect(domain, surface_hosts=None):
         hosts = list(dict.fromkeys(hosts))[:MAX_HOSTS]
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:
             rows = list(pool.map(check_host, hosts))
-        counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("valid",) + PROBLEMS + ("no_https",)}
+        counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("valid",) + PROBLEMS + ("no_https", "not_public")}
         bad = [r for r in rows if r["status"] in PROBLEMS]
         if bad:
             finding = f"{len(bad)} of {len(rows)} hosts present a problem certificate (e.g. {bad[0]['host']}: {bad[0]['status']})"

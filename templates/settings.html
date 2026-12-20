@@ -28,6 +28,7 @@
         <span class="pc-note">{{ _('The scan evidence is sent to this provider.') }}</span>
         {% endif %}
         {% if p.key_hint %}<span class="pc-key">{{ _('Key saved') }} {{ p.key_hint }}{% if p.key_from_env %} ({{ _('from .env') }}){% endif %}</span>{% endif %}
+        {% if p.key_unreadable %}<span class="pc-key warn">{{ _('Saved key cannot be read (encryption key file missing). Please enter it again.') }}</span>{% endif %}
       </span>
     </label>
     {% endfor %}
@@ -82,7 +83,7 @@
   </ul>
 </section>
 
-<script>
+<script nonce="{{ csp_nonce }}">
 (function () {
   const form = document.getElementById('ai-form');
   const out = document.getElementById('test-result');

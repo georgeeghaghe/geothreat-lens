@@ -95,7 +95,7 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
-<script>
+<script nonce="{{ csp_nonce }}">
   historyChart('historyChart', {{ v.history | tojson }}, {{ {'score': _('Risk score')} | tojson }}, {{ current_lang | tojson }});
 </script>
 {% endblock %}

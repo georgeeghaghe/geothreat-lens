@@ -16,6 +16,12 @@ from unittest.mock import patch
 from collectors.common import result
 
 
+def fake_certs(domain, surface_hosts=None):
+    """No real network in tests."""
+    return result("certs", "certs", None, "All 1 hosts answering HTTPS present a valid certificate",
+                  {"hosts": [], "counts": {}, "checked": 0})
+
+
 def fake_surface(domain, **kwargs):
     return result("crtsh", "surface", None, "1 live host", {"hosts": [], "live_count": 1, "names_in_logs": 1,
                                                           "expired_certs": [], "sensitive_hosts": []})
@@ -73,6 +79,7 @@ class TestScanFlow(unittest.TestCase):
         with patch("collectors.breach_watch.refresh_in_background"):
             return self.client.post("/scan", data=data)
 
+    @patch("scanner.certs.collect", side_effect=fake_certs)
     @patch("scanner.subdomains.collect", side_effect=fake_surface)
     @patch("scanner.infostealers.collect", side_effect=fake_stealers)
     @patch("scanner.shodan.collect", side_effect=fake_shodan)
@@ -97,6 +104,7 @@ class TestScanFlow(unittest.TestCase):
         listing = self.client.get("/vendors").get_data(as_text=True)
         self.assertNotIn("northwind-pay.example", listing)   # samples hidden once real data exists
 
+    @patch("scanner.certs.collect", side_effect=fake_certs)
     @patch("scanner.subdomains.collect", side_effect=fake_surface)
     @patch("scanner.infostealers.collect", side_effect=fake_stealers)
     @patch("scanner.shodan.collect", side_effect=fake_shodan)

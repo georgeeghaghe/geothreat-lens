@@ -1,0 +1,9 @@
+# Gitleaks settings: default rules, but the tests folder only holds fake keys
+title = "GeoThreatLens gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake keys used by unit tests"
+paths = ['''^tests/''']

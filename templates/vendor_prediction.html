@@ -52,7 +52,7 @@
 {% if ready %}
 <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
-<script>
+<script nonce="{{ csp_nonce }}">
   predictionChart('predChart', {{ v.history | tojson }}, {{ forecast.points | tojson }}, {{ {'history': _('History'), 'predicted': _('Predicted')} | tojson }}, {{ current_lang | tojson }});
 </script>
 {% endif %}

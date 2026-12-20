@@ -76,7 +76,7 @@
       {% for r in cert_rows %}{% set c = r.cert or {} %}
         <tr class="cs-{{ r.status }}">
           <td class="mono">{{ r.host }}{% if r.ip %}<div class="muted small">{{ r.ip }}</div>{% endif %}</td>
-          <td><span class="cstat {{ r.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS')}[r.status] }}</span>
+          <td><span class="cstat {{ r.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS'), 'not_public': _('Private address')}.get(r.status, r.status) }}</span>
             {% if r.error and r.status != 'no_https' %}<div class="muted small">{{ r.error }}</div>{% endif %}</td>
           <td class="small">{{ c.subject or '-' }}{% if c.names and c.names | length > 1 %}<div class="muted small">+{{ c.names | length - 1 }} {{ _('other names') }}</div>{% endif %}</td>
           <td class="small">{{ c.issuer or '-' }}</td>
@@ -218,7 +218,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
+<script nonce="{{ csp_nonce }}">
   document.querySelectorAll('.seg button').forEach(function (b) {
     b.addEventListener('click', function () {
       document.querySelectorAll('.seg button, .pane').forEach(function (el) { el.classList.remove('on'); });

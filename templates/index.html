@@ -45,7 +45,7 @@
     <input type="email" id="alert_email" name="alert_email" placeholder="you@company.com" value="{{ form.get('alert_email', '') }}">
     <p class="hint">{{ _('Only used if the weekly score moves by more than 10 points.') }}</p>
 
-    <button type="submit" onclick="this.classList.add('busy')">
+    <button type="submit" data-busy>
       {{ _('Assess vendor') }}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </button>

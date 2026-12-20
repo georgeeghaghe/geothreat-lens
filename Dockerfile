@@ -6,7 +6,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     HOST=0.0.0.0 \
     PORT=5000 \
-    DATABASE_PATH=/data/geothreat.db
+    DATABASE_PATH=/data/geothreat.db \
+    GEOTHREAT_KEY_FILE=/data/secret.key \
+    GEOTHREAT_IN_DOCKER=1
 
 WORKDIR /app
 COPY requirements.txt .

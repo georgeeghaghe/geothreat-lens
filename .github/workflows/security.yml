@@ -1,0 +1,46 @@
+# GeoThreatLens∞ - security checks on every push and pull request, plus weekly
+# Copyright (c) 2026 George Eghaghe - MIT Licence
+name: security
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"        # Mondays: catches new CVEs in unchanged dependencies
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    name: Known vulnerabilities in dependencies (pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pip-audit
+      - run: pip-audit -r requirements.txt --strict
+
+  code:
+    name: Insecure code patterns (Bandit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install bandit
+      - run: bandit -r . -x ./tests,./venv,./translations
+
+  secrets:
+    name: Secrets committed by mistake (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # whole history, not just the last commit
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

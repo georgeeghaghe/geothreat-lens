@@ -45,7 +45,7 @@
     th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid #ebe7dd; vertical-align: top; }
     th { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; font-weight: 600; }
     .cs { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
-    .cs.valid { color: #4f6b2e; border: 1px solid #8FA36B; } .cs.no_https { color: #6b7280; border: 1px solid #ccc; }
+    .cs.valid { color: #4f6b2e; border: 1px solid #8FA36B; } .cs.no_https, .cs.not_public { color: #6b7280; border: 1px solid #ccc; }
     .cs.expired, .cs.name_mismatch, .cs.untrusted { color: #fff; background: #C8643B; } .cs.expiring { background: #D4A84B; }
     .scen { border-left: 3px solid #E3A184; padding: 4px 12px; margin: 0 0 10px; break-inside: avoid; }
     ol.plain { padding-left: 20px; } ol.plain li { margin-bottom: 6px; }
@@ -78,7 +78,7 @@
   <a href="{{ url_for('report_print', vid=v.id, audience='executive') }}" {{ 'style=font-weight:700' if audience == 'executive' }}>{{ _('Executive') }}</a>
   <a href="{{ url_for('report_print', vid=v.id, audience='technical') }}" {{ 'style=font-weight:700' if audience == 'technical' }}>{{ _('Technical') }}</a>
   <a href="{{ url_for('report_print', vid=v.id, audience='procurement') }}" {{ 'style=font-weight:700' if audience == 'procurement' }}>{{ _('Procurement') }}</a>
-  <button type="button" onclick="window.print()">{{ _('Print or save as PDF') }}</button>
+  <button type="button" data-print>{{ _('Print or save as PDF') }}</button>
 </div>
 
 <div class="page">
@@ -228,7 +228,7 @@
     <thead><tr><th>{{ _('Host') }}</th><th>{{ _('Status') }}</th><th>{{ _('Certificate for') }}</th><th>{{ _('Issuer') }}</th><th>{{ _('Serial number') }}</th><th>{{ _('Valid until') }}</th></tr></thead>
     <tbody>{% for r in cert_rows %}{% set c = r.cert or {} %}
       <tr><td class="mono">{{ r.host }}{% if r.ip %}<br><span class="muted">{{ r.ip }}</span>{% endif %}</td>
-        <td><span class="cs {{ r.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS')}[r.status] }}</span>{% if r.error and r.status != 'no_https' %}<br><span class="small muted">{{ r.error }}</span>{% endif %}</td>
+        <td><span class="cs {{ r.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS'), 'not_public': _('Private address')}.get(r.status, r.status) }}</span>{% if r.error and r.status != 'no_https' %}<br><span class="small muted">{{ r.error }}</span>{% endif %}</td>
         <td>{{ c.subject or '-' }}</td><td>{{ c.issuer or '-' }}</td><td class="mono">{{ c.serial or '-' }}</td>
         <td>{{ c.valid_to | fdate if c.valid_to else '-' }}</td></tr>
     {% endfor %}</tbody>
@@ -322,5 +322,6 @@
   <footer><b>GeoThreatLens∞ &middot; {{ _('Created by') }} George Eghaghe</b> &middot; github.com/georgeeghaghe/geothreat-lens<br>
     {{ _('Based on public OSINT sources at the time of the scan. Findings are indicators to verify with the vendor, not proof of compromise.') }}</footer>
 </div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

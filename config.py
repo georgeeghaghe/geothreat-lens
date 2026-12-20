@@ -7,6 +7,7 @@ config.py: loads settings and API keys from .env
 """
 
 import os
+import secrets
 
 from dotenv import load_dotenv
 
@@ -17,7 +18,9 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 class Config:
     # Flask
-    SECRET_KEY = os.getenv("FLASK_SECRET_KEY", "dev-only-change-me")
+    # A weak or placeholder value is replaced by a random one for this run
+    _secret = os.getenv("FLASK_SECRET_KEY", "")
+    SECRET_KEY = _secret if len(_secret) >= 32 and "change-me" not in _secret else secrets.token_hex(32)
     DEBUG = os.getenv("FLASK_DEBUG", "0") == "1"
 
     # Storage

@@ -82,7 +82,7 @@ def _rest(dims, today, out, add):
     cd = (dims or {}).get("certs") or {}
     rows = (cd.get("evidence") or {}).get("hosts")
     if rows:
-        answering = [r for r in rows if r["status"] != "no_https"]
+        answering = [r for r in rows if r["status"] not in ("no_https", "not_public")]
         for status, text in (
             ("expired", N_("Expired certificate on %(n)s hosts: %(list)s.")),
             ("name_mismatch", N_("Certificate for the wrong name on %(n)s hosts: %(list)s.")),

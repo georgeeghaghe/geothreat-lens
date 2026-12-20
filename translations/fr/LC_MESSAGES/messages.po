@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 01:13+0100\n"
+"POT-Creation-Date: 2026-12-20 12:31+0100\n"
 "PO-Revision-Date: 2026-12-09 22:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -18,44 +18,44 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app.py:86
+#: app.py:109
 msgid "today"
 msgstr "aujourd'hui"
 
-#: app.py:88
+#: app.py:111
 msgid "yesterday"
 msgstr "hier"
 
-#: app.py:90
+#: app.py:113
 #, python-format
 msgid "%(num)d day ago"
 msgid_plural "%(num)d days ago"
 msgstr[0] "il y a %(num)d jour"
 msgstr[1] "il y a %(num)d jours"
 
-#: app.py:91 app.py:112
+#: app.py:114 app.py:135
 #, python-format
 msgid "%(num)d month ago"
 msgid_plural "%(num)d months ago"
 msgstr[0] "il y a %(num)d mois"
 msgstr[1] "il y a %(num)d mois"
 
-#: app.py:110
+#: app.py:133
 msgid "this month"
 msgstr "ce mois-ci"
 
-#: app.py:113
+#: app.py:136
 #, python-format
 msgid "%(num)d year ago"
 msgid_plural "%(num)d years ago"
 msgstr[0] "il y a %(num)d an"
 msgstr[1] "il y a %(num)d ans"
 
-#: app.py:232
+#: app.py:255
 msgid "Enter a valid vendor domain, for example acmecorp.com"
 msgstr "Saisissez un domaine de fournisseur valide, par exemple acmecorp.com"
 
-#: app.py:237
+#: app.py:260
 msgid "That alert email does not look valid"
 msgstr "Cette adresse e-mail d'alerte ne semble pas valide"
 
@@ -146,7 +146,9 @@ msgstr "Utilisateurs passés de %(old)s à %(new)s"
 #: approvals.py:132
 #, python-format
 msgid "Risk score rose %(n)s points since the decision (%(old)s to %(new)s)"
-msgstr "Le score de risque a augmenté de %(n)s points depuis la décision (de %(old)s à %(new)s)"
+msgstr ""
+"Le score de risque a augmenté de %(n)s points depuis la décision (de "
+"%(old)s à %(new)s)"
 
 #: approvals.py:138
 msgid "New critical finding since the decision"
@@ -191,16 +193,22 @@ msgstr "Certificat du site principal EXPIRÉ le %(date)s."
 #: checks.py:58
 #, python-format
 msgid "Main website certificate expires soon: %(date)s (%(days)s days)."
-msgstr "Le certificat du site principal expire bientôt : %(date)s (%(days)s jours)."
+msgstr ""
+"Le certificat du site principal expire bientôt : %(date)s (%(days)s "
+"jours)."
 
 #: checks.py:61
 #, python-format
 msgid "Main website certificate valid until %(date)s (%(days)s days left)."
-msgstr "Certificat du site principal valide jusqu'au %(date)s (%(days)s jours restants)."
+msgstr ""
+"Certificat du site principal valide jusqu'au %(date)s (%(days)s jours "
+"restants)."
 
 #: checks.py:64
 msgid "Main website certificate: expiry date not reported by the source."
-msgstr "Certificat du site principal : date d'expiration non communiquée par la source."
+msgstr ""
+"Certificat du site principal : date d'expiration non communiquée par la "
+"source."
 
 #: checks.py:67
 #, python-format
@@ -243,21 +251,31 @@ msgstr "Certificat expirant sous 14 jours sur %(n)s hôte(s) : %(list)s."
 
 #: checks.py:97
 #, python-format
-msgid "Valid certificate on all %(n)s hosts that answer HTTPS (checked one by one)."
-msgstr "Certificat valide sur les %(n)s hôtes qui répondent en HTTPS (vérifiés un par un)."
+msgid ""
+"Valid certificate on all %(n)s hosts that answer HTTPS (checked one by "
+"one)."
+msgstr ""
+"Certificat valide sur les %(n)s hôtes qui répondent en HTTPS (vérifiés un"
+" par un)."
 
 #: checks.py:100
 #, python-format
 msgid "%(ok)s of %(n)s hosts that answer HTTPS present a valid certificate."
-msgstr "%(ok)s des %(n)s hôtes qui répondent en HTTPS présentent un certificat valide."
+msgstr ""
+"%(ok)s des %(n)s hôtes qui répondent en HTTPS présentent un certificat "
+"valide."
 
 #: checks.py:103
 msgid "Certificates per host: not checked (connection check failed)."
-msgstr "Certificats par hôte : non vérifié (échec de la vérification de connexion)."
+msgstr ""
+"Certificats par hôte : non vérifié (échec de la vérification de "
+"connexion)."
 
 #: checks.py:110
 msgid "Expired certificates on subdomains: not checked (source unavailable)."
-msgstr "Certificats expirés sur les sous-domaines : non vérifié (source indisponible)."
+msgstr ""
+"Certificats expirés sur les sous-domaines : non vérifié (source "
+"indisponible)."
 
 #: checks.py:111
 msgid "Non-public subdomains: not checked (source unavailable)."
@@ -266,7 +284,9 @@ msgstr "Sous-domaines non publics : non vérifié (source indisponible)."
 #: checks.py:117
 #, python-format
 msgid "Expired certificates on %(n)s of %(total)s live subdomains: %(list)s."
-msgstr "Certificats expirés sur %(n)s des %(total)s sous-domaines actifs : %(list)s."
+msgstr ""
+"Certificats expirés sur %(n)s des %(total)s sous-domaines actifs : "
+"%(list)s."
 
 #: checks.py:120
 #, python-format
@@ -281,11 +301,15 @@ msgstr "Aucun certificat expiré sur les %(total)s hôtes vérifiés."
 #: checks.py:125
 #, python-format
 msgid "%(n)s live subdomains look non-public (admin, test, VPN...): %(list)s."
-msgstr "%(n)s sous-domaines actifs semblent non publics (admin, test, VPN...) : %(list)s."
+msgstr ""
+"%(n)s sous-domaines actifs semblent non publics (admin, test, VPN...) : "
+"%(list)s."
 
 #: checks.py:128
 msgid "No live subdomain looks like an admin, test or internal system."
-msgstr "Aucun sous-domaine actif ne ressemble à un système d'administration, de test ou interne."
+msgstr ""
+"Aucun sous-domaine actif ne ressemble à un système d'administration, de "
+"test ou interne."
 
 #: checks.py:133
 msgid "Known vulnerabilities: not checked (source unavailable)."
@@ -298,12 +322,20 @@ msgstr "%(n)s vulnérabilité(s) activement exploitée(s) (liste CISA) : %(list)
 
 #: checks.py:142
 #, python-format
-msgid "%(n)s high or critical vulnerabilities, none on the CISA exploited list: %(list)s."
-msgstr "%(n)s vulnérabilité(s) élevée(s) ou critique(s), aucune sur la liste CISA des failles exploitées : %(list)s."
+msgid ""
+"%(n)s high or critical vulnerabilities, none on the CISA exploited list: "
+"%(list)s."
+msgstr ""
+"%(n)s vulnérabilité(s) élevée(s) ou critique(s), aucune sur la liste CISA"
+" des failles exploitées : %(list)s."
 
 #: checks.py:145
-msgid "No high, critical or actively exploited vulnerabilities in the software seen."
-msgstr "Aucune vulnérabilité élevée, critique ou activement exploitée dans les logiciels observés."
+msgid ""
+"No high, critical or actively exploited vulnerabilities in the software "
+"seen."
+msgstr ""
+"Aucune vulnérabilité élevée, critique ou activement exploitée dans les "
+"logiciels observés."
 
 #: checks.py:150
 msgid "Risky open ports: not checked (source unavailable)."
@@ -315,8 +347,12 @@ msgid "%(n)s risky services open to the internet: %(list)s."
 msgstr "%(n)s service(s) à risque ouvert(s) sur Internet : %(list)s."
 
 #: checks.py:158
-msgid "No risky services (remote desktop, databases, file sharing...) open to the internet."
-msgstr "Aucun service à risque (bureau à distance, bases de données, partage de fichiers...) ouvert sur Internet."
+msgid ""
+"No risky services (remote desktop, databases, file sharing...) open to "
+"the internet."
+msgstr ""
+"Aucun service à risque (bureau à distance, bases de données, partage de "
+"fichiers...) ouvert sur Internet."
 
 #: checks.py:163
 msgid "Known data breaches: not checked (source unavailable)."
@@ -337,12 +373,21 @@ msgstr "Identifiants volés : non vérifié (source indisponible)."
 
 #: checks.py:179
 #, python-format
-msgid "Exposure indicator: %(staff)s staff and %(users)s customer logins found in infostealer data (Hudson Rock, queried %(when)s). Shows infected computers, not a proven breach of the vendor."
-msgstr "Indicateur d'exposition : %(staff)s identifiants d'employés et %(users)s de clients trouvés dans des données d'infostealers (Hudson Rock, consulté le %(when)s). Cela montre des ordinateurs infectés, pas une intrusion prouvée chez le fournisseur."
+msgid ""
+"Exposure indicator: %(staff)s staff and %(users)s customer logins found "
+"in infostealer data (Hudson Rock, queried %(when)s). Shows infected "
+"computers, not a proven breach of the vendor."
+msgstr ""
+"Indicateur d'exposition : %(staff)s identifiants d'employés et %(users)s "
+"de clients trouvés dans des données d'infostealers (Hudson Rock, consulté"
+" le %(when)s). Cela montre des ordinateurs infectés, pas une intrusion "
+"prouvée chez le fournisseur."
 
 #: checks.py:184
 msgid "No stolen staff or customer logins found in infostealer data."
-msgstr "Aucun identifiant volé d'employé ou de client trouvé dans les données d'infostealers."
+msgstr ""
+"Aucun identifiant volé d'employé ou de client trouvé dans les données "
+"d'infostealers."
 
 #: fixes.py:29
 msgid "Close or restrict remote desktop"
@@ -358,39 +403,64 @@ msgstr "Le placer derrière un VPN ou une passerelle d'accès zero trust avec MF
 
 #: fixes.py:32
 msgid "Check the logs for unknown logins since it was exposed."
-msgstr "Vérifier les journaux pour repérer des connexions inconnues depuis son exposition."
+msgstr ""
+"Vérifier les journaux pour repérer des connexions inconnues depuis son "
+"exposition."
 
 #: fixes.py:33
-msgid "An attacker guesses or reuses a stolen password, logs in to the server remotely, then spreads to other systems or launches ransomware."
-msgstr "Un attaquant devine ou réutilise un mot de passe volé, se connecte à distance au serveur, puis se propage vers d'autres systèmes ou lance un rançongiciel."
+msgid ""
+"An attacker guesses or reuses a stolen password, logs in to the server "
+"remotely, then spreads to other systems or launches ransomware."
+msgstr ""
+"Un attaquant devine ou réutilise un mot de passe volé, se connecte à "
+"distance au serveur, puis se propage vers d'autres systèmes ou lance un "
+"rançongiciel."
 
 #: fixes.py:35
-msgid "Exposed remote desktop is one of the most common entry points for ransomware."
-msgstr "Un bureau à distance exposé est l'une des portes d'entrée les plus courantes des rançongiciels."
+msgid ""
+"Exposed remote desktop is one of the most common entry points for "
+"ransomware."
+msgstr ""
+"Un bureau à distance exposé est l'une des portes d'entrée les plus "
+"courantes des rançongiciels."
 
 #: fixes.py:38
 msgid "Take the database off the internet"
 msgstr "Retirer la base de données d'Internet"
 
 #: fixes.py:39
-msgid "Block the database port at the firewall so only application servers can reach it."
-msgstr "Bloquer le port de la base au pare-feu pour que seuls les serveurs applicatifs y accèdent."
+msgid ""
+"Block the database port at the firewall so only application servers can "
+"reach it."
+msgstr ""
+"Bloquer le port de la base au pare-feu pour que seuls les serveurs "
+"applicatifs y accèdent."
 
 #: fixes.py:40
 msgid "Require strong authentication and turn off default or anonymous accounts."
-msgstr "Exiger une authentification forte et désactiver les comptes par défaut ou anonymes."
+msgstr ""
+"Exiger une authentification forte et désactiver les comptes par défaut ou"
+" anonymes."
 
 #: fixes.py:41
 msgid "Check whether data was accessed while it was exposed."
 msgstr "Vérifier si des données ont été consultées pendant l'exposition."
 
 #: fixes.py:42
-msgid "An attacker connects directly to the database, copies or deletes customer data, or encrypts it and demands a ransom."
-msgstr "Un attaquant se connecte directement à la base de données, copie ou supprime les données clients, ou les chiffre et exige une rançon."
+msgid ""
+"An attacker connects directly to the database, copies or deletes customer"
+" data, or encrypts it and demands a ransom."
+msgstr ""
+"Un attaquant se connecte directement à la base de données, copie ou "
+"supprime les données clients, ou les chiffre et exige une rançon."
 
 #: fixes.py:44
-msgid "A database reachable from the internet can be read, copied or wiped directly."
-msgstr "Une base de données accessible depuis Internet peut être lue, copiée ou effacée directement."
+msgid ""
+"A database reachable from the internet can be read, copied or wiped "
+"directly."
+msgstr ""
+"Une base de données accessible depuis Internet peut être lue, copiée ou "
+"effacée directement."
 
 #: fixes.py:47
 msgid "Close file sharing to the internet"
@@ -402,15 +472,26 @@ msgstr "Bloquer les ports SMB et NetBIOS en bordure d'Internet."
 
 #: fixes.py:49
 msgid "Use a secure file transfer service instead if files must be shared."
-msgstr "Utiliser plutôt un service de transfert sécurisé si des fichiers doivent être partagés."
+msgstr ""
+"Utiliser plutôt un service de transfert sécurisé si des fichiers doivent "
+"être partagés."
 
 #: fixes.py:50
-msgid "An attacker uses a known flaw or a weak password to read shared files, plant malware, or spread across the vendor's network."
-msgstr "Un attaquant exploite une faille connue ou un mot de passe faible pour lire les fichiers partagés, déposer un logiciel malveillant ou se propager dans le réseau du fournisseur."
+msgid ""
+"An attacker uses a known flaw or a weak password to read shared files, "
+"plant malware, or spread across the vendor's network."
+msgstr ""
+"Un attaquant exploite une faille connue ou un mot de passe faible pour "
+"lire les fichiers partagés, déposer un logiciel malveillant ou se "
+"propager dans le réseau du fournisseur."
 
 #: fixes.py:52
-msgid "Internet-facing file sharing has been abused by worms and ransomware for years."
-msgstr "Le partage de fichiers exposé à Internet est exploité par des vers et des rançongiciels depuis des années."
+msgid ""
+"Internet-facing file sharing has been abused by worms and ransomware for "
+"years."
+msgstr ""
+"Le partage de fichiers exposé à Internet est exploité par des vers et des"
+" rançongiciels depuis des années."
 
 #: fixes.py:55
 msgid "Replace unencrypted remote access"
@@ -425,12 +506,18 @@ msgid "Use SSH or SFTP with keys, or a VPN, instead."
 msgstr "Utiliser à la place SSH ou SFTP avec des clés, ou un VPN."
 
 #: fixes.py:58
-msgid "An attacker on the network path reads passwords in clear text, or guesses them, and takes control of the host."
-msgstr "Un attaquant placé sur le chemin réseau lit les mots de passe en clair, ou les devine, et prend le contrôle de l'hôte."
+msgid ""
+"An attacker on the network path reads passwords in clear text, or guesses"
+" them, and takes control of the host."
+msgstr ""
+"Un attaquant placé sur le chemin réseau lit les mots de passe en clair, "
+"ou les devine, et prend le contrôle de l'hôte."
 
 #: fixes.py:60
 msgid "These services send passwords in clear text or are easy to brute force."
-msgstr "Ces services transmettent les mots de passe en clair ou sont faciles à attaquer par force brute."
+msgstr ""
+"Ces services transmettent les mots de passe en clair ou sont faciles à "
+"attaquer par force brute."
 
 #: fixes.py:63
 msgid "Harden or restrict SSH"
@@ -442,19 +529,30 @@ msgstr "N'autoriser SSH que depuis des adresses connues ou via un VPN."
 
 #: fixes.py:65
 msgid "Use key-based login and turn off password login."
-msgstr "Utiliser l'authentification par clé et désactiver la connexion par mot de passe."
+msgstr ""
+"Utiliser l'authentification par clé et désactiver la connexion par mot de"
+" passe."
 
 #: fixes.py:66
 msgid "Keep the SSH server patched."
 msgstr "Maintenir le serveur SSH à jour."
 
 #: fixes.py:67
-msgid "An attacker runs automated password guessing or uses a flaw in an old SSH version to get a shell on the server."
-msgstr "Un attaquant lance des tentatives automatiques de mots de passe ou exploite une faille d'une ancienne version de SSH pour obtenir un accès au serveur."
+msgid ""
+"An attacker runs automated password guessing or uses a flaw in an old SSH"
+" version to get a shell on the server."
+msgstr ""
+"Un attaquant lance des tentatives automatiques de mots de passe ou "
+"exploite une faille d'une ancienne version de SSH pour obtenir un accès "
+"au serveur."
 
 #: fixes.py:69
-msgid "Open SSH attracts constant password guessing and exploits for old versions."
-msgstr "Un SSH ouvert attire des tentatives de mots de passe permanentes et des exploits sur les anciennes versions."
+msgid ""
+"Open SSH attracts constant password guessing and exploits for old "
+"versions."
+msgstr ""
+"Un SSH ouvert attire des tentatives de mots de passe permanentes et des "
+"exploits sur les anciennes versions."
 
 #: fixes.py:72
 msgid "Review the exposed service"
@@ -465,12 +563,20 @@ msgid "Confirm the service must be reachable from the internet."
 msgstr "Confirmer que le service doit être accessible depuis Internet."
 
 #: fixes.py:74
-msgid "If not, block it at the firewall; if yes, patch it and require authentication."
-msgstr "Sinon, le bloquer au pare-feu ; si oui, le mettre à jour et exiger une authentification."
+msgid ""
+"If not, block it at the firewall; if yes, patch it and require "
+"authentication."
+msgstr ""
+"Sinon, le bloquer au pare-feu ; si oui, le mettre à jour et exiger une "
+"authentification."
 
 #: fixes.py:75
-msgid "An attacker probes the service for default settings or known flaws and uses it as a way in."
-msgstr "Un attaquant teste le service à la recherche de réglages par défaut ou de failles connues et s'en sert comme point d'entrée."
+msgid ""
+"An attacker probes the service for default settings or known flaws and "
+"uses it as a way in."
+msgstr ""
+"Un attaquant teste le service à la recherche de réglages par défaut ou de"
+" failles connues et s'en sert comme point d'entrée."
 
 #: fixes.py:77
 msgid "Every unnecessary open service adds attack surface."
@@ -482,23 +588,40 @@ msgstr "Corriger immédiatement la vulnérabilité activement exploitée"
 
 #: fixes.py:81
 msgid "Apply the vendor patch or the mitigation in the CISA advisory immediately."
-msgstr "Appliquer immédiatement le correctif de l'éditeur ou la mesure d'atténuation de l'avis CISA."
+msgstr ""
+"Appliquer immédiatement le correctif de l'éditeur ou la mesure "
+"d'atténuation de l'avis CISA."
 
 #: fixes.py:82
-msgid "If patching is not possible, take the affected service offline or isolate it."
-msgstr "Si la correction est impossible, mettre le service concerné hors ligne ou l'isoler."
+msgid ""
+"If patching is not possible, take the affected service offline or isolate"
+" it."
+msgstr ""
+"Si la correction est impossible, mettre le service concerné hors ligne ou"
+" l'isoler."
 
 #: fixes.py:83
 msgid "Look for signs of compromise, since attackers are already using this flaw."
-msgstr "Rechercher des signes de compromission, car des attaquants exploitent déjà cette faille."
+msgstr ""
+"Rechercher des signes de compromission, car des attaquants exploitent "
+"déjà cette faille."
 
 #: fixes.py:84
-msgid "Attackers already have working tools for this flaw. An unpatched system can be taken over remotely, often within hours of being found."
-msgstr "Des outils d'attaque fonctionnels existent déjà pour cette faille. Un système non corrigé peut être pris à distance, souvent quelques heures après avoir été repéré."
+msgid ""
+"Attackers already have working tools for this flaw. An unpatched system "
+"can be taken over remotely, often within hours of being found."
+msgstr ""
+"Des outils d'attaque fonctionnels existent déjà pour cette faille. Un "
+"système non corrigé peut être pris à distance, souvent quelques heures "
+"après avoir été repéré."
 
 #: fixes.py:86
-msgid "This vulnerability is on the CISA list of flaws being exploited in real attacks."
-msgstr "Cette vulnérabilité figure sur la liste CISA des failles exploitées dans des attaques réelles."
+msgid ""
+"This vulnerability is on the CISA list of flaws being exploited in real "
+"attacks."
+msgstr ""
+"Cette vulnérabilité figure sur la liste CISA des failles exploitées dans "
+"des attaques réelles."
 
 #: fixes.py:89
 msgid "Patch the vulnerable software"
@@ -509,16 +632,28 @@ msgid "Upgrade the affected software to a fixed version."
 msgstr "Mettre à niveau le logiciel concerné vers une version corrigée."
 
 #: fixes.py:91
-msgid "Confirm the version banner changes after patching, or explain a backported fix."
-msgstr "Confirmer que la version affichée change après la mise à jour, ou expliquer un correctif rétroporté."
+msgid ""
+"Confirm the version banner changes after patching, or explain a "
+"backported fix."
+msgstr ""
+"Confirmer que la version affichée change après la mise à jour, ou "
+"expliquer un correctif rétroporté."
 
 #: fixes.py:92
-msgid "An attacker looks up the public details of the flaw and uses them against the outdated software to break in or crash the service."
-msgstr "Un attaquant consulte les détails publics de la faille et les utilise contre le logiciel obsolète pour s'introduire ou faire tomber le service."
+msgid ""
+"An attacker looks up the public details of the flaw and uses them against"
+" the outdated software to break in or crash the service."
+msgstr ""
+"Un attaquant consulte les détails publics de la faille et les utilise "
+"contre le logiciel obsolète pour s'introduire ou faire tomber le service."
 
 #: fixes.py:94
-msgid "Known vulnerabilities with public details are the first thing attackers try."
-msgstr "Les vulnérabilités connues et documentées publiquement sont les premières testées par les attaquants."
+msgid ""
+"Known vulnerabilities with public details are the first thing attackers "
+"try."
+msgstr ""
+"Les vulnérabilités connues et documentées publiquement sont les premières"
+" testées par les attaquants."
 
 #: fixes.py:97
 msgid "Install a valid, trusted certificate"
@@ -530,15 +665,26 @@ msgstr "Obtenir un certificat d'une autorité publique pour le nom d'hôte exact
 
 #: fixes.py:99
 msgid "Install the full certificate chain on every address, IPv4 and IPv6."
-msgstr "Installer la chaîne de certificats complète sur chaque adresse, IPv4 et IPv6."
+msgstr ""
+"Installer la chaîne de certificats complète sur chaque adresse, IPv4 et "
+"IPv6."
 
 #: fixes.py:100
-msgid "Users and systems learn to ignore certificate warnings, which makes it easier for an attacker to impersonate the site and steal logins."
-msgstr "Les utilisateurs et les systèmes s'habituent à ignorer les alertes de certificat, ce qui aide un attaquant à usurper le site et à voler des identifiants."
+msgid ""
+"Users and systems learn to ignore certificate warnings, which makes it "
+"easier for an attacker to impersonate the site and steal logins."
+msgstr ""
+"Les utilisateurs et les systèmes s'habituent à ignorer les alertes de "
+"certificat, ce qui aide un attaquant à usurper le site et à voler des "
+"identifiants."
 
 #: fixes.py:102
-msgid "Browsers warn users, and people learn to click through warnings, which helps phishing."
-msgstr "Les navigateurs avertissent les utilisateurs, qui apprennent à ignorer les alertes, ce qui favorise l'hameçonnage."
+msgid ""
+"Browsers warn users, and people learn to click through warnings, which "
+"helps phishing."
+msgstr ""
+"Les navigateurs avertissent les utilisateurs, qui apprennent à ignorer "
+"les alertes, ce qui favorise l'hameçonnage."
 
 #: fixes.py:105
 msgid "Renew the expired certificate"
@@ -550,15 +696,25 @@ msgstr "Renouveler le certificat ou supprimer l'hôte s'il n'est plus utilisé."
 
 #: fixes.py:107
 msgid "Automate renewal, for example with ACME, so it does not happen again."
-msgstr "Automatiser le renouvellement, par exemple avec ACME, pour éviter que cela se reproduise."
+msgstr ""
+"Automatiser le renouvellement, par exemple avec ACME, pour éviter que "
+"cela se reproduise."
 
 #: fixes.py:108
-msgid "The forgotten system behind the expired certificate is likely unpatched and unmonitored, an easy first foothold for an attacker."
-msgstr "Le système oublié derrière le certificat expiré n'est probablement ni mis à jour ni surveillé : un premier point d'appui facile pour un attaquant."
+msgid ""
+"The forgotten system behind the expired certificate is likely unpatched "
+"and unmonitored, an easy first foothold for an attacker."
+msgstr ""
+"Le système oublié derrière le certificat expiré n'est probablement ni mis"
+" à jour ni surveillé : un premier point d'appui facile pour un attaquant."
 
 #: fixes.py:110
-msgid "Expired certificates break trust and often reveal forgotten, unpatched systems."
-msgstr "Les certificats expirés rompent la confiance et révèlent souvent des systèmes oubliés et non mis à jour."
+msgid ""
+"Expired certificates break trust and often reveal forgotten, unpatched "
+"systems."
+msgstr ""
+"Les certificats expirés rompent la confiance et révèlent souvent des "
+"systèmes oubliés et non mis à jour."
 
 #: fixes.py:113
 msgid "Strengthen the TLS configuration"
@@ -573,40 +729,63 @@ msgid "Enable TLS 1.2 and 1.3 only, then re-test."
 msgstr "N'activer que TLS 1.2 et 1.3, puis retester."
 
 #: fixes.py:116
-msgid "An attacker in a position to intercept traffic may read or change data sent to the vendor."
-msgstr "Un attaquant capable d'intercepter le trafic peut lire ou modifier les données envoyées au fournisseur."
+msgid ""
+"An attacker in a position to intercept traffic may read or change data "
+"sent to the vendor."
+msgstr ""
+"Un attaquant capable d'intercepter le trafic peut lire ou modifier les "
+"données envoyées au fournisseur."
 
 #: fixes.py:118
 msgid "Weak TLS settings can let attackers read or tamper with traffic."
-msgstr "Des réglages TLS faibles peuvent permettre de lire ou de modifier le trafic."
+msgstr ""
+"Des réglages TLS faibles peuvent permettre de lire ou de modifier le "
+"trafic."
 
 #: fixes.py:121
 msgid "Remove test and admin systems from the internet"
 msgstr "Retirer d'Internet les systèmes de test et d'administration"
 
 #: fixes.py:122
-msgid "Put admin, test, staging and VPN-test hosts behind a VPN or single sign-on."
-msgstr "Placer les hôtes d'administration, de test, de préproduction et de test VPN derrière un VPN ou une authentification unique."
+msgid ""
+"Put admin, test, staging and VPN-test hosts behind a VPN or single sign-"
+"on."
+msgstr ""
+"Placer les hôtes d'administration, de test, de préproduction et de test "
+"VPN derrière un VPN ou une authentification unique."
 
 #: fixes.py:123
 msgid "Delete DNS records for systems that are no longer used."
 msgstr "Supprimer les enregistrements DNS des systèmes qui ne sont plus utilisés."
 
 #: fixes.py:124
-msgid "An attacker reaches admin or test tools that were never meant to be public, which often have weaker passwords and unpatched software."
-msgstr "Un attaquant accède à des outils d'administration ou de test qui n'auraient jamais dû être publics, souvent protégés par des mots de passe faibles et non mis à jour."
+msgid ""
+"An attacker reaches admin or test tools that were never meant to be "
+"public, which often have weaker passwords and unpatched software."
+msgstr ""
+"Un attaquant accède à des outils d'administration ou de test qui "
+"n'auraient jamais dû être publics, souvent protégés par des mots de passe"
+" faibles et non mis à jour."
 
 #: fixes.py:126
-msgid "Test and admin systems are often less protected than production and expose internal tools."
-msgstr "Les systèmes de test et d'administration sont souvent moins protégés que la production et exposent des outils internes."
+msgid ""
+"Test and admin systems are often less protected than production and "
+"expose internal tools."
+msgstr ""
+"Les systèmes de test et d'administration sont souvent moins protégés que "
+"la production et exposent des outils internes."
 
 #: fixes.py:129
 msgid "Reset stolen staff logins and enforce MFA"
 msgstr "Réinitialiser les identifiants volés du personnel et imposer la MFA"
 
 #: fixes.py:130
-msgid "Force a password reset for the affected staff accounts and end their sessions."
-msgstr "Forcer la réinitialisation des mots de passe des comptes concernés et fermer leurs sessions."
+msgid ""
+"Force a password reset for the affected staff accounts and end their "
+"sessions."
+msgstr ""
+"Forcer la réinitialisation des mots de passe des comptes concernés et "
+"fermer leurs sessions."
 
 #: fixes.py:131
 msgid "Enforce MFA on the services where the logins were used."
@@ -614,15 +793,29 @@ msgstr "Imposer la MFA sur les services où les identifiants ont été utilisés
 
 #: fixes.py:132
 msgid "Clean or rebuild the infected computers before staff log in again."
-msgstr "Nettoyer ou réinstaller les ordinateurs infectés avant toute nouvelle connexion."
+msgstr ""
+"Nettoyer ou réinstaller les ordinateurs infectés avant toute nouvelle "
+"connexion."
 
 #: fixes.py:133
-msgid "An attacker logs in with a working staff password, with no hacking needed, and uses that access to reach email, internal systems or your data."
-msgstr "Un attaquant se connecte avec un mot de passe valide d'un employé, sans rien pirater, et accède ainsi aux e-mails, aux systèmes internes ou à vos données."
+msgid ""
+"An attacker logs in with a working staff password, with no hacking "
+"needed, and uses that access to reach email, internal systems or your "
+"data."
+msgstr ""
+"Un attaquant se connecte avec un mot de passe valide d'un employé, sans "
+"rien pirater, et accède ainsi aux e-mails, aux systèmes internes ou à vos"
+" données."
 
 #: fixes.py:135
-msgid "These passwords were stolen by infostealer malware on infected computers and circulate on criminal markets. Working logins let attackers walk straight in."
-msgstr "Ces mots de passe ont été volés par des logiciels espions (infostealers) sur des ordinateurs infectés et circulent sur des marchés criminels. Des identifiants valides permettent d'entrer directement."
+msgid ""
+"These passwords were stolen by infostealer malware on infected computers "
+"and circulate on criminal markets. Working logins let attackers walk "
+"straight in."
+msgstr ""
+"Ces mots de passe ont été volés par des logiciels espions (infostealers) "
+"sur des ordinateurs infectés et circulent sur des marchés criminels. Des "
+"identifiants valides permettent d'entrer directement."
 
 #: fixes.py:138
 msgid "Protect customer accounts with stolen logins"
@@ -630,19 +823,31 @@ msgstr "Protéger les comptes clients dont les identifiants ont été volés"
 
 #: fixes.py:139
 msgid "Ask affected users to change passwords and offer MFA."
-msgstr "Demander aux utilisateurs concernés de changer leur mot de passe et proposer la MFA."
+msgstr ""
+"Demander aux utilisateurs concernés de changer leur mot de passe et "
+"proposer la MFA."
 
 #: fixes.py:140
 msgid "Watch for unusual logins and block reused passwords."
-msgstr "Surveiller les connexions inhabituelles et bloquer les mots de passe réutilisés."
+msgstr ""
+"Surveiller les connexions inhabituelles et bloquer les mots de passe "
+"réutilisés."
 
 #: fixes.py:141
-msgid "An attacker takes over customer accounts on the vendor's platform to commit fraud or steal personal data."
-msgstr "Un attaquant prend le contrôle de comptes clients sur la plateforme du fournisseur pour commettre des fraudes ou voler des données personnelles."
+msgid ""
+"An attacker takes over customer accounts on the vendor's platform to "
+"commit fraud or steal personal data."
+msgstr ""
+"Un attaquant prend le contrôle de comptes clients sur la plateforme du "
+"fournisseur pour commettre des fraudes ou voler des données personnelles."
 
 #: fixes.py:143
-msgid "Customers' stolen logins enable account takeover and fraud on the vendor's platform."
-msgstr "Les identifiants clients volés permettent la prise de contrôle de comptes et la fraude sur la plateforme du fournisseur."
+msgid ""
+"Customers' stolen logins enable account takeover and fraud on the "
+"vendor's platform."
+msgstr ""
+"Les identifiants clients volés permettent la prise de contrôle de comptes"
+" et la fraude sur la plateforme du fournisseur."
 
 #: fixes.py:146
 msgid "Get the vendor's breach report"
@@ -650,23 +855,36 @@ msgstr "Obtenir le rapport de fuite du fournisseur"
 
 #: fixes.py:147
 msgid "Ask the vendor for the root cause and what was fixed after the breach."
-msgstr "Demander au fournisseur la cause racine et ce qui a été corrigé après la fuite."
+msgstr ""
+"Demander au fournisseur la cause racine et ce qui a été corrigé après la "
+"fuite."
 
 #: fixes.py:148
 msgid "Check whether any of your data or staff accounts were included."
-msgstr "Vérifier si vos données ou les comptes de votre personnel étaient concernés."
+msgstr ""
+"Vérifier si vos données ou les comptes de votre personnel étaient "
+"concernés."
 
 #: fixes.py:149
 msgid "Make sure your contract has a breach notification clause."
 msgstr "Vérifier que votre contrat contient une clause de notification des fuites."
 
 #: fixes.py:150
-msgid "Data from the past breach may still be used for phishing or password reuse, and the same weakness may still exist."
-msgstr "Les données de la fuite passée peuvent encore servir à l'hameçonnage ou à la réutilisation de mots de passe, et la même faiblesse peut toujours exister."
+msgid ""
+"Data from the past breach may still be used for phishing or password "
+"reuse, and the same weakness may still exist."
+msgstr ""
+"Les données de la fuite passée peuvent encore servir à l'hameçonnage ou à"
+" la réutilisation de mots de passe, et la même faiblesse peut toujours "
+"exister."
 
 #: fixes.py:152
-msgid "A past breach shows what went wrong once; you need proof it cannot happen the same way again."
-msgstr "Une fuite passée montre ce qui a échoué ; il faut la preuve que cela ne peut pas se reproduire de la même façon."
+msgid ""
+"A past breach shows what went wrong once; you need proof it cannot happen"
+" the same way again."
+msgstr ""
+"Une fuite passée montre ce qui a échoué ; il faut la preuve que cela ne "
+"peut pas se reproduire de la même façon."
 
 #: fixes.py:156
 msgid "Quick (hours)"
@@ -864,7 +1082,9 @@ msgstr "Fuite au cours de la dernière année exposant : %(data)s"
 #: scoring.py:146
 #, python-format
 msgid "Employee logins stolen by malware in the last year (%(count)s employees)"
-msgstr "Identifiants d'employés volés par un logiciel malveillant au cours de la dernière année (%(count)s employés)"
+msgstr ""
+"Identifiants d'employés volés par un logiciel malveillant au cours de la "
+"dernière année (%(count)s employés)"
 
 #: scoring.py:155
 #, python-format
@@ -906,8 +1126,12 @@ msgid "Can you show evidence that this has been done: %(fix)s?"
 msgstr "Pouvez-vous prouver que ceci a été fait : %(fix)s ?"
 
 #: ai/reports.py:128
-msgid "Who is your security contact, and how quickly do you notify customers of a breach?"
-msgstr "Qui est votre contact sécurité, et sous quel délai informez-vous vos clients d'une fuite ?"
+msgid ""
+"Who is your security contact, and how quickly do you notify customers of "
+"a breach?"
+msgstr ""
+"Qui est votre contact sécurité, et sous quel délai informez-vous vos "
+"clients d'une fuite ?"
 
 #: templates/404.html:2 templates/report_print.html:253
 #: templates/vendor_reports.html:200
@@ -931,8 +1155,13 @@ msgid "Recommended fixes"
 msgstr "Corrections recommandées"
 
 #: templates/_fix_cards.html:6
-msgid "Standard fixes for what this scan found, worst first. Use them as approval conditions or send them to the vendor."
-msgstr "Corrections standard pour ce que cette analyse a trouvé, les plus graves d'abord. Utilisez-les comme conditions d'approbation ou envoyez-les au fournisseur."
+msgid ""
+"Standard fixes for what this scan found, worst first. Use them as "
+"approval conditions or send them to the vendor."
+msgstr ""
+"Corrections standard pour ce que cette analyse a trouvé, les plus graves "
+"d'abord. Utilisez-les comme conditions d'approbation ou envoyez-les au "
+"fournisseur."
 
 #: templates/_fix_cards.html:8
 #, python-format
@@ -1230,12 +1459,22 @@ msgstr "Nouveaux depuis la décision (%(n)s)"
 
 #: templates/approval_audit.html:115 templates/vendor_monitoring.html:54
 #, python-format
-msgid "Not compared because the source did not answer in one of the two scans: %(list)s. Their findings are not reported as fixed."
-msgstr "Non comparé, car la source n'a pas répondu lors de l'une des deux analyses : %(list)s. Leurs constats ne sont pas signalés comme corrigés."
+msgid ""
+"Not compared because the source did not answer in one of the two scans: "
+"%(list)s. Their findings are not reported as fixed."
+msgstr ""
+"Non comparé, car la source n'a pas répondu lors de l'une des deux "
+"analyses : %(list)s. Leurs constats ne sont pas signalés comme corrigés."
 
 #: templates/approval_audit.html:116
-msgid "Medium and high severity findings from public sources. Controls that cannot be seen from outside, such as MFA, are proven by the notes and conditions above."
-msgstr "Constats de gravité moyenne et élevée issus de sources publiques. Les contrôles invisibles de l'extérieur, comme la MFA, sont prouvés par les notes et conditions ci-dessus."
+msgid ""
+"Medium and high severity findings from public sources. Controls that "
+"cannot be seen from outside, such as MFA, are proven by the notes and "
+"conditions above."
+msgstr ""
+"Constats de gravité moyenne et élevée issus de sources publiques. Les "
+"contrôles invisibles de l'extérieur, comme la MFA, sont prouvés par les "
+"notes et conditions ci-dessus."
 
 #: templates/approval_audit.html:119 templates/vendor_approval.html:152
 msgid "Vendor replies and notes"
@@ -1293,8 +1532,14 @@ msgid "Created by"
 msgstr "Créé par"
 
 #: templates/approval_audit.html:145
-msgid "Generated by GeoThreatLens∞ from public OSINT sources and the decisions recorded in this instance. Names are entered by users; this local tool has no login."
-msgstr "Généré par GeoThreatLens∞ à partir de sources OSINT publiques et des décisions enregistrées dans cette instance. Les noms sont saisis par les utilisateurs ; cet outil local n'a pas de connexion."
+msgid ""
+"Generated by GeoThreatLens∞ from public OSINT sources and the decisions "
+"recorded in this instance. Names are entered by users; this local tool "
+"has no login."
+msgstr ""
+"Généré par GeoThreatLens∞ à partir de sources OSINT publiques et des "
+"décisions enregistrées dans cette instance. Les noms sont saisis par les "
+"utilisateurs ; cet outil local n'a pas de connexion."
 
 #: templates/base.html:19
 msgid "Open-source, local-first vendor risk intelligence."
@@ -1323,12 +1568,20 @@ msgid "Language"
 msgstr "Langue"
 
 #: templates/base.html:65
-msgid "Sample data. These fictional vendors show how each page will look; your first real scan replaces them."
-msgstr "Données d'exemple. Ces fournisseurs fictifs montrent l'aspect de chaque page ; votre première vraie analyse les remplace."
+msgid ""
+"Sample data. These fictional vendors show how each page will look; your "
+"first real scan replaces them."
+msgstr ""
+"Données d'exemple. Ces fournisseurs fictifs montrent l'aspect de chaque "
+"page ; votre première vraie analyse les remplace."
 
 #: templates/base.html:74
-msgid "Open-source vendor risk intelligence. Local-first: your scans stay on your machine."
-msgstr "Intelligence open source sur le risque fournisseur. Locale d'abord : vos analyses restent sur votre machine."
+msgid ""
+"Open-source vendor risk intelligence. Local-first: your scans stay on "
+"your machine."
+msgstr ""
+"Intelligence open source sur le risque fournisseur. Locale d'abord : vos "
+"analyses restent sur votre machine."
 
 #: templates/base.html:78
 msgid "Product"
@@ -1403,8 +1656,14 @@ msgid "before it becomes yours."
 msgstr "avant qu'il ne devienne le vôtre."
 
 #: templates/index.html:9
-msgid "GeoThreatLens∞ scores a vendor's security posture from public OSINT, weights it by what matters to your business, and explains it for engineers, executives and procurement."
-msgstr "GeoThreatLens∞ évalue la posture de sécurité d'un fournisseur à partir de sources OSINT publiques, la pondère selon ce qui compte pour votre entreprise et l'explique aux ingénieurs, aux dirigeants et aux achats."
+msgid ""
+"GeoThreatLens∞ scores a vendor's security posture from public OSINT, "
+"weights it by what matters to your business, and explains it for "
+"engineers, executives and procurement."
+msgstr ""
+"GeoThreatLens∞ évalue la posture de sécurité d'un fournisseur à partir de"
+" sources OSINT publiques, la pondère selon ce qui compte pour votre "
+"entreprise et l'explique aux ingénieurs, aux dirigeants et aux achats."
 
 #: templates/index.html:12
 msgid "OSINT sources"
@@ -1459,8 +1718,13 @@ msgid "Latest breaches"
 msgstr "Dernières fuites de données"
 
 #: templates/index.html:60
-msgid "The five most recent breaches added to Have I Been Pwned. If one matches a vendor you monitor, it is flagged on your Vendors page."
-msgstr "Les cinq fuites les plus récentes ajoutées à Have I Been Pwned. Si l'une concerne un fournisseur que vous surveillez, elle est signalée sur votre page Fournisseurs."
+msgid ""
+"The five most recent breaches added to Have I Been Pwned. If one matches "
+"a vendor you monitor, it is flagged on your Vendors page."
+msgstr ""
+"Les cinq fuites les plus récentes ajoutées à Have I Been Pwned. Si l'une "
+"concerne un fournisseur que vous surveillez, elle est signalée sur votre "
+"page Fournisseurs."
 
 #: templates/index.html:62
 #, python-format
@@ -1491,45 +1755,74 @@ msgid "+%(n)s more"
 msgstr "+%(n)s autres"
 
 #: templates/index.html:92
-msgid "No breach data saved yet. It downloads automatically when this computer is online; refresh the page in a moment."
-msgstr "Aucune donnée de fuite enregistrée pour l'instant. Elle se télécharge automatiquement lorsque cet ordinateur est en ligne ; actualisez la page dans un instant."
+msgid ""
+"No breach data saved yet. It downloads automatically when this computer "
+"is online; refresh the page in a moment."
+msgstr ""
+"Aucune donnée de fuite enregistrée pour l'instant. Elle se télécharge "
+"automatiquement lorsque cet ordinateur est en ligne ; actualisez la page "
+"dans un instant."
 
 #: templates/index.html:96
 #, python-format
-msgid "Breach data from %(hibp)s, licensed under %(licence)s. Saved locally and refreshed once a day."
-msgstr "Données de fuites issues de %(hibp)s, sous licence %(licence)s. Enregistrées localement et actualisées une fois par jour."
+msgid ""
+"Breach data from %(hibp)s, licensed under %(licence)s. Saved locally and "
+"refreshed once a day."
+msgstr ""
+"Données de fuites issues de %(hibp)s, sous licence %(licence)s. "
+"Enregistrées localement et actualisées une fois par jour."
 
 #: templates/index.html:104
 msgid "Collect"
 msgstr "Collecter"
 
 #: templates/index.html:105
-msgid "Breach history, open ports, TLS grade, known CVEs and leaked credential indicators, queried in parallel."
-msgstr "Historique des fuites, ports ouverts, note TLS, CVE connues et indicateurs d'identifiants divulgués, interrogés en parallèle."
+msgid ""
+"Breach history, open ports, TLS grade, known CVEs and leaked credential "
+"indicators, queried in parallel."
+msgstr ""
+"Historique des fuites, ports ouverts, note TLS, CVE connues et "
+"indicateurs d'identifiants divulgués, interrogés en parallèle."
 
 #: templates/index.html:110
-msgid "Five dimensions from 0 to 100, multiplied by your sector and crown jewels into one business risk score."
-msgstr "Cinq dimensions de 0 à 100, multipliées selon votre secteur et vos actifs critiques en un seul score de risque métier."
+msgid ""
+"Five dimensions from 0 to 100, multiplied by your sector and crown jewels"
+" into one business risk score."
+msgstr ""
+"Cinq dimensions de 0 à 100, multipliées selon votre secteur et vos actifs"
+" critiques en un seul score de risque métier."
 
 #: templates/index.html:114
 msgid "Explain"
 msgstr "Expliquer"
 
 #: templates/index.html:115
-msgid "Technical findings, an executive summary, procurement questions and a numbered remediation list."
-msgstr "Constats techniques, synthèse pour la direction, questions pour les achats et liste de corrections numérotée."
+msgid ""
+"Technical findings, an executive summary, procurement questions and a "
+"numbered remediation list."
+msgstr ""
+"Constats techniques, synthèse pour la direction, questions pour les "
+"achats et liste de corrections numérotée."
 
 #: templates/index.html:119
 msgid "Monitor"
 msgstr "Surveiller"
 
 #: templates/index.html:120
-msgid "Weekly re-scans with an alert when the score shifts, and trend prediction once history builds up."
-msgstr "Analyses hebdomadaires avec alerte quand le score change, et prédiction de tendance une fois l'historique constitué."
+msgid ""
+"Weekly re-scans with an alert when the score shifts, and trend prediction"
+" once history builds up."
+msgstr ""
+"Analyses hebdomadaires avec alerte quand le score change, et prédiction "
+"de tendance une fois l'historique constitué."
 
 #: templates/report_print.html:77
-msgid "Tip: in the print window, tick \"Background graphics\" to keep the watermark."
-msgstr "Astuce : dans la fenêtre d'impression, cochez « Graphiques d'arrière-plan » pour conserver le filigrane."
+msgid ""
+"Tip: in the print window, tick \"Background graphics\" to keep the "
+"watermark."
+msgstr ""
+"Astuce : dans la fenêtre d'impression, cochez « Graphiques d'arrière-plan"
+" » pour conserver le filigrane."
 
 #: templates/report_print.html:78 templates/vendor_reports.html:50
 msgid "Executive"
@@ -1598,7 +1891,9 @@ msgstr "Sans problème"
 
 #: templates/report_print.html:139
 msgid "No approval decision has been recorded yet for this vendor."
-msgstr "Aucune décision d'approbation n'a encore été enregistrée pour ce fournisseur."
+msgstr ""
+"Aucune décision d'approbation n'a encore été enregistrée pour ce "
+"fournisseur."
 
 #: templates/report_print.html:144
 msgid "Bottom line"
@@ -1647,8 +1942,15 @@ msgstr "Comment le score est calculé"
 
 #: templates/report_print.html:157
 #, python-format
-msgid "The technical score is %(t)s out of 100, based on what is visible from the internet. It is multiplied by %(m)s because of the sector (%(s)s) and the data the vendor would handle, giving a business risk of %(o)s."
-msgstr "Le score technique est de %(t)s sur 100, d'après ce qui est visible depuis Internet. Il est multiplié par %(m)s en raison du secteur (%(s)s) et des données que le fournisseur traiterait, ce qui donne un risque métier de %(o)s."
+msgid ""
+"The technical score is %(t)s out of 100, based on what is visible from "
+"the internet. It is multiplied by %(m)s because of the sector (%(s)s) and"
+" the data the vendor would handle, giving a business risk of %(o)s."
+msgstr ""
+"Le score technique est de %(t)s sur 100, d'après ce qui est visible "
+"depuis Internet. Il est multiplié par %(m)s en raison du secteur (%(s)s) "
+"et des données que le fournisseur traiterait, ce qui donne un risque "
+"métier de %(o)s."
 
 #: templates/report_print.html:158
 msgid "The score was raised by these serious findings:"
@@ -1695,20 +1997,37 @@ msgid "Why this matters for compliance"
 msgstr "Pourquoi c'est important pour la conformité"
 
 #: templates/report_print.html:188
-msgid "Managing supplier risk and keeping evidence of it is expected by ISO/IEC 27001 (supplier relationship controls 5.19 to 5.22), by NIS2 (Article 21, supply chain security) for entities in scope, and by DORA for financial entities (ICT third-party risk). This report and the approval record can serve as part of that evidence."
-msgstr "La gestion du risque fournisseur, et la conservation de preuves, sont attendues par l'ISO/IEC 27001 (mesures 5.19 à 5.22 sur les relations fournisseurs), par NIS2 (article 21, sécurité de la chaîne d'approvisionnement) pour les entités concernées, et par DORA pour les entités financières (risque lié aux prestataires TIC). Ce rapport et le dossier d'approbation peuvent faire partie de ces preuves."
+msgid ""
+"Managing supplier risk and keeping evidence of it is expected by ISO/IEC "
+"27001 (supplier relationship controls 5.19 to 5.22), by NIS2 (Article 21,"
+" supply chain security) for entities in scope, and by DORA for financial "
+"entities (ICT third-party risk). This report and the approval record can "
+"serve as part of that evidence."
+msgstr ""
+"La gestion du risque fournisseur, et la conservation de preuves, sont "
+"attendues par l'ISO/IEC 27001 (mesures 5.19 à 5.22 sur les relations "
+"fournisseurs), par NIS2 (article 21, sécurité de la chaîne "
+"d'approvisionnement) pour les entités concernées, et par DORA pour les "
+"entités financières (risque lié aux prestataires TIC). Ce rapport et le "
+"dossier d'approbation peuvent faire partie de ces preuves."
 
 #: templates/report_print.html:190
 msgid "Recommended next steps"
 msgstr "Prochaines étapes recommandées"
 
 #: templates/report_print.html:192
-msgid "Share the technical report with the vendor and ask for a remediation plan with dates."
-msgstr "Transmettez le rapport technique au fournisseur et demandez un plan de correction daté."
+msgid ""
+"Share the technical report with the vendor and ask for a remediation plan"
+" with dates."
+msgstr ""
+"Transmettez le rapport technique au fournisseur et demandez un plan de "
+"correction daté."
 
 #: templates/report_print.html:193
 msgid "Use the procurement report to agree conditions before signing or renewing."
-msgstr "Utilisez le rapport achats pour convenir des conditions avant de signer ou de renouveler."
+msgstr ""
+"Utilisez le rapport achats pour convenir des conditions avant de signer "
+"ou de renouveler."
 
 #: templates/report_print.html:194
 msgid "Record the decision and its conditions in the Approval tab."
@@ -1716,7 +2035,9 @@ msgstr "Enregistrez la décision et ses conditions dans l'onglet Approbation."
 
 #: templates/report_print.html:195
 msgid "Re-scan after the agreed dates: fixed items are confirmed automatically."
-msgstr "Relancez une analyse après les dates convenues : les éléments corrigés sont confirmés automatiquement."
+msgstr ""
+"Relancez une analyse après les dates convenues : les éléments corrigés "
+"sont confirmés automatiquement."
 
 #: templates/report_print.html:202
 msgid "Findings"
@@ -1802,6 +2123,10 @@ msgstr "Expire bientôt"
 msgid "No HTTPS"
 msgstr "Pas de HTTPS"
 
+#: templates/report_print.html:231 templates/vendor_reports.html:79
+msgid "Private address"
+msgstr "Adresse privée"
+
 #: templates/report_print.html:239 templates/vendor_reports.html:165
 msgid "Stolen logins: evidence"
 msgstr "Identifiants volés : preuves"
@@ -1845,8 +2170,16 @@ msgid "Verify yourself"
 msgstr "Vérifier vous-même"
 
 #: templates/report_print.html:249 templates/vendor_reports.html:176
-msgid "This is an exposure indicator: it shows that computers of people using these logins were infected by infostealer malware. It does not prove that the vendor's own systems were breached. The source gives no names, and none are collected."
-msgstr "Il s'agit d'un indicateur d'exposition : il montre que des ordinateurs de personnes utilisant ces identifiants ont été infectés par des infostealers. Cela ne prouve pas une intrusion dans les systèmes du fournisseur. La source ne donne aucun nom, et aucun n'est collecté."
+msgid ""
+"This is an exposure indicator: it shows that computers of people using "
+"these logins were infected by infostealer malware. It does not prove that"
+" the vendor's own systems were breached. The source gives no names, and "
+"none are collected."
+msgstr ""
+"Il s'agit d'un indicateur d'exposition : il montre que des ordinateurs de"
+" personnes utilisant ces identifiants ont été infectés par des "
+"infostealers. Cela ne prouve pas une intrusion dans les systèmes du "
+"fournisseur. La source ne donne aucun nom, et aucun n'est collecté."
 
 #: templates/report_print.html:252 templates/vendor_reports.html:197
 msgid "Account"
@@ -1877,24 +2210,36 @@ msgid "Subdomains: public certificate transparency logs (crt.sh)."
 msgstr "Sous-domaines : journaux publics de transparence des certificats (crt.sh)."
 
 #: templates/report_print.html:265
-msgid "Certificates: TLS handshake on port 443 with each live host, like a browser."
-msgstr "Certificats : connexion TLS sur le port 443 avec chaque hôte actif, comme un navigateur."
+msgid ""
+"Certificates: TLS handshake on port 443 with each live host, like a "
+"browser."
+msgstr ""
+"Certificats : connexion TLS sur le port 443 avec chaque hôte actif, comme"
+" un navigateur."
 
 #: templates/report_print.html:266
 msgid "TLS configuration of the main domain: Qualys SSL Labs."
 msgstr "Configuration TLS du domaine principal : Qualys SSL Labs."
 
 #: templates/report_print.html:267
-msgid "Open ports and software: Shodan InternetDB. Vulnerability details: NIST NVD and the CISA list of exploited vulnerabilities."
-msgstr "Ports ouverts et logiciels : Shodan InternetDB. Détails des vulnérabilités : NIST NVD et la liste CISA des vulnérabilités exploitées."
+msgid ""
+"Open ports and software: Shodan InternetDB. Vulnerability details: NIST "
+"NVD and the CISA list of exploited vulnerabilities."
+msgstr ""
+"Ports ouverts et logiciels : Shodan InternetDB. Détails des "
+"vulnérabilités : NIST NVD et la liste CISA des vulnérabilités exploitées."
 
 #: templates/report_print.html:268
 msgid "Breaches: Have I Been Pwned. Stolen logins: Hudson Rock infostealer data."
-msgstr "Fuites : Have I Been Pwned. Identifiants volés : données d'infostealers de Hudson Rock."
+msgstr ""
+"Fuites : Have I Been Pwned. Identifiants volés : données d'infostealers "
+"de Hudson Rock."
 
 #: templates/report_print.html:269
 msgid "No intrusive testing was done: only public data and normal connections."
-msgstr "Aucun test intrusif n'a été réalisé : uniquement des données publiques et des connexions normales."
+msgstr ""
+"Aucun test intrusif n'a été réalisé : uniquement des données publiques et"
+" des connexions normales."
 
 #: templates/report_print.html:272
 msgid "Evidence appendix"
@@ -1902,8 +2247,13 @@ msgstr "Annexe des preuves"
 
 #: templates/report_print.html:274
 #, python-format
-msgid "Explanations written by %(provider)s (%(model)s) and checked against this evidence: %(v)s of %(t)s statements verified, %(r)s removed."
-msgstr "Explications rédigées par %(provider)s (%(model)s) et vérifiées par rapport à ces preuves : %(v)s affirmations sur %(t)s vérifiées, %(r)s supprimées."
+msgid ""
+"Explanations written by %(provider)s (%(model)s) and checked against this"
+" evidence: %(v)s of %(t)s statements verified, %(r)s removed."
+msgstr ""
+"Explications rédigées par %(provider)s (%(model)s) et vérifiées par "
+"rapport à ces preuves : %(v)s affirmations sur %(t)s vérifiées, %(r)s "
+"supprimées."
 
 #: templates/report_print.html:275 templates/vendor_reports.html:41
 msgid "Built-in report: written by the app from the evidence, without AI."
@@ -1939,7 +2289,9 @@ msgstr "Notre prochaine analyse le confirme automatiquement."
 
 #: templates/report_print.html:294
 msgid "The vendor must send evidence (screenshot, report or policy)."
-msgstr "Le fournisseur doit envoyer une preuve (capture d'écran, rapport ou politique)."
+msgstr ""
+"Le fournisseur doit envoyer une preuve (capture d'écran, rapport ou "
+"politique)."
 
 #: templates/report_print.html:296
 msgid "No specific requirements arise from this scan."
@@ -1954,48 +2306,81 @@ msgid "Standard security terms to include in the contract"
 msgstr "Clauses de sécurité standard à inclure au contrat"
 
 #: templates/report_print.html:303
-msgid "Notification of any security incident affecting your data, within an agreed number of hours."
-msgstr "Notification de tout incident de sécurité touchant vos données, dans un nombre d'heures convenu."
+msgid ""
+"Notification of any security incident affecting your data, within an "
+"agreed number of hours."
+msgstr ""
+"Notification de tout incident de sécurité touchant vos données, dans un "
+"nombre d'heures convenu."
 
 #: templates/report_print.html:304
-msgid "A named security contact and an agreed time to fix critical vulnerabilities."
-msgstr "Un contact sécurité désigné et un délai convenu pour corriger les vulnérabilités critiques."
+msgid ""
+"A named security contact and an agreed time to fix critical "
+"vulnerabilities."
+msgstr ""
+"Un contact sécurité désigné et un délai convenu pour corriger les "
+"vulnérabilités critiques."
 
 #: templates/report_print.html:305
 msgid "Multi-factor authentication for all staff and administrator access."
-msgstr "Authentification multifacteur pour tous les accès du personnel et des administrateurs."
+msgstr ""
+"Authentification multifacteur pour tous les accès du personnel et des "
+"administrateurs."
 
 #: templates/report_print.html:306
-msgid "Your right to ask for evidence of security controls, and to re-assess the vendor periodically."
-msgstr "Votre droit de demander des preuves des mesures de sécurité et de réévaluer le fournisseur périodiquement."
+msgid ""
+"Your right to ask for evidence of security controls, and to re-assess the"
+" vendor periodically."
+msgstr ""
+"Votre droit de demander des preuves des mesures de sécurité et de "
+"réévaluer le fournisseur périodiquement."
 
 #: templates/report_print.html:307
 msgid "Return or deletion of your data at the end of the contract."
 msgstr "Restitution ou suppression de vos données à la fin du contrat."
 
 #: templates/report_print.html:309
-msgid "These are common practice, not legal advice. Agree the exact wording with your legal team."
-msgstr "Ce sont des pratiques courantes, pas un conseil juridique. Convenez de la formulation exacte avec votre service juridique."
+msgid ""
+"These are common practice, not legal advice. Agree the exact wording with"
+" your legal team."
+msgstr ""
+"Ce sont des pratiques courantes, pas un conseil juridique. Convenez de la"
+" formulation exacte avec votre service juridique."
 
 #: templates/report_print.html:314
 msgid "Next steps"
 msgstr "Prochaines étapes"
 
 #: templates/report_print.html:316
-msgid "Send the questions and requirements to the vendor, with the technical report."
-msgstr "Envoyez les questions et exigences au fournisseur, avec le rapport technique."
+msgid ""
+"Send the questions and requirements to the vendor, with the technical "
+"report."
+msgstr ""
+"Envoyez les questions et exigences au fournisseur, avec le rapport "
+"technique."
 
 #: templates/report_print.html:317
 msgid "Agree due dates and record them as conditions in the Approval tab."
-msgstr "Convenez des échéances et enregistrez-les comme conditions dans l'onglet Approbation."
+msgstr ""
+"Convenez des échéances et enregistrez-les comme conditions dans l'onglet "
+"Approbation."
 
 #: templates/report_print.html:318
-msgid "Re-scan on the due dates; items checked by scan are confirmed automatically."
-msgstr "Relancez une analyse aux échéances ; les éléments vérifiables par analyse sont confirmés automatiquement."
+msgid ""
+"Re-scan on the due dates; items checked by scan are confirmed "
+"automatically."
+msgstr ""
+"Relancez une analyse aux échéances ; les éléments vérifiables par analyse"
+" sont confirmés automatiquement."
 
 #: templates/report_print.html:323
-msgid "Based on public OSINT sources at the time of the scan. Findings are indicators to verify with the vendor, not proof of compromise."
-msgstr "Fondé sur des sources OSINT publiques au moment de l'analyse. Les constats sont des indicateurs à vérifier avec le fournisseur, pas des preuves de compromission."
+msgid ""
+"Based on public OSINT sources at the time of the scan. Findings are "
+"indicators to verify with the vendor, not proof of compromise."
+msgstr ""
+"Fondé sur des sources OSINT publiques au moment de l'analyse. Les "
+"constats sont des indicateurs à vérifier avec le fournisseur, pas des "
+"preuves de compromission."
 
 #: templates/scan_progress.html:2
 #, python-format
@@ -2019,8 +2404,12 @@ msgid "Live assessment"
 msgstr "Évaluation en direct"
 
 #: templates/scan_progress.html:21
-msgid "Querying public OSINT sources in parallel. SSL Labs usually needs 1 to 3 minutes."
-msgstr "Interrogation des sources OSINT publiques en parallèle. SSL Labs a généralement besoin de 1 à 3 minutes."
+msgid ""
+"Querying public OSINT sources in parallel. SSL Labs usually needs 1 to 3 "
+"minutes."
+msgstr ""
+"Interrogation des sources OSINT publiques en parallèle. SSL Labs a "
+"généralement besoin de 1 à 3 minutes."
 
 #: templates/scan_progress.html:31
 msgid "Running…"
@@ -2032,7 +2421,9 @@ msgstr "Terminé. Ouverture de la page du fournisseur…"
 
 #: templates/scan_progress.html:47
 msgid "No source returned a score. Check the messages above and try again."
-msgstr "Aucune source n'a renvoyé de score. Vérifiez les messages ci-dessus et réessayez."
+msgstr ""
+"Aucune source n'a renvoyé de score. Vérifiez les messages ci-dessus et "
+"réessayez."
 
 #: templates/scan_progress.html:47
 #, python-format
@@ -2044,8 +2435,12 @@ msgid "AI provider"
 msgstr "Fournisseur d'IA"
 
 #: templates/settings.html:9
-msgid "The AI writes reports from your scan evidence. It is optional: scores, findings and fixes work without it."
-msgstr "L'IA rédige des rapports à partir des preuves de vos analyses. Elle est facultative : scores, constats et corrections fonctionnent sans elle."
+msgid ""
+"The AI writes reports from your scan evidence. It is optional: scores, "
+"findings and fixes work without it."
+msgstr ""
+"L'IA rédige des rapports à partir des preuves de vos analyses. Elle est "
+"facultative : scores, constats et corrections fonctionnent sans elle."
 
 #: templates/settings.html:13
 msgid "Settings saved."
@@ -2079,109 +2474,135 @@ msgstr "Clé enregistrée"
 msgid "from .env"
 msgstr "depuis .env"
 
-#: templates/settings.html:36
+#: templates/settings.html:31
+msgid ""
+"Saved key cannot be read (encryption key file missing). Please enter it "
+"again."
+msgstr ""
+"La clé enregistrée est illisible (fichier de clé de chiffrement "
+"manquant). Veuillez la saisir à nouveau."
+
+#: templates/settings.html:37
 msgid "2. Connection"
 msgstr "2. Connexion"
 
-#: templates/settings.html:41
+#: templates/settings.html:42
 msgid "Install Ollama from ollama.com and open it."
 msgstr "Installez Ollama depuis ollama.com et ouvrez-le."
 
-#: templates/settings.html:42
+#: templates/settings.html:43
 msgid "Download a model, for example: ollama pull llama3.1"
 msgstr "Téléchargez un modèle, par exemple : ollama pull llama3.1"
 
-#: templates/settings.html:43
+#: templates/settings.html:44
 msgid "Click Load models, pick it, then Test connection."
 msgstr "Cliquez sur Charger les modèles, choisissez-le, puis Tester la connexion."
 
-#: templates/settings.html:45
+#: templates/settings.html:46
 msgid "Ollama address"
 msgstr "Adresse d'Ollama"
 
-#: templates/settings.html:47
+#: templates/settings.html:48
 msgid "In Docker use http://host.docker.internal:11434"
 msgstr "Dans Docker, utilisez http://host.docker.internal:11434"
 
-#: templates/settings.html:50
+#: templates/settings.html:51
 msgid "API key"
 msgstr "Clé API"
 
-#: templates/settings.html:51
+#: templates/settings.html:52
 msgid "Leave empty to keep the saved key"
 msgstr "Laisser vide pour conserver la clé enregistrée"
 
-#: templates/settings.html:51
+#: templates/settings.html:52
 msgid "Paste your API key here"
 msgstr "Collez votre clé API ici"
 
-#: templates/settings.html:52
-msgid "Stored only in the local database on this computer. Never shown again, never exported."
-msgstr "Stockée uniquement dans la base locale de cet ordinateur. Jamais réaffichée, jamais exportée."
+#: templates/settings.html:53
+msgid ""
+"Stored only in the local database on this computer. Never shown again, "
+"never exported."
+msgstr ""
+"Stockée uniquement dans la base locale de cet ordinateur. Jamais "
+"réaffichée, jamais exportée."
 
-#: templates/settings.html:55
+#: templates/settings.html:56
 msgid "Remove the saved key"
 msgstr "Supprimer la clé enregistrée"
 
-#: templates/settings.html:58 templates/vendor_prediction.html:26
+#: templates/settings.html:59 templates/vendor_prediction.html:26
 msgid "Model"
 msgstr "Modèle"
 
-#: templates/settings.html:60
+#: templates/settings.html:61
 msgid "Model name"
 msgstr "Nom du modèle"
 
-#: templates/settings.html:62
+#: templates/settings.html:63
 msgid "Load models"
 msgstr "Charger les modèles"
 
-#: templates/settings.html:69
+#: templates/settings.html:70
 msgid "Test connection"
 msgstr "Tester la connexion"
 
-#: templates/settings.html:70
+#: templates/settings.html:71
 msgid "Save settings"
 msgstr "Enregistrer"
 
-#: templates/settings.html:76
+#: templates/settings.html:77
 msgid "How the AI is kept honest"
 msgstr "Comment l'IA reste fiable"
 
-#: templates/settings.html:78
-msgid "Scores, dates, counts and CVEs are calculated by the app, not by the AI."
-msgstr "Les scores, dates, nombres et CVE sont calculés par l'application, pas par l'IA."
-
 #: templates/settings.html:79
-msgid "The AI only receives the evidence from your scan, each fact numbered, and the built-in fixes."
-msgstr "L'IA ne reçoit que les preuves de votre analyse, chaque fait numéroté, et les corrections intégrées."
+msgid "Scores, dates, counts and CVEs are calculated by the app, not by the AI."
+msgstr ""
+"Les scores, dates, nombres et CVE sont calculés par l'application, pas "
+"par l'IA."
 
 #: templates/settings.html:80
-msgid "Every sentence must cite its evidence. A checker rejects anything that is not in the evidence."
-msgstr "Chaque phrase doit citer sa preuve. Un vérificateur rejette tout ce qui ne figure pas dans les preuves."
+msgid ""
+"The AI only receives the evidence from your scan, each fact numbered, and"
+" the built-in fixes."
+msgstr ""
+"L'IA ne reçoit que les preuves de votre analyse, chaque fait numéroté, et"
+" les corrections intégrées."
 
 #: templates/settings.html:81
-msgid "If the AI fails the check twice, the report uses the built-in text instead."
-msgstr "Si l'IA échoue deux fois à la vérification, le rapport utilise le texte intégré."
+msgid ""
+"Every sentence must cite its evidence. A checker rejects anything that is"
+" not in the evidence."
+msgstr ""
+"Chaque phrase doit citer sa preuve. Un vérificateur rejette tout ce qui "
+"ne figure pas dans les preuves."
 
-#: templates/settings.html:90
+#: templates/settings.html:82
+msgid ""
+"If the AI fails the check twice, the report uses the built-in text "
+"instead."
+msgstr ""
+"Si l'IA échoue deux fois à la vérification, le rapport utilise le texte "
+"intégré."
+
+#: templates/settings.html:91
 msgid "Testing…"
 msgstr "Test en cours…"
 
-#: templates/settings.html:90
+#: templates/settings.html:91
 msgid "Loading models…"
 msgstr "Chargement des modèles…"
 
-#: templates/settings.html:91
+#: templates/settings.html:92
 #, python-format
 msgid "Connected in %(ms)s ms. The model answered: %(text)s"
 msgstr "Connecté en %(ms)s ms. Le modèle a répondu : %(text)s"
 
-#: templates/settings.html:92
+#: templates/settings.html:93
 #, python-format
 msgid "%(n)s models found. Pick one in the Model field."
 msgstr "%(n)s modèles trouvés. Choisissez-en un dans le champ Modèle."
 
-#: templates/settings.html:93
+#: templates/settings.html:94
 msgid "No models found. For Ollama, download one first."
 msgstr "Aucun modèle trouvé. Pour Ollama, téléchargez-en un d'abord."
 
@@ -2207,7 +2628,9 @@ msgstr "Par exemple : pilote de passerelle de paiement"
 
 #: templates/vendor_approval.html:28
 msgid "Sample decision. Run a real scan to record your own approval decisions."
-msgstr "Décision d'exemple. Lancez une vraie analyse pour enregistrer vos propres décisions d'approbation."
+msgstr ""
+"Décision d'exemple. Lancez une vraie analyse pour enregistrer vos propres"
+" décisions d'approbation."
 
 #: templates/vendor_approval.html:29
 msgid "Choose a decision, write the reason and add your name."
@@ -2239,12 +2662,20 @@ msgid "Audit record (PDF)"
 msgstr "Dossier d'audit (PDF)"
 
 #: templates/vendor_approval.html:45
-msgid "This vendor has no decision yet. Record what it will be used for and your decision below."
-msgstr "Ce fournisseur n'a pas encore de décision. Indiquez ci-dessous son usage prévu et votre décision."
+msgid ""
+"This vendor has no decision yet. Record what it will be used for and your"
+" decision below."
+msgstr ""
+"Ce fournisseur n'a pas encore de décision. Indiquez ci-dessous son usage "
+"prévu et votre décision."
 
 #: templates/vendor_approval.html:65
-msgid "How the vendor is used today. If this goes beyond the approved use, the vendor is flagged for review."
-msgstr "Comment le fournisseur est utilisé aujourd'hui. Si cela dépasse l'usage approuvé, le fournisseur est signalé pour réexamen."
+msgid ""
+"How the vendor is used today. If this goes beyond the approved use, the "
+"vendor is flagged for review."
+msgstr ""
+"Comment le fournisseur est utilisé aujourd'hui. Si cela dépasse l'usage "
+"approuvé, le fournisseur est signalé pour réexamen."
 
 #: templates/vendor_approval.html:68
 msgid "Update current use"
@@ -2285,8 +2716,12 @@ msgid "Record a decision"
 msgstr "Enregistrer une décision"
 
 #: templates/vendor_approval.html:112
-msgid "A decision approves the vendor for one use, not in general. Your previous decisions stay in the history."
-msgstr "Une décision approuve le fournisseur pour un usage précis, pas de manière générale. Vos décisions précédentes restent dans l'historique."
+msgid ""
+"A decision approves the vendor for one use, not in general. Your previous"
+" decisions stay in the history."
+msgstr ""
+"Une décision approuve le fournisseur pour un usage précis, pas de manière"
+" générale. Vos décisions précédentes restent dans l'historique."
 
 #: templates/vendor_approval.html:114
 msgid "1. What will the vendor be used for?"
@@ -2318,8 +2753,12 @@ msgid "needed for approved with conditions"
 msgstr "requises pour une approbation sous conditions"
 
 #: templates/vendor_approval.html:133
-msgid "Link a condition to a finding and it is marked met automatically when a later scan no longer observes it."
-msgstr "Liez une condition à un constat : elle est marquée remplie automatiquement lorsqu'une analyse ultérieure ne l'observe plus."
+msgid ""
+"Link a condition to a finding and it is marked met automatically when a "
+"later scan no longer observes it."
+msgstr ""
+"Liez une condition à un constat : elle est marquée remplie "
+"automatiquement lorsqu'une analyse ultérieure ne l'observe plus."
 
 #: templates/vendor_approval.html:138
 msgid "Condition, for example: close remote desktop"
@@ -2340,7 +2779,9 @@ msgstr "Enregistrer la décision"
 
 #: templates/vendor_approval.html:153
 msgid "Record what the vendor said, for example in an email, against a finding."
-msgstr "Notez ce que le fournisseur a répondu, par exemple par e-mail, pour un constat."
+msgstr ""
+"Notez ce que le fournisseur a répondu, par exemple par e-mail, pour un "
+"constat."
 
 #: templates/vendor_approval.html:162
 msgid "Add note"
@@ -2358,8 +2799,12 @@ msgid "What changed"
 msgstr "Ce qui a changé"
 
 #: templates/vendor_monitoring.html:11
-msgid "Findings that appeared, changed or are no longer observed between two assessments."
-msgstr "Constats apparus, modifiés ou qui ne sont plus observés entre deux évaluations."
+msgid ""
+"Findings that appeared, changed or are no longer observed between two "
+"assessments."
+msgstr ""
+"Constats apparus, modifiés ou qui ne sont plus observés entre deux "
+"évaluations."
 
 #: templates/vendor_monitoring.html:15
 msgid "From"
@@ -2414,16 +2859,25 @@ msgid "Change tracking starts with your first real scans."
 msgstr "Le suivi des changements commence avec vos premières vraies analyses."
 
 #: templates/vendor_monitoring.html:59
-msgid "Run a second assessment of this vendor to see what changed. Use \"Re-scan now\" on the Overview tab, or wait for the weekly re-scan."
-msgstr "Lancez une deuxième évaluation de ce fournisseur pour voir ce qui a changé. Utilisez « Relancer l'analyse » dans l'onglet Vue d'ensemble, ou attendez l'analyse hebdomadaire."
+msgid ""
+"Run a second assessment of this vendor to see what changed. Use \"Re-scan"
+" now\" on the Overview tab, or wait for the weekly re-scan."
+msgstr ""
+"Lancez une deuxième évaluation de ce fournisseur pour voir ce qui a "
+"changé. Utilisez « Relancer l'analyse » dans l'onglet Vue d'ensemble, ou "
+"attendez l'analyse hebdomadaire."
 
 #: templates/vendor_monitoring.html:65
 msgid "Score history"
 msgstr "Historique du score"
 
 #: templates/vendor_monitoring.html:66
-msgid "Weekly automatic re-scans. An alert fires when the score moves more than 10 points."
-msgstr "Analyses automatiques hebdomadaires. Une alerte se déclenche quand le score varie de plus de 10 points."
+msgid ""
+"Weekly automatic re-scans. An alert fires when the score moves more than "
+"10 points."
+msgstr ""
+"Analyses automatiques hebdomadaires. Une alerte se déclenche quand le "
+"score varie de plus de 10 points."
 
 #: templates/vendor_monitoring.html:71
 msgid "Alerts"
@@ -2442,7 +2896,9 @@ msgstr "Voir ce qui a changé"
 
 #: templates/vendor_monitoring.html:81
 msgid "No alerts. The score has stayed within 10 points between scans."
-msgstr "Aucune alerte. Le score est resté dans une marge de 10 points entre les analyses."
+msgstr ""
+"Aucune alerte. Le score est resté dans une marge de 10 points entre les "
+"analyses."
 
 #: templates/vendor_monitoring.html:84
 msgid "Schedule"
@@ -2490,7 +2946,9 @@ msgstr "Dimensions du risque"
 
 #: templates/vendor_overview.html:20
 msgid "Each source scored 0 to 100. Higher means more risk."
-msgstr "Chaque source est notée de 0 à 100. Plus la note est haute, plus le risque est élevé."
+msgstr ""
+"Chaque source est notée de 0 à 100. Plus la note est haute, plus le "
+"risque est élevé."
 
 #: templates/vendor_overview.html:32
 #, python-format
@@ -2541,8 +2999,13 @@ msgid "Yes, reduced for age"
 msgstr "Oui, réduite selon l'ancienneté"
 
 #: templates/vendor_overview.html:54
-msgid "Recent breaches count in full, older ones less, and breaches over 5 years old are shown as history only. Data: Have I Been Pwned (CC BY 4.0)."
-msgstr "Les fuites récentes comptent entièrement, les plus anciennes moins, et celles de plus de 5 ans sont affichées comme historique uniquement. Données : Have I Been Pwned (CC BY 4.0)."
+msgid ""
+"Recent breaches count in full, older ones less, and breaches over 5 years"
+" old are shown as history only. Data: Have I Been Pwned (CC BY 4.0)."
+msgstr ""
+"Les fuites récentes comptent entièrement, les plus anciennes moins, et "
+"celles de plus de 5 ans sont affichées comme historique uniquement. "
+"Données : Have I Been Pwned (CC BY 4.0)."
 
 #: templates/vendor_overview.html:59
 #, python-format
@@ -2584,8 +3047,13 @@ msgid "severity checked by NVD next"
 msgstr "gravité vérifiée ensuite par NVD"
 
 #: templates/vendor_overview.html:80
-msgid "Passive check: data Shodan already collected, updated weekly. GeoThreatLens never connects to the vendor itself."
-msgstr "Vérification passive : données déjà collectées par Shodan, mises à jour chaque semaine. GeoThreatLens ne se connecte jamais lui-même au fournisseur."
+msgid ""
+"Passive check: data Shodan already collected, updated weekly. "
+"GeoThreatLens never connects to the vendor itself."
+msgstr ""
+"Vérification passive : données déjà collectées par Shodan, mises à jour "
+"chaque semaine. GeoThreatLens ne se connecte jamais lui-même au "
+"fournisseur."
 
 #: templates/vendor_overview.html:85
 msgid "Evidence: infostealer exposure"
@@ -2613,8 +3081,15 @@ msgid "Where staff logins were used"
 msgstr "Où les identifiants du personnel étaient utilisés"
 
 #: templates/vendor_overview.html:96
-msgid "Logins copied from infected computers by infostealer malware and traded on criminal markets. Counts and dates only: GeoThreatLens never stores usernames or passwords. Data: Hudson Rock."
-msgstr "Identifiants copiés sur des ordinateurs infectés par des logiciels infostealer et revendus sur des marchés criminels. Uniquement des nombres et des dates : GeoThreatLens n'enregistre jamais de noms d'utilisateur ni de mots de passe. Données : Hudson Rock."
+msgid ""
+"Logins copied from infected computers by infostealer malware and traded "
+"on criminal markets. Counts and dates only: GeoThreatLens never stores "
+"usernames or passwords. Data: Hudson Rock."
+msgstr ""
+"Identifiants copiés sur des ordinateurs infectés par des logiciels "
+"infostealer et revendus sur des marchés criminels. Uniquement des nombres"
+" et des dates : GeoThreatLens n'enregistre jamais de noms d'utilisateur "
+"ni de mots de passe. Données : Hudson Rock."
 
 #: templates/vendor_overview.html:101
 #, python-format
@@ -2629,17 +3104,30 @@ msgstr "Activement exploitée"
 
 #: templates/vendor_overview.html:111
 #, python-format
-msgid "On the CISA list of exploited vulnerabilities since %(date)s. Required action: %(action)s"
-msgstr "Sur la liste CISA des vulnérabilités exploitées depuis le %(date)s. Action requise : %(action)s"
+msgid ""
+"On the CISA list of exploited vulnerabilities since %(date)s. Required "
+"action: %(action)s"
+msgstr ""
+"Sur la liste CISA des vulnérabilités exploitées depuis le %(date)s. "
+"Action requise : %(action)s"
 
 #: templates/vendor_overview.html:114
 #, python-format
-msgid "%(checked)s of %(total)s checked, newest first. Add a free NVD_API_KEY to check more."
-msgstr "%(checked)s sur %(total)s vérifiées, les plus récentes d'abord. Ajoutez une clé NVD_API_KEY gratuite pour en vérifier davantage."
+msgid ""
+"%(checked)s of %(total)s checked, newest first. Add a free NVD_API_KEY to"
+" check more."
+msgstr ""
+"%(checked)s sur %(total)s vérifiées, les plus récentes d'abord. Ajoutez "
+"une clé NVD_API_KEY gratuite pour en vérifier davantage."
 
 #: templates/vendor_overview.html:115
-msgid "Potential: matched from software versions Shodan saw. A vendor may have patched without changing the version, so confirm with them."
-msgstr "Potentielles : déduites des versions logicielles vues par Shodan. Un fournisseur peut avoir corrigé sans changer de version ; confirmez avec lui."
+msgid ""
+"Potential: matched from software versions Shodan saw. A vendor may have "
+"patched without changing the version, so confirm with them."
+msgstr ""
+"Potentielles : déduites des versions logicielles vues par Shodan. Un "
+"fournisseur peut avoir corrigé sans changer de version ; confirmez avec "
+"lui."
 
 #: templates/vendor_overview.html:120
 #, python-format
@@ -2698,8 +3186,12 @@ msgid "weak"
 msgstr "faibles"
 
 #: templates/vendor_overview.html:150
-msgid "The same technical findings matter more when the vendor touches what you value most."
-msgstr "Les mêmes constats techniques comptent davantage lorsque le fournisseur touche à ce qui vous est le plus précieux."
+msgid ""
+"The same technical findings matter more when the vendor touches what you "
+"value most."
+msgstr ""
+"Les mêmes constats techniques comptent davantage lorsque le fournisseur "
+"touche à ce qui vous est le plus précieux."
 
 #: templates/vendor_overview.html:152
 msgid "Technical score"
@@ -2738,12 +3230,20 @@ msgid "What drives this score"
 msgstr "Ce qui détermine ce score"
 
 #: templates/vendor_overview.html:171
-msgid "A single serious finding sets a minimum score, so clean results elsewhere cannot hide it."
-msgstr "Un seul constat grave fixe un score minimum, pour que de bons résultats ailleurs ne puissent pas le masquer."
+msgid ""
+"A single serious finding sets a minimum score, so clean results elsewhere"
+" cannot hide it."
+msgstr ""
+"Un seul constat grave fixe un score minimum, pour que de bons résultats "
+"ailleurs ne puissent pas le masquer."
 
 #: templates/vendor_overview.html:173
-msgid "No single critical finding. The score is the weighted average of the sources collected."
-msgstr "Aucun constat critique isolé. Le score est la moyenne pondérée des sources collectées."
+msgid ""
+"No single critical finding. The score is the weighted average of the "
+"sources collected."
+msgstr ""
+"Aucun constat critique isolé. Le score est la moyenne pondérée des "
+"sources collectées."
 
 #: templates/vendor_overview.html:177
 msgid "How the score is calculated"
@@ -2754,8 +3254,20 @@ msgid "not counted: no result"
 msgstr "non compté : aucun résultat"
 
 #: templates/vendor_overview.html:185
-msgid "Sources that failed or are not configured are left out rather than counted as zero. Minimums: actively exploited CVE 85; critical CVE or exposed remote access/database 70; employee logins stolen in the last year 65; untrusted certificate or recent breach of sensitive data 60; expired certificate on a live subdomain or certificate expiring within 14 days 45."
-msgstr "Les sources en échec ou non configurées sont écartées au lieu d'être comptées à zéro. Minimums : CVE activement exploitée 85 ; CVE critique ou accès distant/base de données exposé 70 ; identifiants d'employés volés au cours de la dernière année 65 ; certificat non fiable ou fuite récente de données sensibles 60 ; certificat expiré sur un sous-domaine actif ou expirant sous 14 jours 45."
+msgid ""
+"Sources that failed or are not configured are left out rather than "
+"counted as zero. Minimums: actively exploited CVE 85; critical CVE or "
+"exposed remote access/database 70; employee logins stolen in the last "
+"year 65; untrusted certificate or recent breach of sensitive data 60; "
+"expired certificate on a live subdomain or certificate expiring within 14"
+" days 45."
+msgstr ""
+"Les sources en échec ou non configurées sont écartées au lieu d'être "
+"comptées à zéro. Minimums : CVE activement exploitée 85 ; CVE critique ou"
+" accès distant/base de données exposé 70 ; identifiants d'employés volés "
+"au cours de la dernière année 65 ; certificat non fiable ou fuite récente"
+" de données sensibles 60 ; certificat expiré sur un sous-domaine actif ou"
+" expirant sous 14 jours 45."
 
 #: templates/vendor_overview.html:189
 msgid "Quick read"
@@ -2767,10 +3279,18 @@ msgstr "Lire les quatre rapports IA"
 
 #: templates/vendor_overview.html:194
 #, python-format
-msgid "The AI executive summary appears here from Phase 3. Until then the score covers the %(num)d source collected so far."
-msgid_plural "The AI executive summary appears here from Phase 3. Until then the score covers the %(num)d sources collected so far."
-msgstr[0] "La synthèse IA pour la direction apparaîtra ici à partir de la phase 3. D'ici là, le score couvre la %(num)d source collectée."
-msgstr[1] "La synthèse IA pour la direction apparaîtra ici à partir de la phase 3. D'ici là, le score couvre les %(num)d sources collectées."
+msgid ""
+"The AI executive summary appears here from Phase 3. Until then the score "
+"covers the %(num)d source collected so far."
+msgid_plural ""
+"The AI executive summary appears here from Phase 3. Until then the score "
+"covers the %(num)d sources collected so far."
+msgstr[0] ""
+"La synthèse IA pour la direction apparaîtra ici à partir de la phase 3. "
+"D'ici là, le score couvre la %(num)d source collectée."
+msgstr[1] ""
+"La synthèse IA pour la direction apparaîtra ici à partir de la phase 3. "
+"D'ici là, le score couvre les %(num)d sources collectées."
 
 #: templates/vendor_overview.html:199
 msgid "Re-scan now"
@@ -2781,8 +3301,12 @@ msgid "Attack surface"
 msgstr "Surface d'attaque"
 
 #: templates/vendor_overview.html:210
-msgid "Subdomains found in public certificate logs that still resolve. Affected hosts come first."
-msgstr "Sous-domaines trouvés dans les journaux publics de certificats et toujours actifs. Les hôtes concernés apparaissent en premier."
+msgid ""
+"Subdomains found in public certificate logs that still resolve. Affected "
+"hosts come first."
+msgstr ""
+"Sous-domaines trouvés dans les journaux publics de certificats et "
+"toujours actifs. Les hôtes concernés apparaissent en premier."
 
 #: templates/vendor_overview.html:212
 #, python-format
@@ -2834,8 +3358,13 @@ msgid "No live subdomains found in certificate logs."
 msgstr "Aucun sous-domaine actif trouvé dans les journaux de certificats."
 
 #: templates/vendor_overview.html:237
-msgid "Passive: names come from Certificate Transparency logs (crt.sh) and port data from Shodan. GeoThreatLens never probes the vendor."
-msgstr "Passif : les noms proviennent des journaux Certificate Transparency (crt.sh) et les ports de Shodan. GeoThreatLens ne sonde jamais le fournisseur."
+msgid ""
+"Passive: names come from Certificate Transparency logs (crt.sh) and port "
+"data from Shodan. GeoThreatLens never probes the vendor."
+msgstr ""
+"Passif : les noms proviennent des journaux Certificate Transparency "
+"(crt.sh) et les ports de Shodan. GeoThreatLens ne sonde jamais le "
+"fournisseur."
 
 #: templates/vendor_prediction.html:12
 msgid "30-day risk trajectory"
@@ -2885,7 +3414,9 @@ msgstr "Anomalie détectée"
 
 #: templates/vendor_prediction.html:33
 msgid "No anomaly. Recent changes match this vendor's normal pattern."
-msgstr "Aucune anomalie. Les variations récentes correspondent au comportement habituel de ce fournisseur."
+msgstr ""
+"Aucune anomalie. Les variations récentes correspondent au comportement "
+"habituel de ce fournisseur."
 
 #: templates/vendor_prediction.html:35
 msgid "Isolation forest over weekly score changes."
@@ -2897,8 +3428,12 @@ msgstr "Surveillance active, données encore insuffisantes"
 
 #: templates/vendor_prediction.html:44
 #, python-format
-msgid "Prediction unlocks after %(needed)s weekly scans. This vendor has %(have)s."
-msgstr "La prédiction se débloque après %(needed)s analyses hebdomadaires. Ce fournisseur en a %(have)s."
+msgid ""
+"Prediction unlocks after %(needed)s weekly scans. This vendor has "
+"%(have)s."
+msgstr ""
+"La prédiction se débloque après %(needed)s analyses hebdomadaires. Ce "
+"fournisseur en a %(have)s."
 
 #: templates/vendor_prediction.html:46
 #, python-format
@@ -2928,8 +3463,12 @@ msgid "Reports"
 msgstr "Rapports"
 
 #: templates/vendor_reports.html:19
-msgid "One scan, four audiences. Every statement links to the evidence it comes from."
-msgstr "Une analyse, quatre publics. Chaque affirmation renvoie à la preuve dont elle provient."
+msgid ""
+"One scan, four audiences. Every statement links to the evidence it comes "
+"from."
+msgstr ""
+"Une analyse, quatre publics. Chaque affirmation renvoie à la preuve dont "
+"elle provient."
 
 #: templates/vendor_reports.html:24
 msgid "Generate with AI"
@@ -2949,8 +3488,12 @@ msgid "The built-in report is shown instead."
 msgstr "Le rapport intégré est affiché à la place."
 
 #: templates/vendor_reports.html:34
-msgid "Sample vendor: this is the built-in report. Run a real scan to generate AI reports."
-msgstr "Fournisseur d'exemple : voici le rapport intégré. Lancez une vraie analyse pour générer des rapports IA."
+msgid ""
+"Sample vendor: this is the built-in report. Run a real scan to generate "
+"AI reports."
+msgstr ""
+"Fournisseur d'exemple : voici le rapport intégré. Lancez une vraie "
+"analyse pour générer des rapports IA."
 
 #: templates/vendor_reports.html:38
 #, python-format
@@ -2960,7 +3503,9 @@ msgstr "Rédigé par %(provider)s (%(model)s) le %(date)s"
 #: templates/vendor_reports.html:39
 #, python-format
 msgid "%(v)s of %(t)s statements verified against the evidence, %(r)s removed"
-msgstr "%(v)s affirmations sur %(t)s vérifiées par rapport aux preuves, %(r)s supprimées"
+msgstr ""
+"%(v)s affirmations sur %(t)s vérifiées par rapport aux preuves, %(r)s "
+"supprimées"
 
 #: templates/vendor_reports.html:49
 msgid "PDF"
@@ -2985,8 +3530,14 @@ msgid "%(n)s days"
 msgstr "%(n)s jours"
 
 #: templates/vendor_reports.html:91
-msgid "Each certificate was read directly from the host on port 443, like a browser. The fingerprint links to its public record on crt.sh so anyone can verify it."
-msgstr "Chaque certificat a été lu directement sur l'hôte, port 443, comme le fait un navigateur. L'empreinte renvoie à son enregistrement public sur crt.sh pour que chacun puisse le vérifier."
+msgid ""
+"Each certificate was read directly from the host on port 443, like a "
+"browser. The fingerprint links to its public record on crt.sh so anyone "
+"can verify it."
+msgstr ""
+"Chaque certificat a été lu directement sur l'hôte, port 443, comme le "
+"fait un navigateur. L'empreinte renvoie à son enregistrement public sur "
+"crt.sh pour que chacun puisse le vérifier."
 
 #: templates/vendor_reports.html:98
 msgid "Executive summary"
@@ -3009,16 +3560,31 @@ msgid "Priority actions"
 msgstr "Actions prioritaires"
 
 #: templates/vendor_reports.html:178
-msgid "No evidence details stored for this scan. Run a new scan to record the source, time and fingerprint."
-msgstr "Aucun détail de preuve enregistré pour cette analyse. Lancez une nouvelle analyse pour enregistrer la source, l'heure et l'empreinte."
+msgid ""
+"No evidence details stored for this scan. Run a new scan to record the "
+"source, time and fingerprint."
+msgstr ""
+"Aucun détail de preuve enregistré pour cette analyse. Lancez une nouvelle"
+" analyse pour enregistrer la source, l'heure et l'empreinte."
 
 #: templates/vendor_reports.html:182
 msgid "Check specific accounts (authorised people only)"
 msgstr "Vérifier des comptes précis (personnes autorisées uniquement)"
 
 #: templates/vendor_reports.html:183
-msgid "For the vendor's security team, or for your own company: enter staff email addresses of this domain (up to 20). For each one you get whether it appears in infostealer data and, when the source gives them, the infection date, operating system and malware family. Addresses are stored masked; no passwords are shown or kept."
-msgstr "Pour l'équipe sécurité du fournisseur, ou pour votre propre entreprise : saisissez des adresses e-mail d'employés de ce domaine (20 maximum). Pour chacune, vous saurez si elle figure dans des données d'infostealers et, si la source les fournit, la date d'infection, le système et la famille du logiciel malveillant. Les adresses sont stockées masquées ; aucun mot de passe n'est affiché ni conservé."
+msgid ""
+"For the vendor's security team, or for your own company: enter staff "
+"email addresses of this domain (up to 20). For each one you get whether "
+"it appears in infostealer data and, when the source gives them, the "
+"infection date, operating system and malware family. Addresses are stored"
+" masked; no passwords are shown or kept."
+msgstr ""
+"Pour l'équipe sécurité du fournisseur, ou pour votre propre entreprise : "
+"saisissez des adresses e-mail d'employés de ce domaine (20 maximum). Pour"
+" chacune, vous saurez si elle figure dans des données d'infostealers et, "
+"si la source les fournit, la date d'infection, le système et la famille "
+"du logiciel malveillant. Les adresses sont stockées masquées ; aucun mot "
+"de passe n'est affiché ni conservé."
 
 #: templates/vendor_reports.html:186
 msgid "Email addresses, one per line"
@@ -3067,8 +3633,12 @@ msgid "Evidence used (%(n)s facts, %(f)s fixes)"
 msgstr "Preuves utilisées (%(n)s faits, %(f)s corrections)"
 
 #: templates/vendor_reports.html:210
-msgid "This is everything the AI was allowed to see. It comes from the latest scan and the built-in fixes."
-msgstr "C'est tout ce que l'IA a été autorisée à voir. Cela provient de la dernière analyse et des corrections intégrées."
+msgid ""
+"This is everything the AI was allowed to see. It comes from the latest "
+"scan and the built-in fixes."
+msgstr ""
+"C'est tout ce que l'IA a été autorisée à voir. Cela provient de la "
+"dernière analyse et des corrections intégrées."
 
 #: templates/vendor_reports.html:235
 msgid "Writing and checking… this can take a minute"
@@ -3079,8 +3649,13 @@ msgid "Your vendors"
 msgstr "Vos fournisseurs"
 
 #: templates/vendors.html:9
-msgid "Every vendor you have assessed, re-scanned weekly. Click a vendor to see its scores, AI reports, monitoring and prediction."
-msgstr "Tous les fournisseurs que vous avez évalués, réanalysés chaque semaine. Cliquez sur un fournisseur pour voir ses scores, rapports IA, surveillance et prédiction."
+msgid ""
+"Every vendor you have assessed, re-scanned weekly. Click a vendor to see "
+"its scores, AI reports, monitoring and prediction."
+msgstr ""
+"Tous les fournisseurs que vous avez évalués, réanalysés chaque semaine. "
+"Cliquez sur un fournisseur pour voir ses scores, rapports IA, "
+"surveillance et prédiction."
 
 #: templates/vendors.html:16
 #, python-format
