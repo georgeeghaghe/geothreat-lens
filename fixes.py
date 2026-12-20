@@ -18,6 +18,7 @@ ones: this library is the only source of remediation advice (anti-hallucination 
 """
 
 import changes
+import proof
 
 
 def N_(text):
@@ -151,6 +152,50 @@ FIXES = {
         "attack": [("T1589.001", "Gather Victim Identity Information: Credentials"), ("T1566", "Phishing")],
         "why": N_("A past breach shows what went wrong once; you need proof it cannot happen the same way again."),
         "effort": "quick", "owner": "customer", "verify": "proof", "priority": 3},
+    "email_spoofing": {
+        "title": N_("Stop criminals sending email as the vendor"),
+        "steps": [N_("Publish one SPF record listing the vendor's real mail senders, ending in -all (or ~all while testing)."),
+                  N_("Publish a DMARC record, start with p=quarantine and move to p=reject, with reports (rua) to a monitored mailbox."),
+                  N_("Sign all outgoing email with DKIM, including mail sent by marketing and billing services.")],
+        "impact": N_("A criminal sends an email that looks like it really comes from the vendor, for example a fake invoice or a change of bank details, and your staff pay the criminal."),
+        "attack": [("T1566", "Phishing"), ("T1656", "Impersonation")],
+        "why": N_("Without SPF and an enforced DMARC policy, anyone can send email that appears to come from the vendor's domain."),
+        "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 2},
+    "hsts": {
+        "title": N_("Force secure connections with HSTS"),
+        "steps": [N_("Send the header Strict-Transport-Security: max-age=31536000; includeSubDomains on every HTTPS response."),
+                  N_("Redirect all plain HTTP requests to HTTPS."),
+                  N_("When stable, consider adding the domain to the browser HSTS preload list.")],
+        "impact": N_("On public Wi-Fi, an attacker downgrades a user's first visit to unencrypted HTTP and steals their login or session."),
+        "attack": [("T1557", "Adversary-in-the-Middle"), ("T1539", "Steal Web Session Cookie")],
+        "why": N_("Without HSTS, browsers may connect over unencrypted HTTP before being redirected."),
+        "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 3},
+    "web_headers": {
+        "title": N_("Add the standard browser security headers"),
+        "steps": [N_("Add a Content-Security-Policy that only allows the vendor's own scripts."),
+                  N_("Block framing by other sites with frame-ancestors 'none' (or X-Frame-Options: DENY)."),
+                  N_("Add X-Content-Type-Options: nosniff.")],
+        "impact": N_("An attacker injects a malicious script into a page, or hides the site inside a fake page, to steal logins and sessions from users."),
+        "attack": [("T1189", "Drive-by Compromise"), ("T1539", "Steal Web Session Cookie")],
+        "why": N_("These headers are free browser defences that limit the damage of a website flaw."),
+        "effort": "days", "owner": "vendor_dev", "verify": "rescan", "priority": 3},
+    "dnssec": {
+        "title": N_("Sign the domain with DNSSEC"),
+        "steps": [N_("Turn on DNSSEC signing at the DNS provider."),
+                  N_("Publish the DS record at the domain registrar."),
+                  N_("Check that answers validate, for example with dnsviz.net.")],
+        "impact": N_("An attacker who can tamper with DNS answers sends users or email to a server they control."),
+        "attack": [("T1557", "Adversary-in-the-Middle")],
+        "why": N_("DNSSEC lets resolvers detect forged DNS answers for the domain."),
+        "effort": "days", "owner": "vendor_it", "verify": "rescan", "priority": 3},
+    "security_txt": {
+        "title": N_("Publish a security contact (security.txt)"),
+        "steps": [N_("Publish /.well-known/security.txt with a Contact line (email or form) and an Expires date (RFC 9116)."),
+                  N_("Make sure someone reads and answers that contact.")],
+        "impact": N_("A researcher who finds a flaw cannot report it privately, so it stays open longer or is published before it is fixed."),
+        "attack": [],
+        "why": N_("A clear reporting channel means flaws reach the vendor before attackers use them. The EU Cyber Resilience Act expects one for products."),
+        "effort": "quick", "owner": "vendor_it", "verify": "rescan", "priority": 3},
 }
 
 EFFORT_LABELS = {"quick": N_("Quick (hours)"), "days": N_("Days"), "project": N_("Project (weeks)")}
@@ -220,7 +265,14 @@ def fix_key(f):
         return "stolen_staff" if f["fp"].endswith("employees") else "stolen_users"
     if kind == "stolen-host":
         return "stolen_staff" if "|staff|" in f["fp"] else "stolen_users"
+    if kind == "posture":
+        return POSTURE_FIX.get(f["fp"].split("|", 1)[1])
     return None
+
+
+POSTURE_FIX = {"spf": "email_spoofing", "dmarc": "email_spoofing", "hsts": "hsts", "csp": "web_headers",
+               "clickjacking": "web_headers", "nosniff": "web_headers", "dnssec": "dnssec",
+               "security_txt": "security_txt"}
 
 
 SEVERITY = {0: "critical", 1: "high", 2: "high", 3: "medium"}
@@ -249,12 +301,15 @@ def for_finding(f):
     return get(k) if k else None
 
 
-def recommend(dims):
-    """Fix cards for one scan, worst first, each with the findings it covers."""
+def recommend(dims, domain=None):
+    """Fix cards for one scan, worst first, each with the findings it covers.
+
+    Every finding carries its proof: confidence, source, time, command, links (proof.py).
+    """
     if not dims:
         return []
     cards = {}
-    for f in changes.extract(dims).values():
+    for f in proof.attach(list(changes.extract(dims).values()), dims, domain):
         k = fix_key(f)
         if not k:
             continue
@@ -271,4 +326,5 @@ def export(cards):
     """Plain English data for the JSON export."""
     return [{"fix": c["title"], "steps": c["steps"], "why": c["why"], "impact": c["impact"],
              "attack_techniques": [f"{t} {n}" for t, n in c["attack"]], "effort": c["effort"], "owner": c["owner"],
-             "verify": c["verify"], "findings": [f["label"] for f in c["findings"]]} for c in cards]
+             "verify": c["verify"],
+             "findings": [{"finding": f["label"], **(f.get("proof") or {})} for f in c["findings"]]} for c in cards]

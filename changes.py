@@ -92,6 +92,11 @@ def extract(dims):
                                            f"(serial {c.get('serial')}, valid to {c.get('valid_to')})",
                    value=r["status"], severity=sev, host=r["host"]))
 
+    posture = (dims.get("posture") or {}).get("evidence") or {}
+    for c in posture.get("checks") or []:
+        if c.get("status") == "issue":
+            add(_f("posture", c["id"], c["observed"], value=c["observed"], severity=c.get("severity") or "low"))
+
     surface = (dims.get("surface") or {}).get("evidence") or {}
     for h in surface.get("hosts") or []:
         sev = "medium" if h.get("sensitive") else "info"
@@ -104,7 +109,8 @@ def extract(dims):
 
 # Which dimension produced each kind, to know whether its source ran in both scans
 KIND_SOURCE = {"port": "ports", "cve": "cves", "tls": "tls", "cert-untrusted": "tls", "breach": "breach",
-               "stolen": "credentials", "stolen-host": "credentials", "host": "surface", "cert-expired": "surface", "cert-host": "certs"}
+               "stolen": "credentials", "stolen-host": "credentials", "host": "surface", "cert-expired": "surface", "cert-host": "certs",
+               "posture": "posture"}
 
 
 def ran(dims):
@@ -113,15 +119,28 @@ def ran(dims):
     for key, d in dims.items():
         if not d or d.get("error"):
             continue
-        if d.get("score") is not None or key in ("surface", "certs"):
+        if d.get("score") is not None or key in ("surface", "certs", "posture"):
             ok.add(key)
     return ok
+
+
+def _posture_ids(dims):
+    """Posture checks that gave an answer (ok or issue) in this scan."""
+    items = (((dims or {}).get("posture") or {}).get("evidence") or {}).get("checks") or []
+    return {i["id"] for i in items if i.get("status") in ("ok", "issue")}
 
 
 def diff(old_dims, new_dims):
     old, new = extract(old_dims), extract(new_dims)
     both = ran(old_dims) & ran(new_dims)
-    comparable = lambda f: KIND_SOURCE.get(f["kind"]) in both
+    # Email, website and DNS checks run in groups that can fail on their own, so each
+    # check must have answered in both scans to count as appeared or no longer observed
+    checked = _posture_ids(old_dims) & _posture_ids(new_dims)
+
+    def comparable(f):
+        if f["kind"] == "posture":
+            return "posture" in both and f["fp"].split("|", 1)[1] in checked
+        return KIND_SOURCE.get(f["kind"]) in both
 
     appeared = [f for fp, f in new.items() if fp not in old and comparable(f)]
     gone = [f for fp, f in old.items() if fp not in new and comparable(f)]

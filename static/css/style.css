@@ -692,3 +692,20 @@ section.panel { margin-bottom: 20px; }
 .pdf-list a:hover { background: rgba(212,168,75,.12); } .pdf-list a span { font-size: .78rem; color: var(--muted); }
 .pdf-links { margin-left: auto; font-size: .88rem; color: var(--muted); } .pdf-links a { color: #E2C27A; }
 .pc-key.warn { color: #E0866A; display: block; margin-top: .3rem; }
+
+/* Evidence strength and "Verify it yourself" (proof.py) */
+.conf { display: inline-block; font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+        padding: .08rem .4rem; border-radius: 4px; border: 1px solid; vertical-align: 1px; margin-right: .25rem; }
+.conf.confirmed { color: #8FA36B; border-color: #8FA36B; }
+.conf.reported { color: #D4A84B; border-color: #D4A84B; }
+.conf.possible { color: var(--muted); border-color: var(--line); }
+.proof-item { margin-bottom: .35rem; }
+details.verify { margin: .25rem 0 .4rem 0; }
+details.verify > summary { cursor: pointer; font-size: .78rem; color: #E2C27A; list-style: none; }
+details.verify > summary::before { content: "▸ "; } details.verify[open] > summary::before { content: "▾ "; }
+details.verify dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem; margin: .4rem 0 0;
+                    padding: .55rem .7rem; background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 8px; font-size: .8rem; }
+details.verify dt { color: var(--muted); } details.verify dd { margin: 0; word-break: break-word; }
+details.verify code { font-family: Consolas, "SF Mono", monospace; font-size: .78rem; background: rgba(0,0,0,.35);
+                      padding: .1rem .35rem; border-radius: 4px; user-select: all; }
+.posture-list dd { margin-bottom: .45rem; } .posture-list code { font-size: .74rem; color: var(--muted); user-select: all; }

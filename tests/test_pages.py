@@ -23,6 +23,11 @@ def fake_certs(domain, surface_hosts=None):
                   {"hosts": [], "counts": {}, "checked": 0})
 
 
+def fake_posture(domain):
+    """No real network in tests."""
+    return result("posture", "posture", None, "settings in place", {"checks": [], "checked_at": "2026-12-20 12:00 UTC"})
+
+
 def fake_surface(domain, **kwargs):
     return result("crtsh", "surface", None, "1 live host", {"hosts": [], "live_count": 1, "names_in_logs": 1,
                                                           "expired_certs": [], "sensitive_hosts": []})
@@ -80,6 +85,7 @@ class TestEveryPage(unittest.TestCase):
             with self.subTest(lang=code):
                 self.get_all(c, urls)
 
+    @patch("scanner.posture.collect", side_effect=fake_posture)
     @patch("scanner.certs.collect", side_effect=fake_certs)
     @patch("scanner.subdomains.collect", side_effect=fake_surface)
     @patch("scanner.infostealers.collect", side_effect=fake_stealers)

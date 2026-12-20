@@ -1,0 +1,34 @@
+{#- Confidence and "Verify it yourself" for one finding (proof.py). Import with context. -#}
+{% macro conf_label(c) %}{{ {'confirmed': _('Confirmed'), 'reported': _('Reported'), 'possible': _('Possible')}.get(c, c) }}{% endmacro %}
+
+{% macro conf_help(c) %}{{ {'confirmed': _('Observed directly by GeoThreatLens.'), 'reported': _('Observed by a trusted third-party source.'), 'possible': _('Inferred from a software version; the vendor may already have patched it.')}.get(c, '') }}{% endmacro %}
+
+{% macro badge(p) %}{% if p %}<span class="conf {{ p.confidence }}" title="{{ conf_help(p.confidence) }}">{{ conf_label(p.confidence) }}</span>{% endif %}{% endmacro %}
+
+{% macro finding(f) %}
+<li class="proof-item">
+  {{ badge(f.proof) }} {{ f.label }}
+  {% if f.proof %}
+  <details class="verify">
+    <summary>{{ _('Verify it yourself') }}</summary>
+    <dl>
+      <dt>{{ _('Source') }}</dt><dd>{{ f.proof.source }}</dd>
+      <dt>{{ _('Checked') }}</dt><dd>{{ f.proof.checked_at or '-' }}</dd>
+      {% if f.proof.command %}<dt>{{ _('Command') }}</dt><dd><code>{{ f.proof.command }}</code></dd>{% endif %}
+      {% if f.proof.links %}<dt>{{ _('Public record') }}</dt><dd>{% for l in f.proof.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>{{ ' · ' if not loop.last }}{% endfor %}</dd>{% endif %}
+      <dt>{{ _('Confidence') }}</dt><dd>{{ conf_label(f.proof.confidence) }}: {{ conf_help(f.proof.confidence) }}</dd>
+    </dl>
+  </details>
+  {% endif %}
+</li>
+{% endmacro %}
+
+{% macro finding_print(f) %}
+<li>{% if f.proof %}<b class="cf {{ f.proof.confidence }}">{{ conf_label(f.proof.confidence) }}</b> {% endif %}{{ f.label }}
+  {% if f.proof %}<div class="small muted">{{ _('Source') }}: {{ f.proof.source }} · {{ _('Checked') }}: {{ f.proof.checked_at or '-' }}</div>
+  {% if f.proof.command %}<div class="cmd">{{ f.proof.command }}</div>{% endif %}
+  {% for l in f.proof.links %}<div class="small">{{ l.label }}: {{ l.url }}</div>{% endfor %}{% endif %}
+</li>
+{% endmacro %}
+
+{% macro strength(e) %}{% if e and (e.confirmed or e.reported or e.possible) %}{{ _('Evidence: %(c)s confirmed, %(r)s reported, %(p)s possible', c=e.confirmed, r=e.reported, p=e.possible) }}{% endif %}{% endmacro %}

@@ -19,7 +19,7 @@ and the AI report can say exactly why a vendor scored what it did.
 
 from datetime import date
 
-SCORING_VERSION = 3   # bump when the method changes; stored scans are re-scored on start
+SCORING_VERSION = 5   # bump when the method changes; stored scans are re-scored on start
 
 
 def N_(text):
@@ -33,10 +33,35 @@ DIMENSIONS = [
     ("tls", "TLS configuration", "SSL Labs"),
     ("cves", "Known vulnerabilities", "NVD / CVE"),
     ("credentials", "Leaked credentials", "Hudson Rock"),
+    ("posture", "Email and web security", "DNS and HTTPS"),
 ]
 
 # How directly each dimension leads to a compromise. Sums to 1.0.
-WEIGHTS = {"cves": 0.30, "ports": 0.25, "tls": 0.15, "breach": 0.15, "credentials": 0.15}
+WEIGHTS = {"cves": 0.27, "ports": 0.23, "tls": 0.13, "breach": 0.13, "credentials": 0.14, "posture": 0.10}
+
+# Email and web security (collectors/posture.py): risk points per weak setting, capped at 100.
+# Email spoofing weighs most: fake invoices and bank-detail changes from a vendor's domain
+# are a common, costly fraud. Browser headers and security.txt weigh little.
+POSTURE_POINTS = {
+    "spf": {"high": 35, "medium": 15},          # missing, '+all' or two records / does not reject others
+    "dmarc": {"medium": 30, "low": 10},         # missing or p=none / applied to part of the mail only
+    "hsts": {"medium": 15, "low": 5},           # missing / max-age under 180 days
+    "csp": {"low": 5},
+    "clickjacking": {"low": 5},
+    "nosniff": {"low": 3},
+    "dnssec": {"medium": 10, "low": 5},         # published but invalid / not signed
+    "security_txt": {"low": 3},
+}
+
+
+def posture_score(evidence):
+    """Risk 0-100 from the posture checks, or None if nothing was checked."""
+    items = (evidence or {}).get("checks") or []
+    if not any(i.get("status") in ("ok", "issue") for i in items):
+        return None
+    points = sum(POSTURE_POINTS.get(i["id"], {}).get(i.get("severity"), 0)
+                 for i in items if i.get("status") == "issue")
+    return min(100, points)
 
 SECTOR_WEIGHTS = {"Fintech": 1.25, "Healthcare": 1.3, "Government": 1.3, "Retail": 1.1,
                   "Energy": 1.2, "Education": 1.05, "Other": 1.0}
@@ -148,8 +173,13 @@ def find_drivers(dimensions, today=None):
         except ValueError:
             pass
 
+    # Expired certificate on a live host. The live HTTPS check (certs) shows what each host
+    # presents today; certificate logs only list certificates ever issued, including ones
+    # since replaced, so they are used only when the live check did not run.
+    live = ((dimensions.get("certs") or {}).get("evidence") or {}).get("hosts")
     surface = (dimensions.get("surface") or {}).get("evidence") or {}
-    expired = surface.get("expired_certs") or []
+    expired = ([r["host"] for r in live if r.get("status") == "expired"] if live
+               else surface.get("expired_certs") or [])
     if expired:
         drivers.append(_driver(FLOOR_EXPIRED_SUBDOMAIN_CERT, "surface",
                                N_("Expired certificate on live subdomain %(host)s"), host=expired[0]))
@@ -163,6 +193,10 @@ def find_drivers(dimensions, today=None):
 def assess(dimensions, sector, crown_jewels, today=None):
     """Score one scan. dimensions: {key: {"score": n or None, "evidence": {...}}}."""
     sector_w, crown_w, mult = multiplier(sector, crown_jewels)
+    post = dimensions.get("posture")
+    if post and not post.get("error") and post.get("evidence"):
+        # scored from the stored evidence, so scans saved before scoring version 4 count too
+        dimensions = {**dimensions, "posture": {**post, "score": posture_score(post["evidence"])}}
     available = {k: d["score"] for k, d in dimensions.items()
                  if d and d.get("score") is not None and k in WEIGHTS}
     base = {"sector_weight": sector_w, "crown_weight": crown_w, "multiplier": mult,

@@ -98,7 +98,8 @@ class AppProtectionTest(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         with mock.patch.dict(os.environ, {"DATABASE_PATH": os.path.join(cls.tmp.name, "t.db")}):
             from config import Config
-            with mock.patch.object(Config, "DATABASE_PATH", os.path.join(cls.tmp.name, "t.db")):
+            with mock.patch.object(Config, "DATABASE_PATH", os.path.join(cls.tmp.name, "t.db")), \
+                 mock.patch("collectors.breach_watch.refresh_in_background"):
                 cls.app = create_app()
         cls.client = cls.app.test_client()
 
@@ -118,6 +119,14 @@ class AppProtectionTest(unittest.TestCase):
         self.assertIn(f'<script nonce="{nonce}">', html)
         self.assertNotIn("onclick=", html)
         self.assertNotIn("<script>", html)
+
+    def test_forms_keep_working_in_browsers(self):
+        # "no-referrer" makes browsers send Origin: null on form posts, which the CSRF guard refuses
+        self.assertEqual(self.client.get("/").headers["Referrer-Policy"], "same-origin")
+        self.assertEqual(self.client.post("/settings", data={"provider": "ollama"},
+                                          headers={"Origin": "null"}).status_code, 403)
+        self.assertNotEqual(self.client.post("/settings", data={"provider": "ollama"},
+                                             headers={"Origin": "http://localhost"}).status_code, 403)
 
     def test_nonce_changes_every_request(self):
         a = self.client.get("/").headers["Content-Security-Policy"]

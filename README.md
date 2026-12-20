@@ -86,14 +86,29 @@ The interface is available in **English** and **French**, with more languages on
 
 | Dimension | Source | Key needed |
 |---|---|---|
-| Attack surface (subdomains) | Certificate Transparency logs via crt.sh | No |
+| Attack surface (subdomains) | Certificate Transparency logs via crt.sh (Cert Spotter as backup when crt.sh is busy) | No |
 | Exposed services | Shodan InternetDB | No |
 | Known vulnerabilities | NVD, with CISA's actively exploited list | Optional, free |
 | TLS configuration | Qualys SSL Labs | Free registration |
 | Breach history | Have I Been Pwned | No |
 | Stolen logins (infostealers) | Hudson Rock free OSINT lookup, counts and dates only | No |
+| Certificates on every host | One TLS handshake per live host, like a browser | No |
+| Email spoofing (SPF, DMARC, DKIM), DNSSEC | Public DNS (DNS over HTTPS) | No |
+| Website security headers, security.txt | One normal HTTPS page request | No |
 
-Every check is passive: GeoThreatLens asks public sources what they already know and never probes the vendor itself.
+Every check is passive: public sources, public DNS, and the same requests a browser makes when visiting the site. No port scanning, no exploitation, no password guessing.
+
+## Evidence a vendor can check
+
+Every finding carries a confidence label and a "Verify it yourself" panel, in the app and in the technical PDF:
+
+| Label | Meaning | Examples |
+|---|---|---|
+| **Confirmed** | Observed directly by GeoThreatLens | Expired certificate, missing SPF or DMARC, missing HSTS |
+| **Reported** | Observed by a trusted third-party source | Open ports (Shodan), TLS grade (SSL Labs), breaches (HIBP), infostealer data (Hudson Rock) |
+| **Possible** | Inferred, not proven | A CVE matched from a software version, which may already be patched |
+
+Each finding also shows the source, when it was checked (UTC), a command the vendor can run to see the same thing (for example `nslookup -type=TXT _dmarc.vendor.com`), and links to the public record (crt.sh, NVD, CISA, Shodan, HIBP). Reports summarise the evidence strength, for example "Evidence: 9 confirmed, 2 reported, 1 possible".
 
 ## For developers
 

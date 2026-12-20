@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% import "_proof.html" as pf with context %}
 <html lang="{{ current_lang }}" dir="{{ text_dir }}" translate="no" class="notranslate">
 <head>
   <meta charset="utf-8">
@@ -32,6 +33,10 @@
     .st { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
     .st.issue { color: #a3471f; } .st.clean { color: #4f6b2e; } .st.not_checked { color: #8a8f99; }
     .card { border: 1px solid #e3ddd0; border-left: 4px solid #D4A84B; border-radius: 8px; padding: 12px 16px; margin: 0 0 12px; break-inside: avoid; }
+    .cf { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; padding: 1px 5px; border-radius: 4px; border: 1px solid; }
+    .cf.confirmed { color: #4f6b2e; } .cf.reported { color: #7a5c12; } .cf.possible { color: #6b7280; }
+    .cmd { font-family: Consolas, monospace; font-size: 10.5px; background: #f4f1ea; padding: 2px 6px; border-radius: 4px; margin: 2px 0; word-break: break-all; }
+    ul.proof { padding-left: 16px; margin: 0; } ul.proof li { margin-bottom: 6px; }
     .card.critical { border-left-color: #B8342C; } .card.high { border-left-color: #C8643B; }
     .card header { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
     .sev { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 2px 8px; border-radius: 5px; color: #fff; background: #9C7A2E; }
@@ -107,7 +112,7 @@
   <div class="verdict">
     <p><b>{% if summary.issues %}{{ ngettext('%(num)d issue needs action', '%(num)d issues need action', summary.issues) }}{% else %}{{ _('No issues found') }}{% endif %}</b>
       ({{ _('%(c)s critical, %(h)s high, %(m)s medium', c=summary.critical, h=summary.high, m=summary.medium) }}).
-      {{ _('%(n)s checks clean', n=summary.clean) }}.</p>
+      {{ _('%(n)s checks clean', n=summary.clean) }}.{% if pf.strength(summary.evidence) | trim %} {{ pf.strength(summary.evidence) }}.{% endif %}</p>
     {% if summary.top %}<ul>{% for c in summary.top %}<li>{{ check_text(c) }}</li>{% endfor %}</ul>{% endif %}
   </div>
 
@@ -208,8 +213,10 @@
       <dd>{% for e in c.explanations %}<p style="margin:0 0 4px">{{ e.text }} {% for id in e.cites %}<span class="cite">{{ id }}</span>{% endfor %}</p>{% else %}{{ label(c.why) }}{% endfor %}</dd>
       <dt>{{ _('Evidence') }}</dt>
       <dd><ul>{% for f in c.facts %}<li>{{ f.text }} <span class="cite">{{ f.id }}</span></li>{% else %}<li class="muted">-</li>{% endfor %}</ul></dd>
+      <dt>{{ _('Verify it yourself') }}</dt>
+      <dd><ul class="proof">{% for f in c.findings[:10] %}{{ pf.finding_print(f) }}{% endfor %}{% if c.findings | length > 10 %}<li class="muted">{{ _('and %(n)s more', n=(c.findings | length) - 10) }}</li>{% endif %}</ul></dd>
       <dt>{{ _('Attack technique') }}</dt>
-      <dd>{% for a in c.attack %}{{ a.id }} {{ a.name }}{{ ', ' if not loop.last }}{% endfor %} <span class="muted small">(MITRE ATT&amp;CK)</span></dd>
+      <dd>{% for a in c.attack %}{{ a.id }} {{ a.name }}{{ ', ' if not loop.last }}{% else %}-{% endfor %} <span class="muted small">(MITRE ATT&amp;CK)</span></dd>
       <dt>{{ _('Exposure') }}</dt><dd class="exp">{{ label(c.impact) }}</dd>
       <dt>{{ _('Remediation') }}</dt>
       <dd><ol>{% for s in c.steps %}<li>{{ label(s) }}</li>{% endfor %}</ol>

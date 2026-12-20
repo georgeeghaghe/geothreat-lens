@@ -20,7 +20,7 @@
     <p class="muted small">{{ _('Each source scored 0 to 100. Higher means more risk.') }}</p>
     <div class="dims">
       {% for key, dim_label, source in dimensions %}
-      {% set d = v.dimensions[key] %}
+      {% set d = v.dimensions.get(key) or {'score': none, 'finding': 'Not checked in this scan', 'pending': true} %}
       <div class="dim">
         <div class="dim-top">
           <span><b>{{ label(dim_label) }}</b> <em>{{ source }}</em></span>
@@ -77,7 +77,30 @@
             {% endif %}
           </div>
           {% endfor %}
-          <p class="muted small ev-note">{{ _('Passive check: data Shodan already collected, updated weekly. GeoThreatLens never connects to the vendor itself.') }}</p>
+          <p class="muted small ev-note">{{ _('Passive check: data Shodan already collected, updated weekly. GeoThreatLens does not scan ports itself.') }}</p>
+        </details>
+        {% endif %}
+        {% if key == 'posture' and d.evidence and d.evidence.checks %}
+        {% set pnames = {'spf': 'SPF', 'dmarc': 'DMARC', 'dkim': 'DKIM', 'hsts': 'HSTS', 'csp': 'Content-Security-Policy', 'clickjacking': _('Clickjacking protection'), 'nosniff': 'X-Content-Type-Options', 'dnssec': 'DNSSEC', 'security_txt': 'security.txt'} %}
+        <details class="evidence">
+          <summary>{{ _('Evidence: %(issues)s issues, %(ok)s in place', issues=d.evidence.checks | selectattr('status', 'equalto', 'issue') | list | length, ok=d.evidence.checks | selectattr('status', 'equalto', 'ok') | list | length) }}{% if d.evidence.errors %} · <span class="t-medium">{{ _('%(n)s not checked', n=d.evidence.errors | length) }}</span>{% endif %}</summary>
+          <div class="ev-endpoint">
+            <dl class="posture-list">
+              {% for c in (d.evidence.checks | selectattr('status', 'equalto', 'issue') | list) + (d.evidence.checks | selectattr('status', 'equalto', 'ok') | list) + (d.evidence.checks | rejectattr('status', 'in', ['issue', 'ok']) | list) %}
+              <dt>{{ pnames.get(c.id, c.id) }}</dt>
+              <dd>{% if c.status == 'issue' %}<span class="cstat expired">{{ _('Issue') }}</span>{% elif c.status == 'ok' %}<span class="cstat valid">{{ _('OK') }}</span>{% else %}<span class="cstat no_https">{{ _('Unknown') }}</span>{% endif %}
+                <span class="small">{{ c.observed }}</span>
+                {% if c.command %}<div><code class="small">{{ c.command }}</code></div>{% endif %}</dd>
+              {% endfor %}
+            </dl>
+          </div>
+          {% if d.evidence.errors %}
+          {% set gnames = {'headers': _('Website security headers'), 'email': _('Email (SPF, DMARC, DKIM)'), 'dnssec': 'DNSSEC', 'security_txt': 'security.txt'} %}
+          <div class="ev-endpoint">{% for g, err in d.evidence.errors.items() %}
+            <p class="small"><span class="cstat no_https">{{ _('Not checked') }}</span> <b>{{ gnames.get(g, g) }}</b>: <span class="muted">{{ err }}</span></p>
+          {% endfor %}<p class="muted small">{{ _('Settings that could not be read are left out of the score and of What changed, never counted as fixed.') }}</p></div>
+          {% endif %}
+          <p class="muted small ev-note">{{ _('Read from public DNS and one normal HTTPS page visit on %(date)s.', date=d.evidence.checked_at) }}</p>
         </details>
         {% endif %}
         {% if key == 'credentials' and d.evidence and d.evidence.source %}
@@ -223,7 +246,7 @@
           <td><b>{{ r.host }}</b>{% for w in r.sensitive %} <span class="tag warn">{{ w }}</span>{% endfor %}</td>
           <td class="mono small">{{ r.ips | join(', ') }}</td>
           <td>{% for p in r.ports %}{% set rk = r.risky | selectattr('port', 'equalto', p) | first %}<span class="port {{ ('risky' if rk.points >= 20 else 'minor') if rk }}">{{ p }}</span>{% else %}<span class="muted small">{{ _('no data') }}</span>{% endfor %}</td>
-          <td class="small">{% if r.cert_expiry %}<span class="{{ 't-high' if r.cert_expired }}">{{ _('expired %(date)s', date=r.cert_expiry) if r.cert_expired else _('valid to %(date)s', date=r.cert_expiry) }}</span>{% if r.cert_wildcard and not r.cert_expired %} <span class="muted">({{ _('wildcard') }})</span>{% endif %}{% else %}<span class="muted">-</span>{% endif %}</td>
+          <td class="small">{% if r.live_cert %}<span class="cstat {{ r.live_cert.status }}">{{ {'valid': _('Valid'), 'expired': _('Expired'), 'name_mismatch': _('Wrong name'), 'untrusted': _('Untrusted'), 'expiring': _('Expires soon'), 'no_https': _('No HTTPS'), 'not_public': _('Private address')}.get(r.live_cert.status, r.live_cert.status) }}</span>{% if r.live_cert.valid_to %} <span class="muted">{{ _('to %(date)s', date=r.live_cert.valid_to) }}</span>{% endif %}{% elif r.cert_expiry %}<span class="{{ 't-high' if r.cert_expired }}">{{ _('expired %(date)s', date=r.cert_expiry) if r.cert_expired else _('valid to %(date)s', date=r.cert_expiry) }}</span>{% if r.cert_wildcard and not r.cert_expired %} <span class="muted">({{ _('wildcard') }})</span>{% endif %}{% else %}<span class="muted">-</span>{% endif %}</td>
           <td>{% if r.affected %}<span class="kev">{{ _('Affected') }}</span><div class="small t-high">{{ r.reasons | join(', ') }}</div>{% else %}<span class="ok-pill">{{ _('No issue seen') }}</span>{% endif %}</td>
         </tr>
         {% endfor %}
@@ -234,7 +257,7 @@
   {% else %}
   <p class="empty">{{ _('No live subdomains found in certificate logs.') }}</p>
   {% endif %}
-  <p class="muted small">{{ _('Passive: names come from Certificate Transparency logs (crt.sh) and port data from Shodan. GeoThreatLens never probes the vendor.') }}</p>
+  <p class="muted small">{{ _('Names come from Certificate Transparency logs (crt.sh), port data from Shodan, and the certificate from one normal HTTPS connection to each host, as a browser would make. No port scanning.') }}</p>
 </section>
 {% endif %}
 {% endblock %}

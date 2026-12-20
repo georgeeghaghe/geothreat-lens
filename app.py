@@ -300,7 +300,7 @@ def create_app():
         v = load_vendor(vid)
         diff, _ = compare(vid)
         return render_template("vendor_overview.html", v=v, tab="overview", active="vendors", diff=diff,
-                               fix_cards=fixes.recommend(latest_dims(v)))
+                               fix_cards=fixes.recommend(latest_dims(v), v["domain"]))
 
     # ---------- Layer 3: AI narrative ----------
     @app.route("/vendors/<int:vid>/reports")
@@ -366,7 +366,7 @@ def create_app():
     def report_inputs(v):
         """Evidence pack, fix cards and scan id for this vendor's latest scan."""
         dims = latest_dims(v)
-        cards = fixes.recommend(dims)
+        cards = fixes.recommend(dims, v["domain"])
         state = approval_state(v)[0]
         scan_id = None
         if not using_sample():
@@ -658,7 +658,7 @@ def create_app():
         }
         state, _f, notes, history = approval_state(v)
         payload["approval"] = approvals.export(state, notes, history)
-        payload["recommended_fixes"] = fixes.export(fixes.recommend(latest_dims(v)))
+        payload["recommended_fixes"] = fixes.export(fixes.recommend(latest_dims(v), v["domain"]))
         resp = jsonify(payload)
         resp.headers["Content-Disposition"] = f'attachment; filename="{v["domain"]}-scores.json"'
         return resp
@@ -693,7 +693,8 @@ def main():
             # the debugger can run code: never offer it to other computers
             sys.exit("Development mode (DEBUG) only runs on 127.0.0.1. Remove DEBUG or set HOST=127.0.0.1.")
         print(f"Development mode: open {url}")
-        app.run(host=host, port=port, debug=True)  # nosec B201 - loopback only, checked above
+        # debug is allowed on loopback only (checked above)
+        app.run(host=host, port=port, debug=True)  # nosec B201
     else:
         from waitress import serve
         print(f"GeoThreatLens is running at {url}  (press Ctrl+C to stop)")

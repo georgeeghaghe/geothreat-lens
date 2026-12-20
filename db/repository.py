@@ -112,9 +112,17 @@ def get_scan(conn, scan_id):
     return {**dict(scan), "findings": {f["source"]: dict(f) for f in findings}}
 
 
-def build_surface(surface_ev, ports_ev, tls_ev, creds_ev=None):
+CERT_PROBLEMS = {"expired": "expired certificate", "name_mismatch": "certificate for the wrong name",
+                 "untrusted": "untrusted certificate", "expiring": "certificate expiring soon"}
+
+
+def build_surface(surface_ev, ports_ev, tls_ev, creds_ev=None, certs_ev=None):
     """One row per live host: its addresses, open ports, CVEs, certificate, stolen
-    logins used on it, and why it is affected."""
+    logins used on it, and why it is affected.
+
+    The certificate column uses the live HTTPS check when it ran (what the host
+    presents today); otherwise the newest certificate seen in the logs."""
+    live = {r["host"]: r for r in (certs_ev or {}).get("hosts") or []}
     by_ip = {h["ip"]: h for h in (ports_ev or {}).get("hosts") or []}
     stolen = {}
     for key in ("employee_login_hosts", "user_login_hosts"):
@@ -132,7 +140,11 @@ def build_surface(surface_ev, ports_ev, tls_ev, creds_ev=None):
             if grade_by_ip.get(ip):
                 grades.append(grade_by_ip[ip])
         reasons = [f"{r['service']} ({r['port']})" for r in risky if r.get("points", 0) >= 20]
-        if h.get("cert_expired"):
+        lc = live.get(h["host"])
+        if lc:
+            if lc.get("status") in CERT_PROBLEMS:
+                reasons.append(CERT_PROBLEMS[lc["status"]])
+        elif h.get("cert_expired"):
             reasons.append("expired certificate")
         if cves:
             reasons.append(f"{cves} potential CVEs")
@@ -141,6 +153,8 @@ def build_surface(surface_ev, ports_ev, tls_ev, creds_ev=None):
         if stolen.get(h["host"]):
             reasons.append(f"{stolen[h['host']]} stolen logins used here")
         rows.append({**h, "ports": sorted(ports), "risky": risky, "cve_count": cves,
+                     "live_cert": {"status": lc["status"], "valid_to": (lc.get("cert") or {}).get("valid_to")}
+                     if lc else None,
                      "stolen_logins": stolen.get(h["host"], 0),
                      "grades": grades, "reasons": reasons, "affected": bool(reasons)})
     rows.sort(key=lambda r: (not r["affected"], not r["sensitive"], r["host"].count("."), r["host"]))
@@ -170,6 +184,9 @@ def _build_vendor(conn, v):
         return None
     latest = scans[-1]
     found = _scan_dimensions(conn, latest["id"])
+    post = found.get("posture")
+    if post and post["score"] is None and not post["error"] and post["evidence"]:
+        post["score"] = scoring.posture_score(post["evidence"])    # scans saved before scoring version 4
 
     dimensions = {}
     for key, _label, _source in scoring.DIMENSIONS:
@@ -183,7 +200,9 @@ def _build_vendor(conn, v):
 
     surface = found.get("surface") or {}
     crown = _split(v["crown_jewels"])
-    calc = scoring.assess({**dimensions, "surface": {"score": None, "evidence": surface.get("evidence") or {}}},
+    certs = found.get("certs") or {}
+    calc = scoring.assess({**dimensions, "surface": {"score": None, "evidence": surface.get("evidence") or {}},
+                           "certs": {"score": None, "evidence": certs.get("evidence") or {}}},
                           v["sector"], crown)
     history = [{"date": s["scanned_at"][:10], "score": int(round(s["overall_score"]))} for s in scans]
     overall = history[-1]["score"]
@@ -196,7 +215,8 @@ def _build_vendor(conn, v):
                     "error": surface.get("error"),
                     "rows": build_surface(surface.get("evidence"), dimensions["ports"].get("evidence"),
                                           dimensions["tls"].get("evidence"),
-                                          dimensions["credentials"].get("evidence"))} if surface else None,
+                                          dimensions["credentials"].get("evidence"),
+                                          certs.get("evidence"))} if surface else None,
         "alerts": _alerts(history), "reports": None, "prediction": {"enabled": False},
         "base_score": calc["technical"], "weighted_score": calc["weighted"],
         "raised_by_floor": calc["raised_by_floor"], "drivers": calc["drivers"],
@@ -237,6 +257,11 @@ def get_vendor(conn, vendor_id):
 
 def latest_dimensions(conn, vendor_id):
     """Dimensions of the vendor's latest finished scan, or None."""
-    row = conn.execute("SELECT id FROM scans WHERE vendor_id = ? AND status = 'complete' "
+    row = conn.execute("SELECT id, scanned_at FROM scans WHERE vendor_id = ? AND status = 'complete' "
                        "ORDER BY scanned_at DESC, id DESC LIMIT 1", (vendor_id,)).fetchone()
-    return _scan_dimensions(conn, row["id"]) if row else None
+    if not row:
+        return None
+    dims = _scan_dimensions(conn, row["id"])
+    for d in dims.values():
+        d["checked_at"] = (row["scanned_at"] or "")[:16] + " UTC"     # when the scan ran (SQLite stores UTC)
+    return dims

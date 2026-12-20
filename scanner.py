@@ -11,16 +11,17 @@ Runs in a background thread so the web page never freezes.
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from collectors import certs, hibp, infostealers, nvd, shodan, ssllabs, subdomains
+from collectors import certs, hibp, infostealers, nvd, posture, shodan, ssllabs, subdomains
 from db import repository as repo
 
 # Order shown on the progress page. crtsh -> shodan -> nvd run as a chain;
 # the others run in parallel with it.
-SOURCES = ["crtsh", "certs", "shodan", "nvd", "hibp", "hudsonrock", "ssllabs"]
+SOURCES = ["crtsh", "certs", "shodan", "nvd", "hibp", "hudsonrock", "ssllabs", "posture"]
 
 
 DIMENSION_OF = {"crtsh": "surface", "certs": "certs", "shodan": "ports", "nvd": "cves", "hibp": "breach",
-                "hudsonrock": "credentials", "ssllabs": "tls"}
+                "hudsonrock": "credentials", "ssllabs": "tls",
+                "posture": "posture"}
 
 
 def _crashed(source, error):
@@ -30,7 +31,7 @@ def _crashed(source, error):
 
 def _run(db_path, scan_id, domain, settings):
     try:
-        with ThreadPoolExecutor(max_workers=7) as pool:
+        with ThreadPoolExecutor(max_workers=8) as pool:
             surface_job = pool.submit(subdomains.collect, domain)
 
             def shodan_after_surface():
@@ -60,6 +61,7 @@ def _run(db_path, scan_id, domain, settings):
                 pool.submit(hibp.collect, domain, settings["HIBP_USER_AGENT"]): "hibp",
                 pool.submit(infostealers.collect, domain): "hudsonrock",
                 pool.submit(ssllabs.collect, domain, settings["SSLLABS_EMAIL"]): "ssllabs",
+                pool.submit(posture.collect, domain): "posture",
             }
             for fut in as_completed(futures):
                 try:

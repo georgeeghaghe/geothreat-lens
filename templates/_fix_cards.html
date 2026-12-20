@@ -1,4 +1,5 @@
 {#- Built-in standard fixes for the latest scan (fixes.py). Works without AI. -#}
+{% import "_proof.html" as pf with context %}
 <section class="panel fixes-panel" id="fixes">
   <div class="report-head">
     <div>
@@ -23,7 +24,7 @@
         <span><em>{{ _('Who') }}</em> {{ label(fix_labels.owner[c.owner]) }}</span>
         <span><em>{{ _('Verify') }}</em> {{ label(fix_labels.verify[c.verify]) }}</span>
       </div>
-      <ul class="fix-findings">{% for f in c.findings[:8] %}<li>{{ f.label }}</li>{% endfor %}{% if c.findings | length > 8 %}<li class="muted">{{ _('and %(n)s more', n=(c.findings | length) - 8) }}</li>{% endif %}</ul>
+      <ul class="fix-findings">{% for f in c.findings[:8] %}{{ pf.finding(f) }}{% endfor %}{% if c.findings | length > 8 %}<li class="muted">{{ _('and %(n)s more', n=(c.findings | length) - 8) }}</li>{% endif %}</ul>
     </details>
     {% endfor %}
   </div>

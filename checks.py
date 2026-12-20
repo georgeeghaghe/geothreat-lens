@@ -182,7 +182,55 @@ def _rest(dims, today, out, add):
                 staff=staff, users=users, when=cr.get("queried_at") or "-")
         else:
             add("logins", "clean", N_("No stolen staff or customer logins found in infostealer data."))
+
+    _posture(dims, add)
     return out
+
+
+HEADER_NAMES = {"csp": "Content-Security-Policy", "clickjacking": "clickjacking protection",
+                "nosniff": "X-Content-Type-Options"}
+
+
+def _posture(dims, add):
+    """Email, website and DNS security settings (collectors/posture.py)."""
+    d = (dims or {}).get("posture") or {}
+    items = {i["id"]: i for i in (d.get("evidence") or {}).get("checks") or []}
+    if d.get("error") or not items:
+        add("email_spoofing", "not_checked", N_("Email spoofing protection: not checked (source unavailable)."))
+        return
+    mail = [items[k] for k in ("spf", "dmarc") if k in items]
+    bad = [i["observed"] for i in mail if i["status"] == "issue"]
+    if bad:
+        add("email_spoofing", "issue", N_("Email spoofing protection missing or weak: %(list)s."), list="; ".join(bad))
+    elif mail:
+        add("email_spoofing", "clean", N_("Email spoofing protection in place (SPF and enforced DMARC)."))
+    if items.get("dkim", {}).get("status") == "ok":
+        add("dkim", "clean", N_("DKIM email signing key published."))
+    if "hsts" in items:
+        if items["hsts"]["status"] == "issue":
+            add("hsts", "issue", N_("Website does not force secure connections (HSTS): %(detail)s."),
+                detail=items["hsts"]["observed"])
+        else:
+            add("hsts", "clean", N_("Website forces secure connections (HSTS)."))
+    web = [k for k in ("csp", "clickjacking", "nosniff") if k in items]
+    if web:
+        missing = [HEADER_NAMES[k] for k in web if items[k]["status"] == "issue"]
+        if missing:
+            add("web_headers", "issue", N_("Browser security headers missing on the website: %(list)s."),
+                list=", ".join(missing))
+        else:
+            add("web_headers", "clean", N_("Browser security headers in place (CSP, clickjacking protection, nosniff)."))
+    if "dnssec" in items:
+        if items["dnssec"]["status"] == "issue":
+            add("dnssec", "issue", N_("Domain not protected by DNSSEC: %(detail)s."), detail=items["dnssec"]["observed"])
+        else:
+            add("dnssec", "clean", N_("Domain signed with DNSSEC."))
+    if "security_txt" in items:
+        if items["security_txt"]["status"] == "issue":
+            add("security_txt", "issue", N_("No way to report security flaws (security.txt): %(detail)s."),
+                detail=items["security_txt"]["observed"])
+        else:
+            add("security_txt", "clean", N_("Security contact published (security.txt)."))
 
 
 def counts(results):
@@ -191,10 +239,12 @@ def counts(results):
 
 def summary(results, cards=None):
     """One-line verdict for the top of a report: how many issues need action, and the worst ones."""
+    import proof
     c = counts(results)
     sev = {"critical": 0, "high": 0, "medium": 0}
     for card in cards or []:
         sev[card["severity"]] = sev.get(card["severity"], 0) + 1
     return {"issues": c["issue"], "clean": c["clean"], "not_checked": c["not_checked"],
             "critical": sev["critical"], "high": sev["high"], "medium": sev["medium"],
-            "top": [r for r in results if r["status"] == "issue"][:4]}
+            "top": [r for r in results if r["status"] == "issue"][:4],
+            "evidence": proof.tally(cards)}

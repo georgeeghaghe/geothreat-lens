@@ -155,7 +155,7 @@ def apply_headers(resp, nonce):
                  "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
     h.setdefault("X-Content-Type-Options", "nosniff")
     h.setdefault("X-Frame-Options", "DENY")
-    h.setdefault("Referrer-Policy", "no-referrer")
+    h.setdefault("Referrer-Policy", "same-origin")   # "no-referrer" makes browsers send Origin: null on form posts
     h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
     h.setdefault("Cross-Origin-Opener-Policy", "same-origin")
     h.setdefault("Cross-Origin-Resource-Policy", "same-origin")

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_proof.html" as pf with context %}
 {% block title %}{{ _('AI reports') }} · {{ v.domain }} · GeoThreatLens∞{% endblock %}
 
 {% macro cites(c) -%}
@@ -45,7 +46,7 @@
   <div class="verdict-line">
     <b>{% if summary.issues %}{{ ngettext('%(num)d issue needs action', '%(num)d issues need action', summary.issues) }}{% else %}{{ _('No issues found') }}{% endif %}</b>
     <span>({{ _('%(c)s critical, %(h)s high, %(m)s medium', c=summary.critical, h=summary.high, m=summary.medium) }}) ·
-      {{ _('%(n)s checks clean', n=summary.clean) }}</span>
+      {{ _('%(n)s checks clean', n=summary.clean) }}{% if pf.strength(summary.evidence) | trim %} · {{ pf.strength(summary.evidence) }}{% endif %}</span>
     <span class="pdf-links">{{ _('PDF') }}:
       <a href="{{ url_for('report_print', vid=v.id, audience='executive') }}" target="_blank" rel="noopener">{{ _('Executive') }}</a> ·
       <a href="{{ url_for('report_print', vid=v.id, audience='technical') }}" target="_blank" rel="noopener">{{ _('Technical') }}</a> ·
@@ -117,8 +118,10 @@
         </dd>
         <dt>{{ _('Evidence') }}</dt>
         <dd><ul class="fev">{% for f in c.facts %}<li>{{ f.text }} {{ cites([f.id]) }}</li>{% else %}<li class="muted">{{ _('See the linked fix for the affected items.') }}</li>{% endfor %}</ul></dd>
+        <dt>{{ _('Verify it yourself') }}</dt>
+        <dd><ul class="fix-findings">{% for f in c.findings[:10] %}{{ pf.finding(f) }}{% endfor %}{% if c.findings | length > 10 %}<li class="muted">{{ _('and %(n)s more', n=(c.findings | length) - 10) }}</li>{% endif %}</ul></dd>
         <dt>{{ _('Attack technique') }}</dt>
-        <dd class="attack">{% for a in c.attack %}<a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.id }} {{ a.name }}</a>{% endfor %}
+        <dd class="attack">{% for a in c.attack %}<a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.id }} {{ a.name }}</a>{% else %}<span class="muted">-</span>{% endfor %}
           <span class="muted small">MITRE ATT&amp;CK</span></dd>
         <dt>{{ _('Exposure') }}</dt>
         <dd class="exposure">{{ label(c.impact) }}</dd>

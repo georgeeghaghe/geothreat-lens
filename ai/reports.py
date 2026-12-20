@@ -226,7 +226,7 @@ def finding_cards(pack, fix_cards, report):
             "facts": facts, "attack": [{"id": t, "name": n, "url": fixlib.attack_url(t)} for t, n in c["attack"]],
             "impact": c["impact"], "why": c["why"], "steps": c["steps"], "owner": c["owner"], "verify": c["verify"],
             "effort": c["effort"], "explanations": explain.get(f["id"], []),
-            "count": len(c["findings"]),
+            "count": len(c["findings"]), "findings": c["findings"],
         })
     order = {"critical": 0, "high": 1, "medium": 2}
     cards.sort(key=lambda x: order.get(x["severity"], 9))

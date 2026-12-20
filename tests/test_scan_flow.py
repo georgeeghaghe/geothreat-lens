@@ -22,6 +22,11 @@ def fake_certs(domain, surface_hosts=None):
                   {"hosts": [], "counts": {}, "checked": 0})
 
 
+def fake_posture(domain):
+    """No real network in tests."""
+    return result("posture", "posture", None, "settings in place", {"checks": [], "checked_at": "2026-12-20 12:00 UTC"})
+
+
 def fake_surface(domain, **kwargs):
     return result("crtsh", "surface", None, "1 live host", {"hosts": [], "live_count": 1, "names_in_logs": 1,
                                                           "expired_certs": [], "sensitive_hosts": []})
@@ -79,6 +84,7 @@ class TestScanFlow(unittest.TestCase):
         with patch("collectors.breach_watch.refresh_in_background"):
             return self.client.post("/scan", data=data)
 
+    @patch("scanner.posture.collect", side_effect=fake_posture)
     @patch("scanner.certs.collect", side_effect=fake_certs)
     @patch("scanner.subdomains.collect", side_effect=fake_surface)
     @patch("scanner.infostealers.collect", side_effect=fake_stealers)
@@ -91,9 +97,9 @@ class TestScanFlow(unittest.TestCase):
         scan_id = int(resp.headers["Location"].rstrip("/").split("/")[-1])
         s = self.wait_for(scan_id)
         self.assertEqual(s["status"], "complete")
-        # weighted over all 5 sources: (40 x .15 + 5 x .15) / 1.0 = 6.75; no critical floor
-        # x (Fintech 1.25 x Payments 1.15 = 1.4375) = 9.7 -> 10
-        self.assertEqual(s["overall"], 10)
+        # scoring v4: weighted over the 5 sources that answered: (40 x .13 + 5 x .13) / 0.90 = 6.5; no critical floor
+        # x (Fintech 1.25 x Payments 1.15 = 1.4375) = 9.3 -> 9
+        self.assertEqual(s["overall"], 9)
 
         page = self.client.get(f"/vendors/{s['vendor_id']}").get_data(as_text=True)
         self.assertIn("acme.com", page)
@@ -104,6 +110,7 @@ class TestScanFlow(unittest.TestCase):
         listing = self.client.get("/vendors").get_data(as_text=True)
         self.assertNotIn("northwind-pay.example", listing)   # samples hidden once real data exists
 
+    @patch("scanner.posture.collect", side_effect=fake_posture)
     @patch("scanner.certs.collect", side_effect=fake_certs)
     @patch("scanner.subdomains.collect", side_effect=fake_surface)
     @patch("scanner.infostealers.collect", side_effect=fake_stealers)
@@ -181,6 +188,8 @@ class TestCrashIsolation(unittest.TestCase):
                  patch("scanner.hibp.collect", side_effect=fake_hibp), \
                  patch("scanner.ssllabs.collect", side_effect=fake_ssllabs), \
                  patch("scanner.shodan.collect", side_effect=fake_shodan), \
+                 patch("scanner.certs.collect", side_effect=fake_certs), \
+                 patch("scanner.posture.collect", side_effect=fake_posture), \
                  patch("collectors.breach_watch.refresh_in_background"):
                 resp = c.post("/scan", data={"domain": "acme.com", "sector": "Other"})
                 scan_id = resp.headers["Location"].rstrip("/").split("/")[-1]

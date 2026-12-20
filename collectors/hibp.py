@@ -135,6 +135,7 @@ def score_breaches(breaches, today=None):
         total += points
         items.append({
             "title": b.get("Title") or b.get("Name"),
+            "name": b.get("Name"),                             # for the public HIBP breach page
             "date": b.get("BreachDate"),                       # when it happened
             "added": (b.get("AddedDate") or "")[:10] or None,  # when it became public in HIBP
             "band": band,

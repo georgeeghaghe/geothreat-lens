@@ -25,6 +25,7 @@ import ipaddress
 import re
 import socket
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 
@@ -46,7 +47,11 @@ SENSITIVE_WORDS = {
 LABEL_RE = re.compile(r"^[a-z0-9-]{1,63}$")
 
 
-def fetch_ct(domain, session):
+CERTSPOTTER = "https://api.certspotter.com/v1/issuances"
+RETRY_WAITS = (3, 8)     # seconds between crt.sh attempts: it is often overloaded for a moment
+
+
+def _crtsh(domain, session):
     resp = session.get(API, params={"q": f"%.{domain}", "output": "json"},
                        headers={"User-Agent": "GeoThreatLens-OSINT"}, timeout=TIMEOUT)
     resp.raise_for_status()
@@ -54,6 +59,35 @@ def fetch_ct(domain, session):
         return resp.json() or []
     except ValueError:
         return []
+
+
+def _certspotter(domain, session):
+    """Cert Spotter (SSLMate) free API, same Certificate Transparency logs, in crt.sh's shape."""
+    resp = session.get(CERTSPOTTER, params={"domain": domain, "include_subdomains": "true", "expand": "dns_names"},
+                       headers={"User-Agent": "GeoThreatLens-OSINT"}, timeout=TIMEOUT)
+    resp.raise_for_status()
+    return [{"name_value": "\n".join(i.get("dns_names") or []), "not_after": i.get("not_after") or ""}
+            for i in resp.json() or []]
+
+
+def fetch_ct(domain, session, sleep=time.sleep):
+    """Certificate log entries -> (entries, source). crt.sh first (3 tries), then Cert Spotter.
+
+    Raises requests.RequestException only if every source failed.
+    """
+    errors = []
+    for wait in RETRY_WAITS + (None,):
+        try:
+            return _crtsh(domain, session), "crt.sh"
+        except requests.RequestException as e:
+            errors.append(f"crt.sh: {e}")
+            if wait:
+                sleep(wait)
+    try:
+        return _certspotter(domain, session), "Cert Spotter"
+    except (requests.RequestException, ValueError) as e:
+        errors.append(f"Cert Spotter: {e}")
+    raise requests.RequestException(" | ".join(errors[-2:]))
 
 
 def parse_ct(entries, domain):
@@ -125,17 +159,19 @@ def sensitive_words(host, domain):
     return sorted(found)
 
 
-def collect(domain, session=None, resolver=resolve, today=None):
+def collect(domain, session=None, resolver=resolve, today=None, sleep=time.sleep):
     """Discover live subdomains. Never raises: errors are returned."""
     http = session or requests.Session()
     today = today or date.today()
     try:
         domain = normalise_domain(domain)
-        names, wildcards = parse_ct(fetch_ct(domain, http), domain)
+        entries, ct_source = fetch_ct(domain, http, sleep)
+        names, wildcards = parse_ct(entries, domain)
     except ValueError as e:
         return result("crtsh", "surface", error=str(e))
     except requests.RequestException as e:
-        return result("crtsh", "surface", error=f"crt.sh request failed (it is often busy; try again): {e}")
+        return result("crtsh", "surface", error=f"Certificate logs unavailable (crt.sh and Cert Spotter both failed; "
+                                                f"try again later): {str(e)[:200]}")
 
     candidates = sorted(names, key=lambda n: (n.count("."), n))[:MAX_NAMES]
     if domain not in candidates:
@@ -166,6 +202,7 @@ def collect(domain, session=None, resolver=resolve, today=None):
         "truncated": len(hosts) > MAX_LIVE,
         "expired_certs": [h["host"] for h in live if h["cert_expired"]],
         "sensitive_hosts": [h["host"] for h in live if h["sensitive"]],
+        "ct_source": ct_source,
     }
     return result("crtsh", "surface", None, describe(summary), summary)
 

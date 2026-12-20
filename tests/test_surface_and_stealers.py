@@ -79,11 +79,36 @@ class TestSubdomains(unittest.TestCase):
         self.assertIn("adm", subdomains.sensitive_words("gophishadm.acme.com", "acme.com"))
         self.assertEqual(subdomains.sensitive_words("shop.acme.com", "acme.com"), [])
 
-    def test_crtsh_down_is_error(self):
+    def test_all_certificate_logs_down_is_error(self):
         s = MagicMock()
         s.get.side_effect = requests.ConnectionError("busy")
-        out = subdomains.collect("acme.com", session=s, resolver=lambda h: [])
-        self.assertIn("crt.sh request failed", out["error"])
+        waits = []
+        out = subdomains.collect("acme.com", session=s, resolver=lambda h: [], sleep=waits.append)
+        self.assertIn("Certificate logs unavailable", out["error"])
+        self.assertEqual(s.get.call_count, 4)            # crt.sh 3 times, then Cert Spotter
+        self.assertEqual(waits, [3, 8])
+
+    def test_crtsh_retried_then_ok(self):
+        ok = json_session(CT).get.return_value
+        s = MagicMock()
+        s.get.side_effect = [requests.HTTPError("404 Client Error"), ok]
+        out = subdomains.collect("acme.com", session=s, resolver=lambda h: DNS.get(h, []), today=TODAY,
+                                 sleep=lambda w: None)
+        self.assertIsNone(out["error"])
+        self.assertEqual(out["raw"]["ct_source"], "crt.sh")
+
+    def test_cert_spotter_fallback(self):
+        spot = MagicMock()
+        spot.raise_for_status.return_value = None
+        spot.json.return_value = [{"dns_names": ["acme.com", "www.acme.com"], "not_after": "2030-01-01T00:00:00Z"}]
+        s = MagicMock()
+        s.get.side_effect = [requests.HTTPError("404")] * 3 + [spot]
+        out = subdomains.collect("acme.com", session=s, resolver=lambda h: DNS.get(h, []), today=TODAY,
+                                 sleep=lambda w: None)
+        self.assertIsNone(out["error"])
+        self.assertEqual(out["raw"]["ct_source"], "Cert Spotter")
+        self.assertIn("www.acme.com", [h["host"] for h in out["raw"]["hosts"]])
+        self.assertIn("api.certspotter.com", s.get.call_args_list[-1].args[0])
 
     def test_shodan_names_the_subdomain(self):
         surface = self.run_collect()["raw"]["hosts"]

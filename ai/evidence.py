@@ -17,9 +17,11 @@ hostname and number it writes against the facts it cited.
 
 import checks
 import fixes
+import proof
 
 DIMENSION_NAMES = {"cves": "Vulnerabilities (CVEs)", "ports": "Exposed services (ports)", "tls": "TLS and certificates",
-                   "breach": "Data breaches", "credentials": "Stolen logins (infostealers)"}
+                   "breach": "Data breaches", "credentials": "Stolen logins (infostealers)",
+                   "posture": "Email and web security (SPF, DMARC, HSTS, headers, DNSSEC, security.txt)"}
 
 
 def _fmt(text, params):
@@ -59,6 +61,21 @@ def build(v, dims, fix_cards, approval_state=None, login_check=None):
         if c["status"] == "not_checked":
             continue
         add("check", f"Check ({c['status'].replace('_', ' ')}): " + _fmt(c["text"], c["params"]))
+
+    # Email, website and DNS security settings, observed directly
+    post = ev("posture")
+    for c in post.get("checks") or []:
+        if c.get("status") == "issue":
+            how = f" Anyone can check with: {c['command']}." if c.get("command") else ""
+            add("finding", f"{c['observed']} (domain {v['domain']}, observed {post.get('checked_at')}).{how}",
+                fixes.POSTURE_FIX.get(c["id"]))
+
+    # How strong the evidence is
+    t = proof.tally(fix_cards)
+    if any(t.values()):
+        add("confidence", f"Evidence strength of the findings: {t['confirmed']} confirmed (observed directly), "
+                          f"{t['reported']} reported by trusted third-party sources, "
+                          f"{t['possible']} possible (inferred from software versions, may already be patched).")
 
     # Exposed services: host, address, port, service, why it is risky, software seen
     for h in (ev("ports").get("hosts") or [])[:25]:
