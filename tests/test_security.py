@@ -164,7 +164,10 @@ class SafeTargetsTest(unittest.TestCase):
                  mock.patch("socket.socket") as sock:
                 row = certs.check_host("portal.vendor.example")
             self.assertEqual(row["status"], "not_public", ip)
-            sock.assert_not_called()
+            # other threads (e.g. the breach-data refresh) may open their own
+            # connections, so only check that nothing went to the private address
+            targets = [c.args[0][0] for c in sock.return_value.connect.call_args_list if c.args]
+            self.assertNotIn(ip, targets)
 
     def test_public_address_kept(self):
         with mock.patch("socket.getaddrinfo", self.fake_dns("93.184.216.34")):
