@@ -1,7 +1,7 @@
 # GeoThreatLens∞ dependencies (Windows, macOS and Linux)
 Flask>=3.0,<4
 Flask-Babel>=4.0,<5
-python-dotenv>=1.0,<2
+python-dotenv>=1.2.4,<2
 requests>=2.31,<3
 APScheduler>=3.10,<4
 waitress>=3.0,<4
