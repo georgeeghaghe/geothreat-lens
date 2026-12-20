@@ -114,7 +114,29 @@ def lookup(ip, session):
 
 # ---------------------------------------------------------------- scoring
 
-def score_hosts(hosts):
+SHARED_MIN_OTHERS = 3     # other organisations' domains on one address = shared platform
+
+
+def registrable(host):
+    parts = host.lower().rstrip(".").split(".")
+    if len(parts) >= 3 and ".".join(parts[-2:]) in ("co.uk", "org.uk", "com.au", "co.nz", "com.br", "co.za", "co.jp"):
+        return ".".join(parts[-3:])
+    return ".".join(parts[-2:])
+
+
+def shared_platform(shodan_hostnames, domain):
+    """True when an address visibly serves several other organisations and not the vendor:
+    its open ports belong to the hosting provider, not to the vendor."""
+    if not domain:
+        return False
+    names = [h.lower() for h in shodan_hostnames or []]
+    if any(n == domain or n.endswith("." + domain) for n in names):
+        return False
+    others = {registrable(n) for n in names if "." in n}
+    return len(others) >= SHARED_MIN_OTHERS
+
+
+def score_hosts(hosts, domain=None):
     """hosts: list of {"ip", "data" (InternetDB record or None), optional "names" (our hostnames)}."""
     evidence = []
     worst_by_service = {}
@@ -126,18 +148,23 @@ def score_hosts(hosts):
         ports = sorted(set(data.get("ports") or []))
         tags = data.get("tags") or []
         behind_cdn = "cdn" in tags
+        shared = shared_platform(data.get("hostnames"), domain)
         risky = []
         for p in ports:
             if p in RISKY_PORTS:
                 service, points, why = RISKY_PORTS[p]
                 if behind_cdn:
                     points = min(points, 5)   # a CDN edge answers on many ports by design
+                if shared:
+                    points = 0                # the hosting provider's ports, not the vendor's
                 risky.append({"port": p, "service": service, "points": points, "why": why})
-                worst_by_service[service] = max(worst_by_service.get(service, 0), points)
-            elif p not in EXPECTED_PORTS and not behind_cdn:
+                if not shared:
+                    worst_by_service[service] = max(worst_by_service.get(service, 0), points)
+            elif p not in EXPECTED_PORTS and not behind_cdn and not shared:
                 other_ports.add(p)
         vulns = sorted(data.get("vulns") or [])
-        cves.update(vulns)
+        if not shared:
+            cves.update(vulns)                # software of a shared platform is the provider's
         evidence.append({
             "ip": h["ip"],
             "names": h.get("names") or [],
@@ -147,7 +174,9 @@ def score_hosts(hosts):
             "risky": risky,
             "hostnames": (data.get("hostnames") or [])[:5],
             "tags": tags,
-            "cpes": (data.get("cpes") or [])[:8],
+            "cpes": (data.get("cpes") or [])[:12],
+            "vulns": vulns[:80],
+            "shared": shared,
             "cve_count": len(vulns),
         })
 
@@ -174,7 +203,7 @@ def describe(summary):
 
     serious = sorted(
         ((r["points"], f"{r['service']} ({r['port']}) on {where(h)}")
-         for h in summary["hosts"] for r in h["risky"] if r["points"] >= 20),
+         for h in summary["hosts"] if not h.get("shared") for r in h["risky"] if r["points"] >= 20),
         key=lambda x: -x[0])
     serious = [text for _, text in serious]
     all_ports = sorted({p for h in summary["hosts"] for p in h["ports"]})
@@ -187,6 +216,9 @@ def describe(summary):
     else:
         text = "Only expected services open (" + ", ".join(str(p) for p in all_ports[:6]) + ")"
     text += f" across {known} of {n} address{'es' if n != 1 else ''}"
+    shared = sum(1 for h in summary["hosts"] if h.get("shared"))
+    if shared:
+        text += f" ({shared} on shared hosting platforms, not counted)"
     if summary["cves"]:
         text += f"; {len(summary['cves'])} potential CVE{'s' if len(summary['cves']) != 1 else ''} from service versions"
     return text
@@ -216,7 +248,7 @@ def collect(domain, session=None, resolver=resolve, surface_hosts=None):
         if not by_ip:
             return result("shodan", "ports", error=f"{domain} has no public IP address in DNS")
         hosts = [{"ip": ip, "names": names, "data": lookup(ip, http)} for ip, names in by_ip.items()]
-        score, summary = score_hosts(hosts)
+        score, summary = score_hosts(hosts, domain)
         return result("shodan", "ports", score, describe(summary), summary)
     except ValueError as e:
         return result("shodan", "ports", error=str(e))

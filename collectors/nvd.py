@@ -28,6 +28,7 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
+import cve_match
 from collectors.common import result
 
 API = "https://services.nvd.nist.gov/rest/json/cves/2.0"
@@ -38,6 +39,7 @@ MAX_LOOKUPS_NO_KEY = 15
 DELAY_WITH_KEY = 0.7
 DELAY_NO_KEY = 6.0
 CVE_RE = re.compile(r"^CVE-\d{4}-\d{4,}$")
+AFFECTS_VERSION = 2      # bump when cve_match reads NVD configurations differently: cached records are refetched
 
 
 # ---------------------------------------------------------------- cache
@@ -57,7 +59,8 @@ def _cache_get(db_path, cve_id):
         return None
     if datetime.now(timezone.utc) - datetime.fromisoformat(row[1]) > timedelta(days=CACHE_DAYS):
         return None
-    return json.loads(row[0])
+    data = json.loads(row[0])
+    return data if data.get("affects_v") == AFFECTS_VERSION else None   # older format: fetch again
 
 
 def _cache_put(db_path, cve_id, data):
@@ -109,6 +112,8 @@ def parse(cve):
         "kev_due": cve.get("cisaActionDue"),
         "kev_action": cve.get("cisaRequiredAction"),
         "url": f"https://nvd.nist.gov/vuln/detail/{cve.get('id')}",
+        "affects": cve_match.affects_from_nvd(cve),     # products and versions NVD lists as vulnerable
+        "affects_v": AFFECTS_VERSION,
     }
 
 
@@ -148,7 +153,9 @@ def _order(cve_ids):
 
 def score_cves(items):
     """0 to 100. Driven by the worst vulnerability, raised by volume, and set to
-    at least 85 if any is on CISA's actively exploited list."""
+    at least 85 if any is on CISA's actively exploited list.
+    CVEs judged "unlikely" for the software seen (cve_match.py) are left out."""
+    items = [i for i in items if cve_match.counts(i)]
     if not items:
         return 0
     scored = [i for i in items if i.get("cvss") is not None]
@@ -164,6 +171,8 @@ def score_cves(items):
 def describe(items, total, checked):
     if total == 0:
         return "No known vulnerabilities in the services Shodan has seen"
+    unlikely = [i for i in items if not cve_match.counts(i)]
+    items = [i for i in items if cve_match.counts(i)]
     kev = [i for i in items if i.get("kev")]
     crit = sum(1 for i in items if (i.get("cvss") or 0) >= 9.0)
     high = sum(1 for i in items if 7.0 <= (i.get("cvss") or 0) < 9.0)
@@ -177,14 +186,24 @@ def describe(items, total, checked):
     text = f"{total} potential CVE{'s' if total != 1 else ''} from exposed software versions"
     if parts:
         text += ": " + ", ".join(parts)
+    if unlikely:
+        text += (f"; {len(unlikely)} set aside as unlikely matches (they affect other products or versions "
+                 f"than those seen)")
     if checked < total:
         text += f" ({checked} checked)"
     return text
 
 
+def seen_cpes(cve_id, hosts):
+    """Software Shodan saw on the hosts where it suggested this CVE (all hosts if not recorded)."""
+    hosts = hosts or []
+    on = [h for h in hosts if cve_id in (h.get("vulns") or [])]
+    return sorted({c for h in (on or hosts) for c in h.get("cpes") or []})
+
+
 # ---------------------------------------------------------------- entry point
 
-def collect(cve_ids, api_key=None, db_path=None, session=None, sleep=time.sleep):
+def collect(cve_ids, api_key=None, db_path=None, session=None, sleep=time.sleep, hosts=None):
     """Enrich CVE IDs from the Shodan collector. Never raises: errors are returned."""
     http = session or requests.Session()
     ordered = _order(cve_ids or [])
@@ -219,9 +238,13 @@ def collect(cve_ids, api_key=None, db_path=None, session=None, sleep=time.sleep)
     if not items and failures:
         return result("nvd", "cves", error=f"NVD could not be reached ({last_error}). Try again later or add NVD_API_KEY")
 
-    items.sort(key=lambda i: (not i["kev"], -(i["cvss"] or 0)))
+    for i in items:
+        i["match"] = cve_match.assess(i.get("affects"), seen_cpes(i["id"], hosts))
+        i["seen_software"] = seen_cpes(i["id"], hosts)[:6]
+    items.sort(key=lambda i: (not cve_match.counts(i), not i["kev"], -(i["cvss"] or 0)))
     summary = {"cves": items, "total": len(ordered), "checked": len(items),
-               "kev_count": sum(1 for i in items if i["kev"]), "api_key_used": bool(api_key)}
+               "kev_count": sum(1 for i in items if i["kev"] and cve_match.counts(i)),
+               "unlikely_count": sum(1 for i in items if not cve_match.counts(i)), "api_key_used": bool(api_key)}
     return result("nvd", "cves", score_cves(items), describe(items, len(ordered), len(items)), summary)
 
 

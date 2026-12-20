@@ -45,14 +45,24 @@ def extract(dims):
             r = risky.get(p)
             sev = "high" if r and r["points"] >= 20 else "low" if r else "info"
             name = f"{r['service']} ({p})" if r else f"Port {p}"
-            add(_f("port", f"{h['ip']}|{p}", f"{name} open on {_where(h)}", severity=sev,
+            note = ""
+            if h.get("shared"):
+                sev = "info"                       # the hosting provider's port, not the vendor's
+                note = " (shared hosting platform: this port belongs to the provider)"
+            add(_f("port", f"{h['ip']}|{p}", f"{name} open on {_where(h)}{note}", severity=sev,
                    host=(h.get("names") or [h["ip"]])[0]))
 
     cves = (dims.get("cves") or {}).get("evidence") or {}
     for c in cves.get("cves") or []:
         cvss = c.get("cvss")
+        match = c.get("match") or {}
         sev = "high" if c.get("kev") or (cvss or 0) >= 9 else "medium" if (cvss or 0) >= 7 else "low"
         label = f"{c['id']}" + (f" (CVSS {cvss})" if cvss is not None else "") + (" actively exploited" if c.get("kev") else "")
+        if match.get("status") == "unlikely":
+            sev = "info"                                   # set aside: not counted, no fix
+            label += f" - unlikely match: {match.get('reason')}"
+        elif match.get("status") == "match":
+            label += f" - {match.get('reason')}"
         add(_f("cve", c["id"], label, value="kev" if c.get("kev") else None, severity=sev))
 
     tls = (dims.get("tls") or {}).get("evidence") or {}

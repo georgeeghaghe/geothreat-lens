@@ -148,11 +148,20 @@ def resolve(host):
 SENSITIVE_FRAGMENTS = ("admin", "adm", "dev", "test", "stag", "vpn", "phish", "backup", "intranet")
 
 
+# Ordinary English and French words that contain a fragment above but say nothing
+# about the system (devenir = "to become", devis = "quote", attestation...).
+COMMON_WORDS = {"devenir", "devis", "device", "devices", "developpement", "latest", "contest", "contests", "protest",
+                "testimonial", "testimonials", "attestation", "attestations", "admission", "admissions",
+                "stagiaire", "stagiaires", "advance", "advanced"}
+
+
 def sensitive_words(host, domain):
     sub = host[: -len(domain)].rstrip(".")
     parts = set(p for p in re.split(r"[.-]", sub) if p)
     found = set(parts & SENSITIVE_WORDS)
     for p in parts:
+        if p in COMMON_WORDS:
+            continue
         for frag in SENSITIVE_FRAGMENTS:
             if frag in p and p not in SENSITIVE_WORDS:
                 found.add(frag)

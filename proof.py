@@ -26,7 +26,7 @@ def N_(text):
 CONFIDENCE = {
     "confirmed": (N_("Confirmed"), N_("Observed directly by GeoThreatLens.")),
     "reported": (N_("Reported"), N_("Observed by a trusted third-party source.")),
-    "possible": (N_("Possible"), N_("Inferred from a software version; the vendor may already have patched it.")),
+    "possible": (N_("Possible"), N_("Inferred, not proven: from a software version (the vendor may already have patched it) or from a hostname.")),
 }
 ORDER = ("confirmed", "reported", "possible")
 
@@ -83,7 +83,8 @@ def _for(f, dims, domain):
                   f"openssl s_client -connect {key}:443 -servername {key} </dev/null | openssl x509 -noout -dates",
                   [("crt.sh", f"https://crt.sh/?q={key}")])
     if kind == "host":
-        return _p("confirmed", "Certificate Transparency + live DNS", _when(dims, "surface"),
+        # the host exists (confirmed), but "test" or "admin" is guessed from its name
+        return _p("possible", "Certificate Transparency + live DNS (purpose guessed from the name)", _when(dims, "surface"),
                   f"nslookup {key}", [("crt.sh", f"https://crt.sh/?q={key}")])
     if kind == "breach":
         b = next((x for x in ((dims.get("breach") or {}).get("evidence") or {}).get("breaches") or []

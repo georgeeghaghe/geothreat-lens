@@ -88,7 +88,7 @@ The interface is available in **English** and **French**, with more languages on
 |---|---|---|
 | Attack surface (subdomains) | Certificate Transparency logs via crt.sh (Cert Spotter as backup when crt.sh is busy) | No |
 | Exposed services | Shodan InternetDB | No |
-| Known vulnerabilities | NVD, with CISA's actively exploited list | Optional, free |
+| Known vulnerabilities | NVD, with CISA's actively exploited list. Each CVE Shodan suggests is checked against the products and versions NVD lists as affected: CVEs for add-ons, other applications or versions the server is not running are shown as "Unlikely match" and not counted | Optional, free |
 | TLS configuration | Qualys SSL Labs | Free registration |
 | Breach history | Have I Been Pwned | No |
 | Stolen logins (infostealers) | Hudson Rock free OSINT lookup, counts and dates only | No |
@@ -118,6 +118,8 @@ Three more tools make findings hard to dismiss:
 - **Re-verify now** (Reports tab): re-checks certificates, email, website, DNS and look-alike findings in seconds before you send a report, and marks each one *Still present*, *Fixed* or *Could not re-check*. A check that cannot run is never counted as fixed.
 - **Evidence bundle (ZIP)**: the raw answer of every source, the findings with their proof, and a `manifest.sha256`. Its fingerprint is printed in the technical PDF, so anyone can prove the evidence was not edited (`Get-FileHash` on Windows, `sha256sum -c manifest.sha256` on macOS and Linux).
 - **Vendor disputes**: record the vendor's reply against a finding. Re-verify or the next scan settles it as *Confirmed* or *Fixed*; you can also *Accept the risk* with a reason. Disputes appear in the reports, the evidence bundle and the approval audit record.
+
+Ports and software on **shared hosting platforms** (an address that visibly serves several other organisations and not the vendor) belong to the hosting provider, so they are shown but not counted against the vendor.
 
 "What changed" never reports something as fixed when it was not looked at again: hosts missing from a shorter subdomain list, or checks that did not answer, are listed as *Not checked this time*.
 

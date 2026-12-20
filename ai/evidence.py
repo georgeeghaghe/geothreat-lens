@@ -100,7 +100,11 @@ def build(v, dims, fix_cards, approval_state=None, login_check=None):
                           f"{t['possible']} possible (inferred from software versions, may already be patched).")
 
     # Exposed services: host, address, port, service, why it is risky, software seen
-    for h in (ev("ports").get("hosts") or [])[:25]:
+    for h in [x for x in ev("ports").get("hosts") or [] if x.get("shared")][:10]:
+        add("host", f"Address {h.get('ip')} ({', '.join(h.get('names') or [])}) is a shared hosting platform that also "
+                    f"serves {', '.join((h.get('hostnames') or [])[:3])}. Its open ports and software belong to the "
+                    f"hosting provider and are not counted against the vendor.")
+    for h in [x for x in ev("ports").get("hosts") or [] if not x.get("shared")][:25]:
         where = ", ".join(h.get("names") or []) or h.get("ip")
         for r in h.get("risky") or []:
             add("finding", f"Port {r['port']} ({r.get('service')}) is open to the internet on {where} "
@@ -113,12 +117,21 @@ def build(v, dims, fix_cards, approval_state=None, login_check=None):
                         f"Software identified: {sw}.")
 
     # Vulnerabilities: ID, CVSS, publication, description, CISA exploitation data
-    for c in (ev("cves").get("cves") or [])[:20]:
+    all_cves = ev("cves").get("cves") or []
+    for c in [x for x in all_cves if (x.get("match") or {}).get("status") != "unlikely"][:20]:
         kev = (f" It is on the CISA list of actively exploited vulnerabilities since {c.get('kev_added')}; "
                f"CISA required action: {c.get('kev_action') or 'apply updates'}.") if c.get("kev") else ""
+        m = c.get("match") or {}
+        fit = (f" Applicability: {m.get('reason')}. Still a potential vulnerability: vendors often patch without "
+               f"changing the version banner.") if m else ""
         add("finding", f"{c.get('id')}: CVSS {c.get('cvss')} ({c.get('severity') or 'unknown'} severity), "
-                       f"published {c.get('published')}. Description: {(c.get('description') or 'not available')[:300]}{kev}",
+                       f"published {c.get('published')}. Description: {(c.get('description') or 'not available')[:300]}{kev}{fit}",
             "cve_exploited" if c.get("kev") else "cve_patch" if (c.get("cvss") or 0) >= 7 else None)
+    aside = [x for x in all_cves if (x.get("match") or {}).get("status") == "unlikely"]
+    if aside:
+        add("cves", f"{len(aside)} CVEs suggested from version banners were set aside as unlikely matches, because NVD "
+                    f"lists them for other products or versions than those seen ({', '.join(x['id'] for x in aside[:8])}). "
+                    f"They are not counted in the score and must not be presented as vulnerabilities of the vendor.")
 
     # TLS and certificates per address
     for e in (ev("tls").get("endpoints") or [])[:10]:

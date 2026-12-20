@@ -1,7 +1,7 @@
 {#- Confidence and "Verify it yourself" for one finding (proof.py). Import with context. -#}
 {% macro conf_label(c) %}{{ {'confirmed': _('Confirmed'), 'reported': _('Reported'), 'possible': _('Possible')}.get(c, c) }}{% endmacro %}
 
-{% macro conf_help(c) %}{{ {'confirmed': _('Observed directly by GeoThreatLens.'), 'reported': _('Observed by a trusted third-party source.'), 'possible': _('Inferred from a software version; the vendor may already have patched it.')}.get(c, '') }}{% endmacro %}
+{% macro conf_help(c) %}{{ {'confirmed': _('Observed directly by GeoThreatLens.'), 'reported': _('Observed by a trusted third-party source.'), 'possible': _('Inferred, not proven: from a software version (the vendor may already have patched it) or from a hostname.')}.get(c, '') }}{% endmacro %}
 
 {% macro badge(p) %}{% if p %}<span class="conf {{ p.confidence }}" title="{{ conf_help(p.confidence) }}">{{ conf_label(p.confidence) }}</span>{% endif %}{% endmacro %}
 

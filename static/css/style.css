@@ -726,3 +726,6 @@ details.verify code { font-family: Consolas, "SF Mono", monospace; font-size: .7
 @media (max-width: 900px) { .dispute-form { grid-template-columns: 1fr; } }
 .dispute-table th { text-align: left; }
 .cstat.chain_incomplete { color: #1a1408; background: #D4A84B; }
+.cmatch { display: inline-block; font-size: .66rem; font-weight: 700; padding: .08rem .4rem; border-radius: 4px; margin-left: .3rem; }
+.cmatch.match { background: rgba(200,100,59,.22); color: #E3A184; } .cmatch.possible { color: #E2C27A; border: 1px solid #D4A84B; }
+.cmatch.unlikely { color: var(--muted); border: 1px solid var(--line); }

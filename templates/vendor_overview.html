@@ -63,6 +63,7 @@
               <b>{{ h.ip_version }}</b> <code>{{ h.ip }}</code>
               {% if 'cdn' in h.tags %}<span class="tag">CDN</span>{% endif %}
               {% if not h.known %}<span class="muted small">{{ _('No record in Shodan') }}</span>{% endif %}
+              {% if h.shared %}<span class="tag">{{ _('Shared hosting platform: not counted') }}</span>{% endif %}
             </div>
             {% if h.known %}
             <dl>
@@ -72,7 +73,7 @@
               <dd>{% for r in h.risky %}<div class="{{ 't-high' if r.points >= 20 else '' }}">{{ r.service }} ({{ r.port }}): {{ r.why }}</div>{% endfor %}</dd>{% endif %}
               {% if h.hostnames %}<dt>{{ _('Hostnames') }}</dt><dd>{{ h.hostnames | join(', ') }}</dd>{% endif %}
               {% if h.cpes %}<dt>{{ _('Software seen') }}</dt><dd class="small">{{ h.cpes | join(', ') }}</dd>{% endif %}
-              {% if h.cve_count %}<dt>{{ _('Potential CVEs') }}</dt><dd>{{ h.cve_count }} <span class="muted">({{ _('severity checked by NVD next') }})</span></dd>{% endif %}
+              {% if h.cve_count %}<dt>{{ _('Potential CVEs') }}</dt><dd>{{ h.cve_count }} <span class="muted">({{ _('each one checked against NVD in Known vulnerabilities') }})</span></dd>{% endif %}
             </dl>
             {% endif %}
           </div>
@@ -122,20 +123,22 @@
         {% if key == 'cves' and d.evidence and d.evidence.cves %}
         <details class="evidence">
           <summary>{{ ngettext('Evidence: %(num)d vulnerability checked', 'Evidence: %(num)d vulnerabilities checked', d.evidence.cves | length) }}</summary>
-          {% for c in d.evidence.cves[:15] %}
+          {% for c in d.evidence.cves[:20] %}
           <div class="ev-endpoint">
             <div class="ev-head">
               <span class="score-pill {{ 'high' if (c.cvss or 0) >= 7 else 'medium' if (c.cvss or 0) >= 4 else 'low' }}">{{ c.cvss if c.cvss is not none else '?' }}</span>
               <a class="cve-id" href="{{ c.url }}" target="_blank" rel="noopener">{{ c.id }}</a>
               {% if c.severity %}<span class="muted small">{{ label(c.severity | capitalize) }}</span>{% endif %}
               {% if c.kev %}<span class="kev">{{ _('Actively exploited') }}</span>{% endif %}
+              {% if c.match %}<span class="cmatch {{ c.match.status }}">{{ {'match': _('Version matches'), 'possible': _('Possible'), 'unlikely': _('Unlikely match')}[c.match.status] }}</span>{% endif %}
             </div>
             <p class="cve-desc">{{ c.description }}</p>
+            {% if c.match %}<p class="small {{ 'muted' if c.match.status == 'unlikely' }}">{{ _('Why') }}: {{ c.match.reason }}{% if c.match.status == 'unlikely' %}. {{ _('Not counted in the score.') }}{% endif %}</p>{% endif %}
             {% if c.kev %}<p class="small t-high">{{ _('On the CISA list of exploited vulnerabilities since %(date)s. Required action: %(action)s', date=c.kev_added, action=c.kev_action or '-') }}</p>{% endif %}
           </div>
           {% endfor %}
           {% if d.evidence.total > d.evidence.checked %}<p class="muted small ev-note">{{ _('%(checked)s of %(total)s checked, newest first. Add a free NVD_API_KEY to check more.', checked=d.evidence.checked, total=d.evidence.total) }}</p>{% endif %}
-          <p class="muted small ev-note">{{ _('Potential: matched from software versions Shodan saw. A vendor may have patched without changing the version, so confirm with them.') }}</p>
+          <p class="muted small ev-note">{{ _('Each CVE is checked against the products and versions NVD lists as affected, compared with the software and versions Shodan saw. Even a version match stays potential: a vendor may have patched without changing the version, so confirm with them.') }}</p>
         </details>
         {% endif %}
         {% if key == 'tls' and d.evidence and d.evidence.endpoints %}

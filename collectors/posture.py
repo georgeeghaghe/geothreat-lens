@@ -117,6 +117,27 @@ def _item(cid, status, observed, command, link=None, severity="info", **extra):
             "severity": severity, **extra}
 
 
+def clickjacking(xfo, csp, cmd):
+    """Only DENY, SAMEORIGIN or a CSP frame-ancestors rule protect today.
+    'ALLOW-FROM' is ignored by all current browsers, so it protects nothing."""
+    fa = re.search(r"frame-ancestors\s+([^;]+)", csp or "", re.I)
+    if fa:
+        rule = fa.group(1).strip()
+        if rule == "*" or "*" in rule.split():
+            return _item("clickjacking", "issue", f"CSP frame-ancestors allows any site: {rule}", cmd, severity="low")
+        return _item("clickjacking", "ok", f"CSP frame-ancestors {rule}", cmd)
+    value = (xfo or "").strip()
+    if value.upper() in ("DENY", "SAMEORIGIN"):
+        return _item("clickjacking", "ok", f"X-Frame-Options: {value}", cmd)
+    if value.upper().startswith("ALLOW-FROM"):
+        return _item("clickjacking", "issue", f"X-Frame-Options: {value} is ignored by current browsers, so the site can "
+                                              f"be framed by any site (use CSP frame-ancestors instead)", cmd, severity="low")
+    if value:
+        return _item("clickjacking", "issue", f"X-Frame-Options has an invalid value ({value[:60]}), so browsers ignore it",
+                     cmd, severity="low")
+    return _item("clickjacking", "issue", "No X-Frame-Options header and no CSP frame-ancestors", cmd, severity="low")
+
+
 def check_headers(domain):
     try:
         url, status, h, _body = fetch_page(domain)
@@ -138,12 +159,7 @@ def check_headers(domain):
     csp = h.get("content-security-policy")
     out.append(_item("csp", "ok", f"Content-Security-Policy: {csp[:160]}", cmd) if csp else
                _item("csp", "issue", "No Content-Security-Policy header", cmd, severity="low"))
-    xfo = h.get("x-frame-options")
-    if xfo or (csp and "frame-ancestors" in csp.lower()):
-        out.append(_item("clickjacking", "ok", f"X-Frame-Options: {xfo}" if xfo else "CSP frame-ancestors set", cmd))
-    else:
-        out.append(_item("clickjacking", "issue", "No X-Frame-Options header and no CSP frame-ancestors", cmd,
-                         severity="low"))
+    out.append(clickjacking(h.get("x-frame-options"), csp, cmd))
     nosniff = (h.get("x-content-type-options") or "").lower()
     out.append(_item("nosniff", "ok", "X-Content-Type-Options: nosniff", cmd) if nosniff == "nosniff" else
                _item("nosniff", "issue", "No X-Content-Type-Options: nosniff header", cmd, severity="low"))
@@ -233,8 +249,18 @@ def check_security_txt(domain, today=None):
     url, status, h, body = fetch_page(domain, path)
     ctype = (h.get("content-type") or "").lower()
     contact = re.search(r"^\s*Contact:\s*(\S+)", body, re.I | re.M)
-    if status != 200 or "html" in ctype or not contact:
-        return [_item("security_txt", "issue", f"No valid security.txt (HTTP {status})", cmd, link, severity="low")]
+    if status == 404:
+        return [_item("security_txt", "issue", "No security.txt: the file does not exist (HTTP 404)", cmd, link,
+                      severity="low")]
+    if status != 200:
+        return [_item("security_txt", "issue", f"No security.txt: the server answered HTTP {status}", cmd, link,
+                      severity="low")]
+    if "html" in ctype or body.lstrip()[:1] == "<":
+        return [_item("security_txt", "issue", "No security.txt: the address returns a web page instead of the "
+                                               "text file (HTTP 200)", cmd, link, severity="low")]
+    if not contact:
+        return [_item("security_txt", "issue", "security.txt exists but has no Contact line, so nobody can be "
+                                               "reached (RFC 9116)", cmd, link, severity="low")]
     exp = re.search(r"^\s*Expires:\s*(\S+)", body, re.I | re.M)
     if exp:
         try:

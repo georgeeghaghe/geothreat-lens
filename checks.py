@@ -133,7 +133,9 @@ def _rest(dims, today, out, add):
     if not ok:
         add("cves", "not_checked", N_("Known vulnerabilities: not checked (source unavailable)."))
     else:
-        items = cv.get("cves") or []
+        everything = cv.get("cves") or []
+        items = [c for c in everything if (c.get("match") or {}).get("status") != "unlikely"]
+        aside = len(everything) - len(items)
         kev = [c["id"] for c in items if c.get("kev")]
         serious = [c["id"] for c in items if (c.get("cvss") or 0) >= 7]
         if kev:
@@ -144,6 +146,9 @@ def _rest(dims, today, out, add):
                 n=len(serious), list=", ".join(serious[:6]))
         else:
             add("cves", "clean", N_("No high, critical or actively exploited vulnerabilities in the software seen."))
+        if aside:
+            add("cves_aside", "clean", N_("%(n)s suggested vulnerabilities set aside: NVD lists them for other products or "
+                                          "versions than those seen on the servers."), n=aside)
 
     # Risky open ports (Shodan)
     ok, ports = _dim(dims, "ports")
@@ -151,7 +156,7 @@ def _rest(dims, today, out, add):
         add("ports", "not_checked", N_("Risky open ports: not checked (source unavailable)."))
     else:
         risky = [f"{r.get('service')} ({r['port']}) on {(h.get('names') or [h.get('ip')])[0]}"
-                 for h in ports.get("hosts") or [] for r in h.get("risky") or []]
+                 for h in ports.get("hosts") or [] if not h.get("shared") for r in h.get("risky") or []]
         if risky:
             add("ports", "issue", N_("%(n)s risky services open to the internet: %(list)s."),
                 n=len(risky), list=", ".join(risky[:6]))
@@ -159,7 +164,8 @@ def _rest(dims, today, out, add):
             add("ports", "clean", N_("No risky services (remote desktop, databases, file sharing...) open to the internet."))
         import fixes
         ai = [f"{r.get('service')} ({r['port']}) on {(h.get('names') or [h.get('ip')])[0]}"
-              for h in ports.get("hosts") or [] for r in h.get("risky") or [] if r["port"] in fixes.AI_PORTS]
+              for h in ports.get("hosts") or [] if not h.get("shared")
+              for r in h.get("risky") or [] if r["port"] in fixes.AI_PORTS]
         if ai:
             add("ai_exposure", "issue", N_("%(n)s AI services open to the internet: %(list)s."), n=len(ai), list=", ".join(ai[:6]))
         else:

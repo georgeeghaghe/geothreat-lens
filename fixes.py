@@ -271,6 +271,8 @@ def fix_key(f):
             return None
         return port_fix(int(f["fp"].rsplit("|", 1)[-1]))
     if kind == "cve":
+        if f["severity"] == "info":
+            return None                                    # unlikely match (cve_match.py)
         if f.get("value") == "kev":
             return "cve_exploited"
         return "cve_patch" if f["severity"] in ("high", "medium") else None

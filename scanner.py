@@ -52,7 +52,8 @@ def _run(db_path, scan_id, domain, settings):
                 # NVD enriches the CVE IDs that Shodan found, so it waits for Shodan
                 found = shodan_job.result()
                 return nvd.collect((found.get("raw") or {}).get("cves", []),
-                                   settings.get("NVD_API_KEY"), db_path)
+                                   settings.get("NVD_API_KEY"), db_path,
+                                   hosts=(found.get("raw") or {}).get("hosts"))
 
             def abuse_after_shodan():
                 # Abuse reports for the vendor addresses Shodan looked up

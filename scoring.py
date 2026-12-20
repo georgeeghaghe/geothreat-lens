@@ -19,7 +19,7 @@ and the AI report can say exactly why a vendor scored what it did.
 
 from datetime import date
 
-SCORING_VERSION = 5   # bump when the method changes; stored scans are re-scored on start
+SCORING_VERSION = 6   # bump when the method changes; stored scans are re-scored on start
 
 
 def N_(text):
@@ -110,13 +110,14 @@ def find_drivers(dimensions, today=None):
     drivers = []
 
     cves = (dimensions.get("cves") or {}).get("evidence") or {}
-    for c in cves.get("cves") or []:
+    likely = [c for c in cves.get("cves") or [] if (c.get("match") or {}).get("status") != "unlikely"]
+    for c in likely:
         if c.get("kev"):
             drivers.append(_driver(FLOOR_EXPLOITED_CVE, "cves",
                                    N_("Actively exploited vulnerability %(cve)s"), cve=c["id"]))
             break
     else:
-        for c in cves.get("cves") or []:
+        for c in likely:
             if (c.get("cvss") or 0) >= 9.0:
                 drivers.append(_driver(FLOOR_CRITICAL_CVE, "cves",
                                        N_("Critical vulnerability %(cve)s (CVSS %(cvss)s)"),

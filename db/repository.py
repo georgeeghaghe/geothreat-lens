@@ -117,13 +117,15 @@ CERT_PROBLEMS = {"expired": "expired certificate", "name_mismatch": "certificate
                  "untrusted": "untrusted certificate", "expiring": "certificate expiring soon"}
 
 
-def build_surface(surface_ev, ports_ev, tls_ev, creds_ev=None, certs_ev=None):
+def build_surface(surface_ev, ports_ev, tls_ev, creds_ev=None, certs_ev=None, cves_ev=None):
     """One row per live host: its addresses, open ports, CVEs, certificate, stolen
     logins used on it, and why it is affected.
 
     The certificate column uses the live HTTPS check when it ran (what the host
     presents today); otherwise the newest certificate seen in the logs."""
     live = {r["host"]: r for r in (certs_ev or {}).get("hosts") or []}
+    # CVEs set aside as unlikely matches (cve_match.py) are not counted against a host
+    aside = {c["id"] for c in (cves_ev or {}).get("cves") or [] if (c.get("match") or {}).get("status") == "unlikely"}
     by_ip = {h["ip"]: h for h in (ports_ev or {}).get("hosts") or []}
     stolen = {}
     for key in ("employee_login_hosts", "user_login_hosts"):
@@ -136,8 +138,10 @@ def build_surface(surface_ev, ports_ev, tls_ev, creds_ev=None, certs_ev=None):
         for ip in h.get("ips") or []:
             rec = by_ip.get(ip) or {}
             ports.update(rec.get("ports") or [])
+            if rec.get("shared"):
+                continue                      # a shared platform's ports and software are the provider's
             risky += [r for r in rec.get("risky") or [] if r not in risky]
-            cves += rec.get("cve_count") or 0
+            cves += (len([v for v in rec["vulns"] if v not in aside]) if "vulns" in rec else rec.get("cve_count") or 0)
             if grade_by_ip.get(ip):
                 grades.append(grade_by_ip[ip])
         reasons = [f"{r['service']} ({r['port']})" for r in risky if r.get("points", 0) >= 20]
@@ -217,7 +221,7 @@ def _build_vendor(conn, v):
                     "rows": build_surface(surface.get("evidence"), dimensions["ports"].get("evidence"),
                                           dimensions["tls"].get("evidence"),
                                           dimensions["credentials"].get("evidence"),
-                                          certs.get("evidence"))} if surface else None,
+                                          certs.get("evidence"), dimensions["cves"].get("evidence"))} if surface else None,
         "alerts": _alerts(history), "reports": None, "prediction": {"enabled": False},
         "base_score": calc["technical"], "weighted_score": calc["weighted"],
         "raised_by_floor": calc["raised_by_floor"], "drivers": calc["drivers"],
