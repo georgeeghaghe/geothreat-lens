@@ -16,6 +16,8 @@ from unittest.mock import patch
 import approvals
 from collectors.common import result
 
+os.environ.setdefault("GEOTHREAT_OFFLINE", "1")  # tests never reach the internet
+
 TODAY = date(2026, 12, 11)
 RDP_FP = "port|203.0.113.20|3389"
 

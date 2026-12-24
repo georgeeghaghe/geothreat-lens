@@ -64,6 +64,19 @@ Settings live in a `.env` file, created automatically from `.env.example` on fir
 
 Breach data needs no key.
 
+## Weekly re-scans and alerts
+
+While GeoThreatLens is open, it checks every hour. Any vendor scanned 7 or more days ago is scanned again, one at a time. If the computer was off, the missed re-scans run a few minutes after the app starts. Turn this off in **Settings → Weekly re-scans and email alerts**.
+
+An alert is raised once, and shown on the vendor's **Monitoring** tab, when:
+
+- the business risk rises by more than 10 points since the previous scan,
+- a critical finding appears that the previous scan did not have,
+- an approval condition passes its due date,
+- the renewal date is within 30 days, or reached.
+
+Email is optional. Enter your own SMTP server in Settings (for example your company's server, or Gmail with an app password) and use **Send a test email**. The password is encrypted on this computer. Alerts go to the vendor's own alert email, or to the default address. Emails contain the vendor, the score and finding titles only, never credentials or evidence. `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` in `.env` also work.
+
 ## Verify your download
 
 Official releases are published on the [Releases page](https://github.com/georgeeghaghe/geothreat-lens/releases) with a `SHA256SUMS` file and a signed build provenance attestation, so you can check that what you downloaded is exactly what this repository built and was not altered.

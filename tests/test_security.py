@@ -11,6 +11,8 @@ import security
 from ai import settings as ai_settings
 from collectors import certs
 
+os.environ.setdefault("GEOTHREAT_OFFLINE", "1")  # tests never reach the internet
+
 
 class TempKeyFile(unittest.TestCase):
     def setUp(self):

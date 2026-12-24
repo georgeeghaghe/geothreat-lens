@@ -15,6 +15,8 @@ from unittest.mock import patch
 import changes
 from collectors.common import result
 
+os.environ.setdefault("GEOTHREAT_OFFLINE", "1")  # tests never reach the internet
+
 
 def scan(ports=None, cves=None, grade="A", employees=0, hosts=None, tls_error=False):
     return {

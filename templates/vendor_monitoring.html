@@ -71,12 +71,20 @@
 <div class="grid-2 wide-left">
   <section class="panel">
     <h2 class="panel-title">{{ _('Score history') }}</h2>
-    <p class="muted small">{{ _('Weekly automatic re-scans. An alert fires when the score moves more than 10 points.') }}</p>
+    <p class="muted small">{{ _('Every vendor is re-scanned automatically every 7 days while GeoThreatLens is open. An alert is raised when the risk rises by more than 10 points.') }}</p>
     <div class="chart-box"><canvas id="historyChart"></canvas></div>
   </section>
 
   <section class="panel">
     <h2 class="panel-title">{{ _('Alerts') }}</h2>
+    {% for n in notices %}
+    <div class="notice k-{{ n.kind }}">
+      <b>{{ label(alert_kinds.get(n.kind, n.kind)) }}</b> <span class="muted small">{{ n.created_at[:16] | replace('T', ' ') }} UTC</span>
+      <p>{% if n.params %}{{ label(n.text) % n.params }}{% else %}{{ label(n.text) }}{% endif %}</p>
+      {% if n.emailed_at %}<span class="mail">{{ _('Emailed') }}</span>{% elif n.email_error %}<span class="mail">{{ _('Email failed: %(e)s', e=n.email_error) }}</span>{% endif %}
+    </div>
+    {% endfor %}
+    {% if notices %}<h3 class="sub">{{ _('Score moves between scans') }}</h3>{% endif %}
     {% if v.alerts %}
       {% for a in v.alerts %}
       <div class="alert">
@@ -91,9 +99,9 @@
 
     <h3 class="sub">{{ _('Schedule') }}</h3>
     <ul class="kv">
-      <li><span>{{ _('Re-scan') }}</span><b>{{ _('Every Monday') }}</b></li>
-      <li><span>{{ _('Alert threshold') }}</span><b>± 10 {{ _('points') }}</b></li>
-      <li><span>{{ _('Alert email') }}</span><b>{{ _('On file') if v.alert_email else _('Not set') }}</b></li>
+      <li><span>{{ _('Re-scan') }}</span><b>{% if alerts_cfg and not alerts_cfg.weekly %}{{ _('Off') }}{% else %}{{ _('Every 7 days, while the app is open') }}{% endif %}</b></li>
+      <li><span>{{ _('Alert threshold') }}</span><b>+10 {{ _('points') }}</b></li>
+      <li><span>{{ _('Alert email') }}</span><b>{% if v.alert_email %}{{ _('Vendor\'s own address') }}{% elif alerts_cfg and alerts_cfg.to %}{{ _('Default address (Settings)') }}{% else %}{{ _('Not set') }}{% endif %}</b></li>
       <li><span>{{ _('Scans stored') }}</span><b>{{ v.scan_count }}</b></li>
     </ul>
   </section>

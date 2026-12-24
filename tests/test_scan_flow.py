@@ -15,6 +15,8 @@ from unittest.mock import patch
 
 from collectors.common import result
 
+os.environ.setdefault("GEOTHREAT_OFFLINE", "1")  # tests never reach the internet
+
 
 def fake_certs(domain, surface_hosts=None):
     """No real network in tests."""

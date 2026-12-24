@@ -19,6 +19,8 @@ import reverify
 from collectors import abuseipdb, lookalike
 from collectors.common import result
 
+os.environ.setdefault("GEOTHREAT_OFFLINE", "1")  # tests never reach the internet
+
 
 # ---------------------------------------------------------------- AI exposure
 class ChainTest(unittest.TestCase):

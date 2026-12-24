@@ -52,6 +52,8 @@ def fake_shodan(domain, **kwargs):
     return result("shodan", "ports", 0, "Only expected services open (80, 443)", {"hosts": []})
 from i18n import LANGUAGES
 
+os.environ.setdefault("GEOTHREAT_OFFLINE", "1")  # tests never reach the internet
+
 
 def slow_ssllabs(domain, email=None):
     time.sleep(0.5)

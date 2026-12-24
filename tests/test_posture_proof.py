@@ -13,6 +13,8 @@ import proof
 from collectors import posture
 from collectors.common import result
 
+os.environ.setdefault("GEOTHREAT_OFFLINE", "1")  # tests never reach the internet
+
 
 def fake_dns(records, ad=False):
     def lookup(name, rtype):

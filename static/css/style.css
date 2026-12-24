@@ -732,3 +732,13 @@ details.verify code { font-family: Consolas, "SF Mono", monospace; font-size: .7
 .cmatch { display: inline-block; font-size: .66rem; font-weight: 700; padding: .08rem .4rem; border-radius: 4px; margin-left: .3rem; }
 .cmatch.match { background: rgba(200,100,59,.22); color: #E3A184; } .cmatch.possible { color: #E2C27A; border: 1px solid #D4A84B; }
 .cmatch.unlikely { color: var(--muted); border: 1px solid var(--line); }
+
+/* Settings: weekly re-scans and email alerts (monitor.py) */
+.mail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 16px; margin: 8px 0 10px; }
+.mail-grid label { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; }
+.run-now .settings-actions { margin-top: 6px; }
+.notice { padding: 10px 12px; border-left: 3px solid var(--muted); border-radius: 6px; margin: 0 0 10px; background: rgba(255,255,255,.03); }
+.notice.k-score_rise, .notice.k-new_critical { border-left-color: #E3A184; }
+.notice.k-overdue, .notice.k-renewal_due { border-left-color: #D4A84B; }
+.notice p { margin: 4px 0 0; }
+.notice .mail { font-size: .78rem; color: var(--muted); }

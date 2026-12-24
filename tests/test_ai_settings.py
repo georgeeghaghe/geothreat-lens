@@ -15,6 +15,8 @@ from unittest.mock import MagicMock, patch
 
 from ai import providers
 
+os.environ.setdefault("GEOTHREAT_OFFLINE", "1")  # tests never reach the internet
+
 
 def resp(status=200, data=None, text=None):
     r = MagicMock()

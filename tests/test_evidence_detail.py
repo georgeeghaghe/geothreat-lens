@@ -19,6 +19,8 @@ import checks
 import fixes
 from collectors import certs, infostealers
 
+os.environ.setdefault("GEOTHREAT_OFFLINE", "1")  # tests never reach the internet
+
 
 def make_der(cn, sans, days):
     from cryptography import x509

@@ -97,6 +97,8 @@ def answer(**sections):
 
 V = {"id": 1, "domain": "acme.example", "overall": 69}
 import fixes
+
+os.environ.setdefault("GEOTHREAT_OFFLINE", "1")  # tests never reach the internet
 CARDS = [{**fixes.get("remote_desktop"), "findings": [{"label": "RDP (3389) open", "severity": "high"}]}]
 CFG = {"provider": "openai", "model": "m", "api_key": "sk-test-12345678"}
 

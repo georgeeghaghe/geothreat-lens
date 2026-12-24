@@ -10,6 +10,9 @@ import unittest
 from datetime import date
 
 from collectors import hibp
+import os
+
+os.environ.setdefault("GEOTHREAT_OFFLINE", "1")  # tests never reach the internet
 
 TODAY = date(2026, 12, 11)
 

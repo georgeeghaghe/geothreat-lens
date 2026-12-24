@@ -96,3 +96,16 @@ def start_scan(db_path, domain, sector, crown_jewels, alert_email, settings):
     threading.Thread(target=_run, args=(db_path, scan_id, domain, settings),
                      daemon=True, name=f"scan-{scan_id}").start()
     return scan_id
+
+
+def run_now(db_path, vendor_id, domain, settings, scan_type="weekly"):
+    """Scan an existing vendor and wait until it finishes (used by the weekly re-scan).
+
+    Returns the scan id if the scan completed, otherwise None.
+    """
+    with repo.connect(db_path) as conn:
+        scan_id = repo.create_scan(conn, vendor_id, scan_type)
+    _run(db_path, scan_id, domain, settings)
+    with repo.connect(db_path) as conn:
+        row = conn.execute("SELECT status FROM scans WHERE id = ?", (scan_id,)).fetchone()
+    return scan_id if row and row["status"] == "complete" else None

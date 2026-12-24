@@ -26,6 +26,7 @@ import source_keys
 from ai import evidence as ai_evidence, providers as ai_providers, reports as ai_reports, settings as ai_settings
 import changes
 import logins
+import monitor
 import checks
 import compliance
 import fixes
@@ -71,7 +72,31 @@ def create_app():
         source_keys.encrypt_saved_keys(conn)
         reverify.ensure_tables(conn)
         disputes.ensure_tables(conn)
+        monitor.ensure_tables(conn)
+        monitor.encrypt_saved_password(conn)
     breach_watch.refresh_in_background(db_path, user_agent)
+
+    # ---------- Layer 5: weekly re-scans and alerts (monitor.py) ----------
+    base_url = f"http://localhost:{os.getenv('PORT', '5000')}"
+
+    def rescan_vendor(row):
+        with repo.connect(db_path) as conn:
+            scan_settings = {**app.config, "ABUSEIPDB_API_KEY": source_keys.get(conn, "abuseipdb")}
+        return scanner.run_now(db_path, row["id"], row["domain"], scan_settings)
+
+    def monitor_in_background(force):
+        from flask_babel import force_locale
+
+        def run():
+            with app.app_context():
+                with repo.connect(db_path) as conn:
+                    lang = monitor.mail_config(conn)["lang"]
+                with force_locale(lang):
+                    monitor.run_check(db_path, rescan_vendor, base_url, _, force=force)
+
+        threading.Thread(target=run, daemon=True, name="monitor-now").start()
+
+    app.extensions["gtl_monitor"] = {"rescan": rescan_vendor, "base_url": base_url}
 
     # ---------- protections for the app itself (security.py) ----------
     @app.before_request
@@ -695,8 +720,39 @@ def create_app():
         with repo.connect(db_path) as conn:
             info = ai_settings.public(conn)
             sources = source_keys.public(conn)
+            alerts_cfg = monitor.public_settings(conn)
         return render_template("settings.html", active="settings", photo="canopy", ai=info, sources=sources,
-                               saved=request.args.get("saved"))
+                               alerts_cfg=alerts_cfg, monitor_running=monitor.is_running(),
+                               saved=request.args.get("saved"), error=request.args.get("error"),
+                               started=request.args.get("started"))
+
+    @app.route("/settings/alerts", methods=["POST"])
+    def settings_alerts():
+        try:
+            with repo.connect(db_path) as conn:
+                monitor.save_settings(conn, request.form)
+        except ValueError as e:
+            return redirect(url_for("settings_page", error=str(e)) + "#alerts")
+        return redirect(url_for("settings_page", saved=1) + "#alerts")
+
+    @app.route("/settings/alerts/test", methods=["POST"])
+    def settings_alerts_test():
+        with repo.connect(db_path) as conn:
+            cfg = monitor.mail_config(conn)
+        if not monitor.email_ready(cfg) or not cfg["to"]:
+            return jsonify({"ok": False, "message": _("Save the SMTP server, the sender and the default recipient first.")})
+        try:
+            monitor.send(cfg, cfg["to"], _("GeoThreatLens test email"),
+                         _("Email alerts from GeoThreatLens are working. You will receive an email when a vendor's risk rises by more than 10 points, a new critical finding appears, an approval condition is overdue or a renewal is due."))
+        except Exception as e:  # noqa: BLE001  shown to the user, who owns the SMTP server
+            return jsonify({"ok": False, "message": f"{type(e).__name__}: {e}"[:300]})
+        return jsonify({"ok": True, "message": _("Test email sent to %(to)s.", to=cfg["to"])})
+
+    @app.route("/settings/monitor/run", methods=["POST"])
+    def settings_monitor_run():
+        if not monitor.is_running():
+            monitor_in_background(force=request.form.get("all") == "1")
+        return redirect(url_for("settings_page", started=1) + "#alerts")
 
     @app.route("/settings/sources", methods=["POST"])
     def settings_sources():
@@ -750,8 +806,14 @@ def create_app():
     def vendor_monitoring(vid):
         v = load_vendor(vid)
         diff, scans = compare(vid, request.args.get("from", type=int), request.args.get("to", type=int))
+        notices, alerts_cfg = [], None
+        if not using_sample():
+            with repo.connect(db_path) as conn:
+                notices = monitor.list_alerts(conn, vid)
+                alerts_cfg = monitor.public_settings(conn)
         return render_template("vendor_monitoring.html", v=v, tab="monitoring", active="vendors",
-                               diff=diff, scans=scans)
+                               diff=diff, scans=scans, notices=notices, alerts_cfg=alerts_cfg,
+                               alert_kinds=monitor.KINDS)
 
     # ---------- Layer 6: gated ML prediction ----------
     @app.route("/vendors/<int:vid>/prediction")
@@ -813,6 +875,11 @@ def main():
     # --open: launch the browser once (start scripts use this)
     if "--open" in sys.argv and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+
+    # weekly re-scans and alerts run while the app is open (not in the debug reloader's parent)
+    if not app.config["DEBUG"] or os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+        m = app.extensions["gtl_monitor"]
+        monitor.start(app, m["rescan"], m["base_url"])
 
     if app.config["DEBUG"]:
         if security.exposed(host):

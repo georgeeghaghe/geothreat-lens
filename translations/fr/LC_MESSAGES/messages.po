@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 08:18+0100\n"
+"POT-Creation-Date: 2026-12-24 09:15+0100\n"
 "PO-Revision-Date: 2026-12-09 22:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -18,46 +18,72 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app.py:117
+#: app.py:142
 msgid "today"
 msgstr "aujourd'hui"
 
-#: app.py:119
+#: app.py:144
 msgid "yesterday"
 msgstr "hier"
 
-#: app.py:121
+#: app.py:146
 #, python-format
 msgid "%(num)d day ago"
 msgid_plural "%(num)d days ago"
 msgstr[0] "il y a %(num)d jour"
 msgstr[1] "il y a %(num)d jours"
 
-#: app.py:122 app.py:143
+#: app.py:147 app.py:168
 #, python-format
 msgid "%(num)d month ago"
 msgid_plural "%(num)d months ago"
 msgstr[0] "il y a %(num)d mois"
 msgstr[1] "il y a %(num)d mois"
 
-#: app.py:141
+#: app.py:166
 msgid "this month"
 msgstr "ce mois-ci"
 
-#: app.py:144
+#: app.py:169
 #, python-format
 msgid "%(num)d year ago"
 msgid_plural "%(num)d years ago"
 msgstr[0] "il y a %(num)d an"
 msgstr[1] "il y a %(num)d ans"
 
-#: app.py:265
+#: app.py:290
 msgid "Enter a valid vendor domain, for example acmecorp.com"
 msgstr "Saisissez un domaine de fournisseur valide, par exemple acmecorp.com"
 
-#: app.py:270
+#: app.py:295
 msgid "That alert email does not look valid"
 msgstr "Cette adresse e-mail d'alerte ne semble pas valide"
+
+#: app.py:743
+msgid "Save the SMTP server, the sender and the default recipient first."
+msgstr ""
+"Enregistrez d'abord le serveur SMTP, l'expéditeur et le destinataire par "
+"défaut."
+
+#: app.py:745
+msgid "GeoThreatLens test email"
+msgstr "E-mail de test GeoThreatLens"
+
+#: app.py:746
+msgid ""
+"Email alerts from GeoThreatLens are working. You will receive an email "
+"when a vendor's risk rises by more than 10 points, a new critical finding"
+" appears, an approval condition is overdue or a renewal is due."
+msgstr ""
+"Les alertes e-mail de GeoThreatLens fonctionnent. Vous recevrez un e-mail"
+" lorsque le risque d'un fournisseur augmente de plus de 10 points, qu'un "
+"nouveau constat critique apparaît, qu'une condition d'approbation est en "
+"retard ou qu'un renouvellement arrive à échéance."
+
+#: app.py:749
+#, python-format
+msgid "Test email sent to %(to)s."
+msgstr "E-mail de test envoyé à %(to)s."
 
 #: approvals.py:44
 msgid "Test or fake data"
@@ -1633,6 +1659,74 @@ msgstr "Plus de 5 ans : historique uniquement"
 msgid "Date unknown"
 msgstr "Date inconnue"
 
+#: monitor.py:53
+msgid "Risk score rose"
+msgstr "Hausse du score de risque"
+
+#: monitor.py:54
+msgid "New critical finding"
+msgstr "Nouveau constat critique"
+
+#: monitor.py:55
+msgid "Approval condition overdue"
+msgstr "Condition d'approbation en retard"
+
+#: monitor.py:56
+msgid "Renewal due soon"
+msgstr "Renouvellement bientôt dû"
+
+#: monitor.py:57
+msgid "Renewal date reached"
+msgstr "Date de renouvellement atteinte"
+
+#: monitor.py:234
+#, python-format
+msgid "Business risk rose %(n)s points, from %(old)s to %(new)s."
+msgstr "Le risque métier a augmenté de %(n)s points, de %(old)s à %(new)s."
+
+#: monitor.py:252
+#, python-format
+msgid "Condition \"%(text)s\" was due on %(date)s and is not met."
+msgstr "La condition « %(text)s » était due le %(date)s et n'est pas remplie."
+
+#: monitor.py:262
+#, python-format
+msgid "The renewal date (%(date)s) is reached. Review the vendor before renewing."
+msgstr ""
+"La date de renouvellement (%(date)s) est atteinte. Réexaminez le "
+"fournisseur avant de renouveler."
+
+#: monitor.py:266
+#, python-format
+msgid "Renewal is due on %(date)s, in %(n)s days."
+msgstr "Le renouvellement est prévu le %(date)s, dans %(n)s jours."
+
+#: monitor.py:302
+#, python-format
+msgid "GeoThreatLens alert: %(domain)s"
+msgstr "Alerte GeoThreatLens : %(domain)s"
+
+#: monitor.py:303
+#, python-format
+msgid "GeoThreatLens found changes that need your attention for %(domain)s:"
+msgstr ""
+"GeoThreatLens a détecté des changements qui demandent votre attention "
+"pour %(domain)s :"
+
+#: monitor.py:304
+#, python-format
+msgid "Open the vendor in GeoThreatLens to see the evidence: %(link)s"
+msgstr "Ouvrez le fournisseur dans GeoThreatLens pour voir les preuves : %(link)s"
+
+#: monitor.py:305
+msgid ""
+"This email was sent by GeoThreatLens running on your own computer. Change"
+" or turn off alerts on its Settings page."
+msgstr ""
+"Cet e-mail a été envoyé par GeoThreatLens, qui fonctionne sur votre "
+"propre ordinateur. Modifiez ou désactivez les alertes sur sa page "
+"Paramètres."
+
 #: proof.py:27 templates/_proof.html:2 templates/_proof.html:43
 msgid "Confirmed"
 msgstr "Confirmé"
@@ -2108,8 +2202,9 @@ msgstr "Échéance"
 
 #: templates/approval_audit.html:91 templates/approval_audit.html:130
 #: templates/report_print.html:141 templates/report_print.html:247
-#: templates/report_print.html:295 templates/vendor_overview.html:246
-#: templates/vendor_reports.html:82 templates/vendor_reports.html:237
+#: templates/report_print.html:295 templates/settings.html:135
+#: templates/vendor_overview.html:246 templates/vendor_reports.html:82
+#: templates/vendor_reports.html:237
 msgid "Status"
 msgstr "Statut"
 
@@ -2434,7 +2529,7 @@ msgstr "Secteur"
 msgid "Crown jewels"
 msgstr "Actifs critiques"
 
-#: templates/index.html:44 templates/vendor_monitoring.html:96
+#: templates/index.html:44 templates/vendor_monitoring.html:104
 msgid "Alert email"
 msgstr "E-mail d'alerte"
 
@@ -3246,8 +3341,8 @@ msgid "%(secs)s seconds elapsed"
 msgstr "%(secs)s secondes écoulées"
 
 #: templates/settings.html:8
-msgid "AI provider"
-msgstr "Fournisseur d'IA"
+msgid "AI, data sources and alerts"
+msgstr "IA, sources de données et alertes"
 
 #: templates/settings.html:9
 msgid ""
@@ -3391,21 +3486,204 @@ msgstr ""
 msgid "Get a free key"
 msgstr "Obtenir une clé gratuite"
 
-#: templates/settings.html:91
+#: templates/settings.html:91 templates/settings.html:130
 msgid "Save"
 msgstr "Enregistrer"
 
 #: templates/settings.html:98
+msgid "Weekly re-scans and email alerts"
+msgstr "Réanalyses hebdomadaires et alertes e-mail"
+
+#: templates/settings.html:99
+msgid "That email address does not look valid."
+msgstr "Cette adresse e-mail ne semble pas valide."
+
+#: templates/settings.html:99
+msgid "The port must be a number between 1 and 65535."
+msgstr "Le port doit être un nombre entre 1 et 65535."
+
+#: templates/settings.html:99
+msgid "Enter the server name only, for example smtp.office365.com."
+msgstr "Saisissez uniquement le nom du serveur, par exemple smtp.office365.com."
+
+#: templates/settings.html:99
+msgid "Please check the form."
+msgstr "Veuillez vérifier le formulaire."
+
+#: templates/settings.html:100
+msgid ""
+"Check started. Re-scans take a few minutes per vendor; results appear on "
+"each vendor's Monitoring tab."
+msgstr ""
+"Vérification lancée. Les réanalyses prennent quelques minutes par "
+"fournisseur ; les résultats apparaissent dans l'onglet Surveillance de "
+"chaque fournisseur."
+
+#: templates/settings.html:101
+msgid ""
+"While GeoThreatLens is open, it checks every hour. Any vendor scanned 7 "
+"or more days ago is scanned again. If this computer was off, the missed "
+"re-scans run a few minutes after the app starts."
+msgstr ""
+"Tant que GeoThreatLens est ouvert, il vérifie toutes les heures. Tout "
+"fournisseur analysé il y a 7 jours ou plus est analysé à nouveau. Si cet "
+"ordinateur était éteint, les réanalyses manquées s'exécutent quelques "
+"minutes après le démarrage de l'application."
+
+#: templates/settings.html:102
+msgid "Re-scan vendors automatically every 7 days"
+msgstr "Réanalyser automatiquement les fournisseurs tous les 7 jours"
+
+#: templates/settings.html:104 templates/vendor_monitoring.html:79
+msgid "Alerts"
+msgstr "Alertes"
+
+#: templates/settings.html:105
+msgid ""
+"An alert is raised when the business risk rises by more than 10 points, a"
+" new critical finding appears, an approval condition is overdue, or a "
+"renewal date is near (30 days) or reached. Alerts always appear on the "
+"vendor's Monitoring tab. Email is optional."
+msgstr ""
+"Une alerte est émise lorsque le risque métier augmente de plus de 10 "
+"points, qu'un nouveau constat critique apparaît, qu'une condition "
+"d'approbation est en retard, ou qu'une date de renouvellement approche "
+"(30 jours) ou est atteinte. Les alertes apparaissent toujours dans "
+"l'onglet Surveillance du fournisseur. L'e-mail est facultatif."
+
+#: templates/settings.html:107
+msgid "Email (optional)"
+msgstr "E-mail (facultatif)"
+
+#: templates/settings.html:108
+msgid ""
+"Use your own mail server, for example your company's or Gmail with an app"
+" password. The password is encrypted on this computer and never shown "
+"again. Emails contain the vendor, the score and the finding titles only, "
+"never credentials or evidence."
+msgstr ""
+"Utilisez votre propre serveur de messagerie, par exemple celui de votre "
+"entreprise ou Gmail avec un mot de passe d'application. Le mot de passe "
+"est chiffré sur cet ordinateur et n'est plus jamais affiché. Les e-mails "
+"contiennent uniquement le fournisseur, le score et les titres des "
+"constats, jamais d'identifiants ni de preuves."
+
+#: templates/settings.html:110
+msgid "SMTP server"
+msgstr "Serveur SMTP"
+
+#: templates/settings.html:111
+msgid "Port"
+msgstr "Port"
+
+#: templates/settings.html:112
+msgid "Security"
+msgstr "Sécurité"
+
+#: templates/settings.html:116
+msgid "None (local relay only)"
+msgstr "Aucune (relais local uniquement)"
+
+#: templates/settings.html:118
+msgid "User name"
+msgstr "Nom d'utilisateur"
+
+#: templates/settings.html:119
+msgid "Password"
+msgstr "Mot de passe"
+
+#: templates/settings.html:119
+msgid "Leave empty to keep the saved password"
+msgstr "Laisser vide pour conserver le mot de passe enregistré"
+
+#: templates/settings.html:120
+msgid "Sender address"
+msgstr "Adresse de l'expéditeur"
+
+#: templates/settings.html:121
+msgid "Send alerts to"
+msgstr "Envoyer les alertes à"
+
+#: templates/settings.html:122
+msgid "Used when the vendor has no alert email of its own."
+msgstr "Utilisée lorsque le fournisseur n'a pas sa propre adresse d'alerte."
+
+#: templates/settings.html:123
+msgid "Email language"
+msgstr "Langue des e-mails"
+
+#: templates/settings.html:126
+msgid "Remove the saved password"
+msgstr "Supprimer le mot de passe enregistré"
+
+#: templates/settings.html:127
+msgid ""
+"Saved password cannot be read (encryption key file missing). Please enter"
+" it again."
+msgstr ""
+"Le mot de passe enregistré est illisible (fichier de clé de chiffrement "
+"manquant). Veuillez le saisir à nouveau."
+
+#: templates/settings.html:131
+msgid "Send a test email"
+msgstr "Envoyer un e-mail de test"
+
+#: templates/settings.html:137
+msgid "Last check"
+msgstr "Dernière vérification"
+
+#: templates/settings.html:137
+msgid "Not yet"
+msgstr "Pas encore"
+
+#: templates/settings.html:138
+msgid "Email"
+msgstr "E-mail"
+
+#: templates/settings.html:138
+msgid "Ready"
+msgstr "Prêt"
+
+#: templates/settings.html:138
+msgid "Not set up (alerts shown in the app only)"
+msgstr "Non configuré (alertes affichées dans l'application uniquement)"
+
+#: templates/settings.html:143
+msgid ""
+"Run the check now instead of waiting for the next hour. \"Re-scan all "
+"vendors\" scans every vendor again, even recent ones."
+msgstr ""
+"Lancez la vérification maintenant au lieu d'attendre l'heure suivante. « "
+"Réanalyser tous les fournisseurs » analyse à nouveau chaque fournisseur, "
+"même les plus récents."
+
+#: templates/settings.html:145
+msgid "A check is running…"
+msgstr "Une vérification est en cours…"
+
+#: templates/settings.html:147
+msgid "Check now"
+msgstr "Vérifier maintenant"
+
+#: templates/settings.html:148
+msgid "Re-scan all vendors now"
+msgstr "Réanalyser tous les fournisseurs maintenant"
+
+#: templates/settings.html:159
+msgid "Sending…"
+msgstr "Envoi…"
+
+#: templates/settings.html:170
 msgid "How the AI is kept honest"
 msgstr "Comment l'IA reste fiable"
 
-#: templates/settings.html:100
+#: templates/settings.html:172
 msgid "Scores, dates, counts and CVEs are calculated by the app, not by the AI."
 msgstr ""
 "Les scores, dates, nombres et CVE sont calculés par l'application, pas "
 "par l'IA."
 
-#: templates/settings.html:101
+#: templates/settings.html:173
 msgid ""
 "The AI only receives the evidence from your scan, each fact numbered, and"
 " the built-in fixes."
@@ -3413,7 +3691,7 @@ msgstr ""
 "L'IA ne reçoit que les preuves de votre analyse, chaque fait numéroté, et"
 " les corrections intégrées."
 
-#: templates/settings.html:102
+#: templates/settings.html:174
 msgid ""
 "Every sentence must cite its evidence. A checker rejects anything that is"
 " not in the evidence."
@@ -3421,7 +3699,7 @@ msgstr ""
 "Chaque phrase doit citer sa preuve. Un vérificateur rejette tout ce qui "
 "ne figure pas dans les preuves."
 
-#: templates/settings.html:103
+#: templates/settings.html:175
 msgid ""
 "If the AI fails the check twice, the report uses the built-in text "
 "instead."
@@ -3429,25 +3707,25 @@ msgstr ""
 "Si l'IA échoue deux fois à la vérification, le rapport utilise le texte "
 "intégré."
 
-#: templates/settings.html:112
+#: templates/settings.html:184
 msgid "Testing…"
 msgstr "Test en cours…"
 
-#: templates/settings.html:112
+#: templates/settings.html:184
 msgid "Loading models…"
 msgstr "Chargement des modèles…"
 
-#: templates/settings.html:113
+#: templates/settings.html:185
 #, python-format
 msgid "Connected in %(ms)s ms. The model answered: %(text)s"
 msgstr "Connecté en %(ms)s ms. Le modèle a répondu : %(text)s"
 
-#: templates/settings.html:114
+#: templates/settings.html:186
 #, python-format
 msgid "%(n)s models found. Pick one in the Model field."
 msgstr "%(n)s modèles trouvés. Choisissez-en un dans le champ Modèle."
 
-#: templates/settings.html:115
+#: templates/settings.html:187
 msgid "No models found. For Ollama, download one first."
 msgstr "Aucun modèle trouvé. Pour Ollama, téléchargez-en un d'abord."
 
@@ -3733,66 +4011,84 @@ msgstr "Historique du score"
 
 #: templates/vendor_monitoring.html:74
 msgid ""
-"Weekly automatic re-scans. An alert fires when the score moves more than "
-"10 points."
+"Every vendor is re-scanned automatically every 7 days while GeoThreatLens"
+" is open. An alert is raised when the risk rises by more than 10 points."
 msgstr ""
-"Analyses automatiques hebdomadaires. Une alerte se déclenche quand le "
-"score varie de plus de 10 points."
+"Chaque fournisseur est réanalysé automatiquement tous les 7 jours tant "
+"que GeoThreatLens est ouvert. Une alerte est émise lorsque le risque "
+"augmente de plus de 10 points."
 
-#: templates/vendor_monitoring.html:79
-msgid "Alerts"
-msgstr "Alertes"
+#: templates/vendor_monitoring.html:84
+msgid "Emailed"
+msgstr "Envoyée par e-mail"
 
-#: templates/vendor_monitoring.html:83
+#: templates/vendor_monitoring.html:84
+#, python-format
+msgid "Email failed: %(e)s"
+msgstr "Échec de l'e-mail : %(e)s"
+
+#: templates/vendor_monitoring.html:87
+msgid "Score moves between scans"
+msgstr "Variations du score entre analyses"
+
+#: templates/vendor_monitoring.html:91
 #, python-format
 msgid "%(num)d point"
 msgid_plural "%(num)d points"
 msgstr[0] "%(num)d point"
 msgstr[1] "%(num)d points"
 
-#: templates/vendor_monitoring.html:85 templates/vendor_overview.html:13
+#: templates/vendor_monitoring.html:93 templates/vendor_overview.html:13
 msgid "See what changed"
 msgstr "Voir ce qui a changé"
 
-#: templates/vendor_monitoring.html:89
+#: templates/vendor_monitoring.html:97
 msgid "No alerts. The score has stayed within 10 points between scans."
 msgstr ""
 "Aucune alerte. Le score est resté dans une marge de 10 points entre les "
 "analyses."
 
-#: templates/vendor_monitoring.html:92
+#: templates/vendor_monitoring.html:100
 msgid "Schedule"
 msgstr "Planification"
 
-#: templates/vendor_monitoring.html:94
+#: templates/vendor_monitoring.html:102
 msgid "Re-scan"
 msgstr "Nouvelle analyse"
 
-#: templates/vendor_monitoring.html:94
-msgid "Every Monday"
-msgstr "Chaque lundi"
+#: templates/vendor_monitoring.html:102
+msgid "Off"
+msgstr "Désactivé"
 
-#: templates/vendor_monitoring.html:95
+#: templates/vendor_monitoring.html:102
+msgid "Every 7 days, while the app is open"
+msgstr "Tous les 7 jours, tant que l'application est ouverte"
+
+#: templates/vendor_monitoring.html:103
 msgid "Alert threshold"
 msgstr "Seuil d'alerte"
 
-#: templates/vendor_monitoring.html:95
+#: templates/vendor_monitoring.html:103
 msgid "points"
 msgstr "points"
 
-#: templates/vendor_monitoring.html:96
-msgid "On file"
-msgstr "Enregistré"
+#: templates/vendor_monitoring.html:104
+msgid "Vendor's own address"
+msgstr "Adresse propre du fournisseur"
 
-#: templates/vendor_monitoring.html:96
+#: templates/vendor_monitoring.html:104
+msgid "Default address (Settings)"
+msgstr "Adresse par défaut (Paramètres)"
+
+#: templates/vendor_monitoring.html:104
 msgid "Not set"
 msgstr "Non défini"
 
-#: templates/vendor_monitoring.html:97
+#: templates/vendor_monitoring.html:105
 msgid "Scans stored"
 msgstr "Analyses enregistrées"
 
-#: templates/vendor_monitoring.html:107 templates/vendors.html:35
+#: templates/vendor_monitoring.html:115 templates/vendors.html:35
 msgid "Risk score"
 msgstr "Score de risque"
 

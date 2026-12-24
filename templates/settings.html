@@ -5,7 +5,7 @@
 <section class="page-head">
   <div>
     <p class="eyebrow">{{ _('Settings') }}</p>
-    <h1 class="page-title">{{ _('AI provider') }}</h1>
+    <h1 class="page-title">{{ _('AI, data sources and alerts') }}</h1>
     <p class="lead small">{{ _('The AI writes reports from your scan evidence. It is optional: scores, findings and fixes work without it.') }}</p>
   </div>
 </section>
@@ -93,6 +93,78 @@
   </div>
   {% endfor %}
 </form>
+
+<form method="post" action="{{ url_for('settings_alerts') }}" class="panel settings-form alerts-form" id="alerts" autocomplete="off">
+  <h2 class="panel-title">{{ _('Weekly re-scans and email alerts') }}</h2>
+  {% if error %}<div class="form-error">{{ {'email': _('That email address does not look valid.'), 'port': _('The port must be a number between 1 and 65535.'), 'host': _('Enter the server name only, for example smtp.office365.com.')}.get(error, _('Please check the form.')) }}</div>{% endif %}
+  {% if started %}<div class="form-ok">{{ _('Check started. Re-scans take a few minutes per vendor; results appear on each vendor\'s Monitoring tab.') }}</div>{% endif %}
+  <p class="muted small">{{ _('While GeoThreatLens is open, it checks every hour. Any vendor scanned 7 or more days ago is scanned again. If this computer was off, the missed re-scans run a few minutes after the app starts.') }}</p>
+  <label class="inline-check"><input type="checkbox" name="weekly" value="1" {{ 'checked' if alerts_cfg.weekly }}> {{ _('Re-scan vendors automatically every 7 days') }}</label>
+
+  <h3 class="sub">{{ _('Alerts') }}</h3>
+  <p class="muted small">{{ _('An alert is raised when the business risk rises by more than 10 points, a new critical finding appears, an approval condition is overdue, or a renewal date is near (30 days) or reached. Alerts always appear on the vendor\'s Monitoring tab. Email is optional.') }}</p>
+
+  <h3 class="sub">{{ _('Email (optional)') }}</h3>
+  <p class="muted small">{{ _('Use your own mail server, for example your company\'s or Gmail with an app password. The password is encrypted on this computer and never shown again. Emails contain the vendor, the score and the finding titles only, never credentials or evidence.') }}</p>
+  <div class="mail-grid">
+    <label>{{ _('SMTP server') }}<input type="text" name="mail_host" value="{{ alerts_cfg.host }}" placeholder="smtp.office365.com" spellcheck="false"></label>
+    <label>{{ _('Port') }}<input type="text" name="mail_port" value="{{ alerts_cfg.port }}" inputmode="numeric"></label>
+    <label>{{ _('Security') }}
+      <select name="mail_security">
+        <option value="starttls" {{ 'selected' if alerts_cfg.security == 'starttls' }}>STARTTLS (587)</option>
+        <option value="ssl" {{ 'selected' if alerts_cfg.security == 'ssl' }}>SSL/TLS (465)</option>
+        <option value="none" {{ 'selected' if alerts_cfg.security == 'none' }}>{{ _('None (local relay only)') }}</option>
+      </select></label>
+    <label>{{ _('User name') }}<input type="text" name="mail_user" value="{{ alerts_cfg.user }}" spellcheck="false"></label>
+    <label>{{ _('Password') }}<input type="password" name="mail_password" value="" placeholder="{{ _('Leave empty to keep the saved password') if alerts_cfg.password_set else '' }}" autocomplete="new-password"></label>
+    <label>{{ _('Sender address') }}<input type="email" name="mail_from" value="{{ alerts_cfg.sender }}" placeholder="alerts@company.com"></label>
+    <label>{{ _('Send alerts to') }}<input type="email" name="mail_to" value="{{ alerts_cfg.to }}" placeholder="risk-team@company.com">
+      <span class="small muted">{{ _('Used when the vendor has no alert email of its own.') }}</span></label>
+    <label>{{ _('Email language') }}
+      <select name="mail_lang"><option value="en" {{ 'selected' if alerts_cfg.lang == 'en' }}>English</option><option value="fr" {{ 'selected' if alerts_cfg.lang == 'fr' }}>Français</option></select></label>
+  </div>
+  {% if alerts_cfg.password_set %}<label class="inline-check small"><input type="checkbox" name="mail_password_clear" value="1"> {{ _('Remove the saved password') }}</label>{% endif %}
+  {% if alerts_cfg.password_unreadable %}<p class="pc-key warn">{{ _('Saved password cannot be read (encryption key file missing). Please enter it again.') }}</p>{% endif %}
+
+  <div class="settings-actions">
+    <button type="submit" class="btn">{{ _('Save') }}</button>
+    <button type="button" class="btn ghost" id="mail-test" {{ 'disabled' if not alerts_cfg.email_ready }}>{{ _('Send a test email') }}</button>
+    <span class="test-result" id="mail-result" aria-live="polite"></span>
+  </div>
+
+  <h3 class="sub">{{ _('Status') }}</h3>
+  <ul class="kv">
+    <li><span>{{ _('Last check') }}</span><b>{{ alerts_cfg.last_check[:16] | replace('T', ' ') if alerts_cfg.last_check else _('Not yet') }}{% if alerts_cfg.last_check %} UTC{% endif %}</b></li>
+    <li><span>{{ _('Email') }}</span><b>{{ _('Ready') if alerts_cfg.email_ready else _('Not set up (alerts shown in the app only)') }}</b></li>
+  </ul>
+</form>
+
+<form method="post" action="{{ url_for('settings_monitor_run') }}" class="panel run-now">
+  <p class="muted small">{{ _('Run the check now instead of waiting for the next hour. "Re-scan all vendors" scans every vendor again, even recent ones.') }}</p>
+  <div class="settings-actions">
+    {% if monitor_running %}<span class="muted">{{ _('A check is running…') }}</span>
+    {% else %}
+    <button type="submit" class="btn ghost">{{ _('Check now') }}</button>
+    <button type="submit" class="btn ghost" name="all" value="1">{{ _('Re-scan all vendors now') }}</button>
+    {% endif %}
+  </div>
+</form>
+
+<script nonce="{{ csp_nonce }}">
+(function () {
+  const b = document.getElementById('mail-test');
+  const out = document.getElementById('mail-result');
+  if (!b) return;
+  b.addEventListener('click', async function () {
+    b.disabled = true; out.className = 'test-result'; out.textContent = {{ _('Sending…') | tojson }};
+    try {
+      const r = await (await fetch({{ url_for('settings_alerts_test') | tojson }}, { method: 'POST' })).json();
+      out.textContent = r.message; out.className = 'test-result ' + (r.ok ? 'ok' : 'bad');
+    } catch (e) { out.textContent = String(e); out.className = 'test-result bad'; }
+    b.disabled = false;
+  });
+})();
+</script>
 
 <section class="panel">
   <h2 class="panel-title">{{ _('How the AI is kept honest') }}</h2>
