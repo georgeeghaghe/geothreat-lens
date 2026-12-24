@@ -303,7 +303,7 @@ class RoutesTest(unittest.TestCase):
     def setUp(self):
         fd, self.db = tempfile.mkstemp(suffix=".db")
         os.close(fd)
-        self.key = tempfile.TemporaryDirectory()
+        self.key = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.env = patch.dict(os.environ, {"GEOTHREAT_KEY_FILE": os.path.join(self.key.name, "k"), "ABUSEIPDB_API_KEY": ""})
         self.env.start()
         import security

@@ -14,7 +14,7 @@ from collectors import certs
 
 class TempKeyFile(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.env = mock.patch.dict(os.environ, {"GEOTHREAT_KEY_FILE": os.path.join(self.tmp.name, "k", "secret.key")})
         self.env.start()
         security.reset_cipher()
@@ -95,7 +95,7 @@ class AppProtectionTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from app import create_app
-        cls.tmp = tempfile.TemporaryDirectory()
+        cls.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         with mock.patch.dict(os.environ, {"DATABASE_PATH": os.path.join(cls.tmp.name, "t.db")}):
             from config import Config
             with mock.patch.object(Config, "DATABASE_PATH", os.path.join(cls.tmp.name, "t.db")), \
@@ -105,6 +105,8 @@ class AppProtectionTest(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        import gc
+        gc.collect()  # close leftover SQLite handles; Windows locks open files
         cls.tmp.cleanup()
 
     def test_headers_and_nonce(self):
