@@ -78,9 +78,8 @@
   </style>
 </head>
 <body>
-{% include "_watermark.html" %}
 <div class="toolbar">
-  <span>{{ _('Tip: in the print window, tick "Background graphics" to keep the watermark.') }}</span>
+  <span>{{ _('Tip: in the print window, tick "Background graphics" to keep the coloured labels.') }}</span>
   <a href="{{ url_for('report_print', vid=v.id, audience='executive') }}" {{ 'style=font-weight:700' if audience == 'executive' }}>{{ _('Executive') }}</a>
   <a href="{{ url_for('report_print', vid=v.id, audience='technical') }}" {{ 'style=font-weight:700' if audience == 'technical' }}>{{ _('Technical') }}</a>
   <a href="{{ url_for('report_print', vid=v.id, audience='procurement') }}" {{ 'style=font-weight:700' if audience == 'procurement' }}>{{ _('Procurement') }}</a>

@@ -1,0 +1,40 @@
+name: Feedback
+description: Tell us what worked, what was unclear and what is missing for your use case
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying GeoThreatLens. This page is **public**: do not include vendor names, scan results or anything confidential.
+        For private feedback, use the feedback form in `docs/` and send it by email.
+  - type: dropdown
+    id: role
+    attributes:
+      label: Your role
+      options: [Security / IT, Procurement / vendor management, Risk / compliance / audit, Executive, Student / researcher, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: rating
+    attributes:
+      label: Overall, how useful is it for assessing a vendor? (1 = not useful, 5 = very useful)
+      options: ["1", "2", "3", "4", "5"]
+    validations:
+      required: true
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked well?
+  - type: textarea
+    id: unclear
+    attributes:
+      label: What was unclear or wrong? (a finding you think is incorrect is very useful to know)
+  - type: textarea
+    id: missing
+    attributes:
+      label: What is missing for your use case? (regulations, sources, report sections...)
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and version used (for example Windows 11, GeoThreatLens v1.0.0)

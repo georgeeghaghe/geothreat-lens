@@ -151,8 +151,9 @@ class VerifyRouteTests(unittest.TestCase):
         get = lambda a: self.c.get(f"/vendors/{self.vid}/report/{a}/print").get_data(as_text=True)
         exe, tech, proc = get("executive"), get("technical"), get("procurement")
         for page in (exe, tech, proc):
-            for text in ("gtl-watermark", "Created by", "George Eghaghe", "issues need action"):
+            for text in ("Created by", "George Eghaghe", "issues need action"):
                 self.assertIn(text, page)
+            self.assertNotIn("gtl-watermark", page)          # professional documents: no background logo
         self.assertIn("Executive Summary Report", exe)
         self.assertIn("Technical Report", tech)
         self.assertIn("Procurement Report", proc)

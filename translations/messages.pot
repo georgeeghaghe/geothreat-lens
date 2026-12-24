@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 16:58+0100\n"
+"POT-Creation-Date: 2026-12-23 23:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1242,18 +1242,18 @@ msgstr ""
 msgid "No result"
 msgstr ""
 
-#: i18n.py:48 templates/report_print.html:171 templates/report_print.html:212
-#: templates/report_print.html:317 templates/vendor_reports.html:116
+#: i18n.py:48 templates/report_print.html:170 templates/report_print.html:211
+#: templates/report_print.html:316 templates/vendor_reports.html:116
 msgid "Critical"
 msgstr ""
 
-#: i18n.py:48 templates/report_print.html:171 templates/report_print.html:212
-#: templates/report_print.html:317 templates/vendor_reports.html:116
+#: i18n.py:48 templates/report_print.html:170 templates/report_print.html:211
+#: templates/report_print.html:316 templates/vendor_reports.html:116
 msgid "High"
 msgstr ""
 
-#: i18n.py:48 templates/report_print.html:171 templates/report_print.html:212
-#: templates/report_print.html:317 templates/vendor_reports.html:116
+#: i18n.py:48 templates/report_print.html:170 templates/report_print.html:211
+#: templates/report_print.html:316 templates/vendor_reports.html:116
 msgid "Medium"
 msgstr ""
 
@@ -1367,8 +1367,8 @@ msgstr ""
 msgid "Expired certificate on live subdomain %(host)s"
 msgstr ""
 
-#: ai/reports.py:98 templates/report_print.html:179
-#: templates/report_print.html:228 templates/vendor_reports.html:143
+#: ai/reports.py:98 templates/report_print.html:178
+#: templates/report_print.html:227 templates/vendor_reports.html:143
 msgid "No medium or high severity findings in this scan."
 msgstr ""
 
@@ -1407,7 +1407,7 @@ msgid ""
 "a breach?"
 msgstr ""
 
-#: templates/404.html:2 templates/report_print.html:262
+#: templates/404.html:2 templates/report_print.html:261
 #: templates/vendor_reports.html:210
 msgid "Not found"
 msgstr ""
@@ -1448,27 +1448,27 @@ msgid_plural "%(num)d findings"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/_fix_cards.html:20 templates/report_print.html:181
+#: templates/_fix_cards.html:20 templates/report_print.html:180
 #: templates/vendor_reports.html:105
 msgid "What could happen"
 msgstr ""
 
-#: templates/_fix_cards.html:23 templates/report_print.html:225
+#: templates/_fix_cards.html:23 templates/report_print.html:224
 #: templates/vendor_reports.html:138
 msgid "Effort"
 msgstr ""
 
-#: templates/_fix_cards.html:24 templates/report_print.html:225
-#: templates/report_print.html:315 templates/vendor_reports.html:137
+#: templates/_fix_cards.html:24 templates/report_print.html:224
+#: templates/report_print.html:314 templates/vendor_reports.html:137
 msgid "Who"
 msgstr ""
 
-#: templates/_fix_cards.html:25 templates/report_print.html:225
+#: templates/_fix_cards.html:25 templates/report_print.html:224
 #: templates/vendor_reports.html:139
 msgid "Verify"
 msgstr ""
 
-#: templates/_fix_cards.html:27 templates/report_print.html:219
+#: templates/_fix_cards.html:27 templates/report_print.html:218
 #: templates/vendor_reports.html:129
 #, python-format
 msgid "and %(n)s more"
@@ -1503,13 +1503,13 @@ msgstr ""
 msgid "Disputed"
 msgstr ""
 
-#: templates/_proof.html:17 templates/report_print.html:218
+#: templates/_proof.html:17 templates/report_print.html:217
 #: templates/vendor_reports.html:128
 msgid "Verify it yourself"
 msgstr ""
 
 #: templates/_proof.html:19 templates/_proof.html:33
-#: templates/report_print.html:250 templates/vendor_reports.html:178
+#: templates/report_print.html:249 templates/vendor_reports.html:178
 msgid "Source"
 msgstr ""
 
@@ -1545,8 +1545,8 @@ msgid ""
 "re-checked; %(s)s from third-party sources (refreshed by a full re-scan)."
 msgstr ""
 
-#: templates/_proof.html:43 templates/approval_audit.html:98
-#: templates/report_print.html:142 templates/vendor_approval.html:81
+#: templates/_proof.html:43 templates/approval_audit.html:97
+#: templates/report_print.html:141 templates/vendor_approval.html:81
 msgid "Open"
 msgstr ""
 
@@ -1583,7 +1583,7 @@ msgstr ""
 msgid "%(n)s since last scan"
 msgstr ""
 
-#: templates/_vendor_header.html:16 templates/approval_audit.html:65
+#: templates/_vendor_header.html:16 templates/approval_audit.html:64
 #, python-format
 msgid "Last scan %(date)s"
 msgstr ""
@@ -1600,29 +1600,29 @@ msgid "PDF report"
 msgstr ""
 
 #: templates/_vendor_header.html:22 templates/report_print.html:8
-#: templates/report_print.html:91
+#: templates/report_print.html:90
 msgid "Executive Summary Report"
 msgstr ""
 
-#: templates/_vendor_header.html:22 templates/report_print.html:92
+#: templates/_vendor_header.html:22 templates/report_print.html:91
 msgid "For managers and the board"
 msgstr ""
 
 #: templates/_vendor_header.html:23 templates/report_print.html:8
-#: templates/report_print.html:91
+#: templates/report_print.html:90
 msgid "Technical Report"
 msgstr ""
 
-#: templates/_vendor_header.html:23 templates/report_print.html:92
+#: templates/_vendor_header.html:23 templates/report_print.html:91
 msgid "For security teams and the vendor's IT"
 msgstr ""
 
 #: templates/_vendor_header.html:24 templates/report_print.html:8
-#: templates/report_print.html:91
+#: templates/report_print.html:90
 msgid "Procurement Report"
 msgstr ""
 
-#: templates/_vendor_header.html:24 templates/report_print.html:92
+#: templates/_vendor_header.html:24 templates/report_print.html:91
 msgid "For buyers, legal and vendor managers"
 msgstr ""
 
@@ -1654,60 +1654,60 @@ msgstr ""
 msgid "Audit record"
 msgstr ""
 
-#: templates/approval_audit.html:51
+#: templates/approval_audit.html:50
 msgid "Back to approval"
 msgstr ""
 
-#: templates/approval_audit.html:52 templates/report_print.html:87
+#: templates/approval_audit.html:51 templates/report_print.html:86
 msgid "Print or save as PDF"
 msgstr ""
 
-#: templates/approval_audit.html:58
+#: templates/approval_audit.html:57
 msgid "Vendor approval audit record"
 msgstr ""
 
-#: templates/approval_audit.html:64
+#: templates/approval_audit.html:63
 #, python-format
 msgid "Generated %(date)s"
 msgstr ""
 
-#: templates/approval_audit.html:65
+#: templates/approval_audit.html:64
 #, python-format
 msgid "Risk score now: %(n)s / 100"
 msgstr ""
 
-#: templates/approval_audit.html:68
+#: templates/approval_audit.html:67
 msgid "Sample data: this record uses fictional vendors."
 msgstr ""
 
-#: templates/approval_audit.html:71
+#: templates/approval_audit.html:70
 msgid "Why this vendor needs review"
 msgstr ""
 
-#: templates/approval_audit.html:76 templates/report_print.html:134
+#: templates/approval_audit.html:75 templates/report_print.html:133
 #: templates/vendor_approval.html:52
 msgid "Current decision"
 msgstr ""
 
-#: templates/approval_audit.html:79 templates/approval_audit.html:141
-#: templates/report_print.html:187 templates/vendor_approval.html:54
+#: templates/approval_audit.html:78 templates/approval_audit.html:140
+#: templates/report_print.html:186 templates/vendor_approval.html:54
 #: templates/vendor_approval.html:179 templates/vendors.html:35
 msgid "Decision"
 msgstr ""
 
-#: templates/approval_audit.html:80 templates/approval_audit.html:141
-#: templates/report_print.html:136 templates/vendor_approval.html:126
+#: templates/approval_audit.html:79 templates/approval_audit.html:140
+#: templates/report_print.html:135 templates/vendor_approval.html:126
 #: templates/vendor_approval.html:179
 msgid "Decided by"
 msgstr ""
 
-#: templates/approval_audit.html:81 templates/approval_audit.html:141
-#: templates/report_print.html:135 templates/vendor_approval.html:55
+#: templates/approval_audit.html:80 templates/approval_audit.html:140
+#: templates/report_print.html:134 templates/vendor_approval.html:55
 #: templates/vendor_approval.html:179
 msgid "Approved use"
 msgstr ""
 
-#: templates/approval_audit.html:81 templates/approval_audit.html:86
+#: templates/approval_audit.html:80 templates/approval_audit.html:85
 #: templates/vendor_approval.html:55
 #, python-format
 msgid "%(num)d user"
@@ -1715,204 +1715,204 @@ msgid_plural "%(num)d users"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/approval_audit.html:82 templates/vendor_approval.html:20
+#: templates/approval_audit.html:81 templates/vendor_approval.html:20
 #: templates/vendor_approval.html:56
 msgid "Purpose"
 msgstr ""
 
-#: templates/approval_audit.html:83 templates/approval_audit.html:141
-#: templates/report_print.html:137 templates/vendor_approval.html:57
+#: templates/approval_audit.html:82 templates/approval_audit.html:140
+#: templates/report_print.html:136 templates/vendor_approval.html:57
 #: templates/vendor_approval.html:124 templates/vendor_approval.html:179
 msgid "Reason"
 msgstr ""
 
-#: templates/approval_audit.html:84 templates/vendor_approval.html:58
+#: templates/approval_audit.html:83 templates/vendor_approval.html:58
 msgid "Score at decision"
 msgstr ""
 
-#: templates/approval_audit.html:84 templates/vendor_approval.html:58
+#: templates/approval_audit.html:83 templates/vendor_approval.html:58
 #, python-format
 msgid "now %(n)s"
 msgstr ""
 
-#: templates/approval_audit.html:85 templates/vendor_approval.html:59
+#: templates/approval_audit.html:84 templates/vendor_approval.html:59
 msgid "Renewal"
 msgstr ""
 
-#: templates/approval_audit.html:86 templates/vendor_approval.html:64
+#: templates/approval_audit.html:85 templates/vendor_approval.html:64
 msgid "Current use"
 msgstr ""
 
-#: templates/approval_audit.html:89 templates/vendor_approval.html:74
+#: templates/approval_audit.html:88 templates/vendor_approval.html:74
 msgid "Conditions"
 msgstr ""
 
-#: templates/approval_audit.html:92 templates/report_print.html:140
+#: templates/approval_audit.html:91 templates/report_print.html:139
 msgid "Condition"
 msgstr ""
 
-#: templates/approval_audit.html:92 templates/report_print.html:140
+#: templates/approval_audit.html:91 templates/report_print.html:139
 msgid "Due"
 msgstr ""
 
-#: templates/approval_audit.html:92 templates/approval_audit.html:131
-#: templates/report_print.html:140 templates/report_print.html:237
-#: templates/report_print.html:285 templates/vendor_overview.html:246
+#: templates/approval_audit.html:91 templates/approval_audit.html:130
+#: templates/report_print.html:139 templates/report_print.html:236
+#: templates/report_print.html:284 templates/vendor_overview.html:246
 #: templates/vendor_reports.html:81 templates/vendor_reports.html:234
 msgid "Status"
 msgstr ""
 
-#: templates/approval_audit.html:92
+#: templates/approval_audit.html:91
 msgid "Proof"
 msgstr ""
 
-#: templates/approval_audit.html:96 templates/vendor_approval.html:85
+#: templates/approval_audit.html:95 templates/vendor_approval.html:85
 msgid "Linked finding"
 msgstr ""
 
-#: templates/approval_audit.html:98 templates/report_print.html:142
+#: templates/approval_audit.html:97 templates/report_print.html:141
 #: templates/vendor_approval.html:81
 msgid "Met"
 msgstr ""
 
-#: templates/approval_audit.html:98 templates/report_print.html:142
+#: templates/approval_audit.html:97 templates/report_print.html:141
 #: templates/vendor_approval.html:81
 msgid "Waived"
 msgstr ""
 
-#: templates/approval_audit.html:98 templates/report_print.html:142
+#: templates/approval_audit.html:97 templates/report_print.html:141
 #: templates/vendor_approval.html:81
 msgid "Overdue"
 msgstr ""
 
-#: templates/approval_audit.html:99 templates/vendor_approval.html:87
+#: templates/approval_audit.html:98 templates/vendor_approval.html:87
 #, python-format
 msgid "Met automatically: no longer observed in the scan of %(date)s"
 msgstr ""
 
-#: templates/approval_audit.html:104 templates/vendor_approval.html:104
+#: templates/approval_audit.html:103 templates/vendor_approval.html:104
 msgid "No conditions on this decision."
 msgstr ""
 
-#: templates/approval_audit.html:106
+#: templates/approval_audit.html:105
 msgid "No decision has been recorded for this vendor."
 msgstr ""
 
-#: templates/approval_audit.html:110
+#: templates/approval_audit.html:109
 msgid "Findings at decision time compared with now"
 msgstr ""
 
-#: templates/approval_audit.html:112
+#: templates/approval_audit.html:111
 #, python-format
 msgid "Fixed (%(n)s)"
 msgstr ""
 
-#: templates/approval_audit.html:113
+#: templates/approval_audit.html:112
 #, python-format
 msgid "Still open (%(n)s)"
 msgstr ""
 
-#: templates/approval_audit.html:113 templates/approval_audit.html:114
+#: templates/approval_audit.html:112 templates/approval_audit.html:113
 msgid "Fix"
 msgstr ""
 
-#: templates/approval_audit.html:114
+#: templates/approval_audit.html:113
 #, python-format
 msgid "New since decision (%(n)s)"
 msgstr ""
 
-#: templates/approval_audit.html:116 templates/vendor_monitoring.html:62
+#: templates/approval_audit.html:115 templates/vendor_monitoring.html:62
 #, python-format
 msgid ""
 "Not compared because the source did not answer in one of the two scans: "
 "%(list)s. Their findings are not reported as fixed."
 msgstr ""
 
-#: templates/approval_audit.html:117
+#: templates/approval_audit.html:116
 msgid ""
 "Medium and high severity findings from public sources. Controls that "
 "cannot be seen from outside, such as MFA, are proven by the notes and "
 "conditions above."
 msgstr ""
 
-#: templates/approval_audit.html:120 templates/vendor_approval.html:152
+#: templates/approval_audit.html:119 templates/vendor_approval.html:152
 msgid "Vendor replies and notes"
 msgstr ""
 
-#: templates/approval_audit.html:123 templates/approval_audit.html:141
-#: templates/approval_audit.html:153 templates/vendor_approval.html:179
+#: templates/approval_audit.html:122 templates/approval_audit.html:140
+#: templates/approval_audit.html:152 templates/vendor_approval.html:179
 msgid "Date"
 msgstr ""
 
-#: templates/approval_audit.html:123 templates/vendor_approval.html:157
+#: templates/approval_audit.html:122 templates/vendor_approval.html:157
 msgid "Note"
 msgstr ""
 
-#: templates/approval_audit.html:123 templates/approval_audit.html:131
-#: templates/report_print.html:285 templates/vendor_approval.html:158
+#: templates/approval_audit.html:122 templates/approval_audit.html:130
+#: templates/report_print.html:284 templates/vendor_approval.html:158
 #: templates/vendor_reports.html:225 templates/vendor_reports.html:234
 msgid "Finding"
 msgstr ""
 
-#: templates/approval_audit.html:123
+#: templates/approval_audit.html:122
 msgid "By"
 msgstr ""
 
-#: templates/approval_audit.html:124 templates/vendor_approval.html:159
+#: templates/approval_audit.html:123 templates/vendor_approval.html:159
 msgid "General"
 msgstr ""
 
-#: templates/approval_audit.html:124 templates/vendor_approval.html:168
+#: templates/approval_audit.html:123 templates/vendor_approval.html:168
 #: templates/vendor_overview.html:92
 msgid "Unknown"
 msgstr ""
 
-#: templates/approval_audit.html:126 templates/vendor_approval.html:171
+#: templates/approval_audit.html:125 templates/vendor_approval.html:171
 msgid "No notes yet."
 msgstr ""
 
-#: templates/approval_audit.html:128 templates/report_print.html:284
+#: templates/approval_audit.html:127 templates/report_print.html:283
 #: templates/vendor_reports.html:219
 msgid "Vendor disputes"
 msgstr ""
 
-#: templates/approval_audit.html:131 templates/report_print.html:285
+#: templates/approval_audit.html:130 templates/report_print.html:284
 #: templates/vendor_reports.html:227 templates/vendor_reports.html:234
 msgid "Vendor's reason"
 msgstr ""
 
-#: templates/approval_audit.html:131 templates/report_print.html:285
+#: templates/approval_audit.html:130 templates/report_print.html:284
 #: templates/vendor_reports.html:234
 msgid "Raised"
 msgstr ""
 
-#: templates/approval_audit.html:136
+#: templates/approval_audit.html:135
 msgid "No disputes recorded."
 msgstr ""
 
-#: templates/approval_audit.html:138 templates/vendor_approval.html:177
+#: templates/approval_audit.html:137 templates/vendor_approval.html:177
 msgid "Decision history"
 msgstr ""
 
-#: templates/approval_audit.html:141 templates/index.html:109
+#: templates/approval_audit.html:140 templates/index.html:109
 #: templates/vendor_approval.html:179
 msgid "Score"
 msgstr ""
 
-#: templates/approval_audit.html:149
+#: templates/approval_audit.html:148
 msgid "No decisions yet."
 msgstr ""
 
-#: templates/approval_audit.html:152
+#: templates/approval_audit.html:151
 msgid "Reviewed by (name and signature)"
 msgstr ""
 
-#: templates/approval_audit.html:156 templates/base.html:102
-#: templates/report_print.html:347
+#: templates/approval_audit.html:155 templates/base.html:103
+#: templates/report_print.html:346
 msgid "Created by"
 msgstr ""
 
-#: templates/approval_audit.html:156
+#: templates/approval_audit.html:155
 msgid ""
 "Generated by GeoThreatLens∞ from public OSINT sources and the decisions "
 "recorded in this instance. Names are entered by users; this local tool "
@@ -1982,30 +1982,34 @@ msgid "Architecture"
 msgstr ""
 
 #: templates/base.html:90
+msgid "Give feedback"
+msgstr ""
+
+#: templates/base.html:91
 msgid "Report an issue"
 msgstr ""
 
-#: templates/base.html:94
+#: templates/base.html:95
 msgid "Project"
 msgstr ""
 
-#: templates/base.html:95
+#: templates/base.html:96
 msgid "MIT Licence"
 msgstr ""
 
-#: templates/base.html:96
+#: templates/base.html:97
 msgid "No login. No tracking."
 msgstr ""
 
-#: templates/base.html:97
+#: templates/base.html:98
 msgid "Public OSINT sources only."
 msgstr ""
 
-#: templates/base.html:102
+#: templates/base.html:103
 msgid "Open source under the MIT Licence."
 msgstr ""
 
-#: templates/base.html:103
+#: templates/base.html:104
 msgid "Local instance"
 msgstr ""
 
@@ -2172,128 +2176,128 @@ msgid ""
 " once history builds up."
 msgstr ""
 
-#: templates/report_print.html:83
+#: templates/report_print.html:82
 msgid ""
 "Tip: in the print window, tick \"Background graphics\" to keep the "
-"watermark."
+"coloured labels."
 msgstr ""
 
-#: templates/report_print.html:84 templates/vendor_reports.html:51
+#: templates/report_print.html:83 templates/vendor_reports.html:51
 msgid "Executive"
 msgstr ""
 
-#: templates/report_print.html:85 templates/vendor_reports.html:52
+#: templates/report_print.html:84 templates/vendor_reports.html:52
 #: templates/vendor_reports.html:104
 msgid "Technical"
 msgstr ""
 
-#: templates/report_print.html:86 templates/vendor_reports.html:53
+#: templates/report_print.html:85 templates/vendor_reports.html:53
 #: templates/vendor_reports.html:107
 msgid "Procurement"
 msgstr ""
 
-#: templates/report_print.html:94
+#: templates/report_print.html:93
 msgid "Vendor risk assessment"
 msgstr ""
 
-#: templates/report_print.html:100 templates/vendors.html:35
+#: templates/report_print.html:99 templates/vendors.html:35
 msgid "Vendor"
 msgstr ""
 
-#: templates/report_print.html:103
+#: templates/report_print.html:102
 #, python-format
 msgid "Scan of %(date)s · report generated %(gen)s"
 msgstr ""
 
-#: templates/report_print.html:106 templates/report_print.html:156
+#: templates/report_print.html:105 templates/report_print.html:155
 #: templates/vendor_overview.html:184 templates/vendor_reports.html:156
 msgid "Business risk"
 msgstr ""
 
-#: templates/report_print.html:111
+#: templates/report_print.html:110
 msgid "Sample data: this report uses fictional vendors."
 msgstr ""
 
-#: templates/report_print.html:114 templates/vendor_reports.html:47
+#: templates/report_print.html:113 templates/vendor_reports.html:47
 #, python-format
 msgid "%(num)d issue needs action"
 msgid_plural "%(num)d issues need action"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/report_print.html:114 templates/vendor_reports.html:47
+#: templates/report_print.html:113 templates/vendor_reports.html:47
 msgid "No issues found"
 msgstr ""
 
-#: templates/report_print.html:115 templates/vendor_reports.html:48
+#: templates/report_print.html:114 templates/vendor_reports.html:48
 #, python-format
 msgid "%(c)s critical, %(h)s high, %(m)s medium"
 msgstr ""
 
-#: templates/report_print.html:116 templates/vendor_reports.html:49
+#: templates/report_print.html:115 templates/vendor_reports.html:49
 #, python-format
 msgid "%(n)s checks clean"
 msgstr ""
 
-#: templates/report_print.html:123 templates/vendor_overview.html:92
+#: templates/report_print.html:122 templates/vendor_overview.html:92
 #: templates/vendor_reports.html:69
 msgid "Issue"
 msgstr ""
 
-#: templates/report_print.html:123 templates/vendor_reports.html:69
+#: templates/report_print.html:122 templates/vendor_reports.html:69
 msgid "Clean"
 msgstr ""
 
-#: templates/report_print.html:146
+#: templates/report_print.html:145
 msgid "No approval decision has been recorded yet for this vendor."
 msgstr ""
 
-#: templates/report_print.html:151
+#: templates/report_print.html:150
 msgid "Bottom line"
 msgstr ""
 
-#: templates/report_print.html:154
+#: templates/report_print.html:153
 msgid "Risk at a glance"
 msgstr ""
 
-#: templates/report_print.html:157
+#: templates/report_print.html:156
 msgid "Trend since last scan"
 msgstr ""
 
-#: templates/report_print.html:158
+#: templates/report_print.html:157
 msgid "First scan"
 msgstr ""
 
-#: templates/report_print.html:158 templates/vendor_reports.html:157
+#: templates/report_print.html:157 templates/vendor_reports.html:157
 msgid "Worsening"
 msgstr ""
 
-#: templates/report_print.html:158 templates/vendor_reports.html:157
+#: templates/report_print.html:157 templates/vendor_reports.html:157
 msgid "Improving"
 msgstr ""
 
-#: templates/report_print.html:158 templates/vendor_reports.html:157
+#: templates/report_print.html:157 templates/vendor_reports.html:157
 msgid "Stable"
 msgstr ""
 
-#: templates/report_print.html:159
+#: templates/report_print.html:158
 msgid "Issues needing action"
 msgstr ""
 
-#: templates/report_print.html:159
+#: templates/report_print.html:158
 #, python-format
 msgid "%(c)s critical, %(h)s high"
 msgstr ""
 
-#: templates/report_print.html:160 templates/vendor_reports.html:158
+#: templates/report_print.html:159 templates/vendor_reports.html:158
 msgid "Data at stake"
 msgstr ""
 
-#: templates/report_print.html:163
+#: templates/report_print.html:162
 msgid "How the score is built"
 msgstr ""
 
-#: templates/report_print.html:164
+#: templates/report_print.html:163
 #, python-format
 msgid ""
 "The technical score is %(t)s out of 100, based on what is visible from "
@@ -2301,51 +2305,51 @@ msgid ""
 " the data the vendor would handle, giving a business risk of %(o)s."
 msgstr ""
 
-#: templates/report_print.html:165
+#: templates/report_print.html:164
 msgid "The score was raised by these serious findings:"
 msgstr ""
 
-#: templates/report_print.html:168
+#: templates/report_print.html:167
 msgid "Top risks for the business"
 msgstr ""
 
-#: templates/report_print.html:173
+#: templates/report_print.html:172
 msgid "The risk"
 msgstr ""
 
-#: templates/report_print.html:174 templates/vendor_overview.html:175
+#: templates/report_print.html:173 templates/vendor_overview.html:175
 msgid "Business impact"
 msgstr ""
 
-#: templates/report_print.html:175
+#: templates/report_print.html:174
 msgid "Scale"
 msgstr ""
 
-#: templates/report_print.html:175
+#: templates/report_print.html:174
 #, python-format
 msgid "%(num)d affected item"
 msgid_plural "%(num)d affected items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/report_print.html:176
+#: templates/report_print.html:175
 msgid "What is needed"
 msgstr ""
 
-#: templates/report_print.html:184 templates/report_print.html:206
-#: templates/report_print.html:336 templates/vendor_reports.html:64
+#: templates/report_print.html:183 templates/report_print.html:205
+#: templates/report_print.html:335 templates/vendor_reports.html:64
 msgid "What we checked"
 msgstr ""
 
-#: templates/report_print.html:190
+#: templates/report_print.html:189
 msgid "Suggested conditions if the vendor is approved:"
 msgstr ""
 
-#: templates/report_print.html:194
+#: templates/report_print.html:193
 msgid "Why this matters for compliance"
 msgstr ""
 
-#: templates/report_print.html:195
+#: templates/report_print.html:194
 msgid ""
 "Managing supplier risk and keeping evidence of it is expected by ISO/IEC "
 "27001 (supplier relationship controls 5.19 to 5.22), by NIS2 (Article 21,"
@@ -2354,167 +2358,167 @@ msgid ""
 "serve as part of that evidence."
 msgstr ""
 
-#: templates/report_print.html:197
+#: templates/report_print.html:196
 msgid "Recommended next steps"
 msgstr ""
 
-#: templates/report_print.html:199
+#: templates/report_print.html:198
 msgid ""
 "Share the technical report with the vendor and ask for a remediation plan"
 " with dates."
 msgstr ""
 
-#: templates/report_print.html:200
+#: templates/report_print.html:199
 msgid "Use the procurement report to agree conditions before signing or renewing."
 msgstr ""
 
-#: templates/report_print.html:201
+#: templates/report_print.html:200
 msgid "Record the decision and its conditions in the Approval tab."
 msgstr ""
 
-#: templates/report_print.html:202
+#: templates/report_print.html:201
 msgid "Re-scan after the agreed dates: fixed items are confirmed automatically."
 msgstr ""
 
-#: templates/report_print.html:209
+#: templates/report_print.html:208
 msgid "Findings"
 msgstr ""
 
-#: templates/report_print.html:214 templates/vendor_reports.html:121
+#: templates/report_print.html:213 templates/vendor_reports.html:121
 msgid "What is wrong"
 msgstr ""
 
-#: templates/report_print.html:216 templates/vendor_reports.html:126
+#: templates/report_print.html:215 templates/vendor_reports.html:126
 msgid "Evidence"
 msgstr ""
 
-#: templates/report_print.html:220 templates/vendor_reports.html:130
+#: templates/report_print.html:219 templates/vendor_reports.html:130
 msgid "Attack technique"
 msgstr ""
 
-#: templates/report_print.html:222 templates/vendor_reports.html:133
+#: templates/report_print.html:221 templates/vendor_reports.html:133
 msgid "Exposure"
 msgstr ""
 
-#: templates/report_print.html:223 templates/vendor_reports.html:108
+#: templates/report_print.html:222 templates/vendor_reports.html:108
 #: templates/vendor_reports.html:135
 msgid "Remediation"
 msgstr ""
 
-#: templates/report_print.html:230 templates/vendor_reports.html:148
+#: templates/report_print.html:229 templates/vendor_reports.html:148
 msgid "Attack scenarios"
 msgstr ""
 
-#: templates/report_print.html:234 templates/vendor_reports.html:77
+#: templates/report_print.html:233 templates/vendor_reports.html:77
 msgid "Certificates by host"
 msgstr ""
 
-#: templates/report_print.html:235 templates/vendor_reports.html:78
+#: templates/report_print.html:234 templates/vendor_reports.html:78
 #, python-format
 msgid "%(n)s hosts checked one by one on %(date)s"
 msgstr ""
 
-#: templates/report_print.html:237 templates/vendor_overview.html:246
+#: templates/report_print.html:236 templates/vendor_overview.html:246
 #: templates/vendor_reports.html:81
 msgid "Host"
 msgstr ""
 
-#: templates/report_print.html:237 templates/vendor_overview.html:157
+#: templates/report_print.html:236 templates/vendor_overview.html:157
 #: templates/vendor_reports.html:81
 msgid "Certificate for"
 msgstr ""
 
-#: templates/report_print.html:237 templates/vendor_reports.html:81
+#: templates/report_print.html:236 templates/vendor_reports.html:81
 msgid "Issuer"
 msgstr ""
 
-#: templates/report_print.html:237 templates/vendor_reports.html:82
+#: templates/report_print.html:236 templates/vendor_reports.html:82
 msgid "Serial number"
 msgstr ""
 
-#: templates/report_print.html:237 templates/vendor_reports.html:82
+#: templates/report_print.html:236 templates/vendor_reports.html:82
 msgid "Valid until"
 msgstr ""
 
-#: templates/report_print.html:240 templates/vendor_overview.html:253
+#: templates/report_print.html:239 templates/vendor_overview.html:253
 #: templates/vendor_reports.html:87
 msgid "Valid"
 msgstr ""
 
-#: templates/report_print.html:240 templates/vendor_overview.html:253
+#: templates/report_print.html:239 templates/vendor_overview.html:253
 #: templates/vendor_reports.html:87
 msgid "Expired"
 msgstr ""
 
-#: templates/report_print.html:240 templates/vendor_overview.html:253
+#: templates/report_print.html:239 templates/vendor_overview.html:253
 #: templates/vendor_reports.html:87
 msgid "Wrong name"
 msgstr ""
 
-#: templates/report_print.html:240 templates/vendor_overview.html:253
+#: templates/report_print.html:239 templates/vendor_overview.html:253
 #: templates/vendor_reports.html:87
 msgid "Untrusted"
 msgstr ""
 
-#: templates/report_print.html:240 templates/vendor_overview.html:253
+#: templates/report_print.html:239 templates/vendor_overview.html:253
 #: templates/vendor_reports.html:87
 msgid "Incomplete chain"
 msgstr ""
 
-#: templates/report_print.html:240 templates/vendor_overview.html:253
+#: templates/report_print.html:239 templates/vendor_overview.html:253
 #: templates/vendor_reports.html:87
 msgid "Expires soon"
 msgstr ""
 
-#: templates/report_print.html:240 templates/vendor_overview.html:253
+#: templates/report_print.html:239 templates/vendor_overview.html:253
 #: templates/vendor_reports.html:87
 msgid "No HTTPS"
 msgstr ""
 
-#: templates/report_print.html:240 templates/vendor_overview.html:253
+#: templates/report_print.html:239 templates/vendor_overview.html:253
 #: templates/vendor_reports.html:87
 msgid "Private address"
 msgstr ""
 
-#: templates/report_print.html:248 templates/vendor_reports.html:175
+#: templates/report_print.html:247 templates/vendor_reports.html:175
 msgid "Stolen logins: evidence"
 msgstr ""
 
-#: templates/report_print.html:250 templates/vendor_reports.html:178
+#: templates/report_print.html:249 templates/vendor_reports.html:178
 msgid "infostealer intelligence"
 msgstr ""
 
-#: templates/report_print.html:251 templates/vendor_reports.html:179
+#: templates/report_print.html:250 templates/vendor_reports.html:179
 msgid "Checked on"
 msgstr ""
 
-#: templates/report_print.html:252 templates/report_print.html:261
+#: templates/report_print.html:251 templates/report_print.html:260
 #: templates/vendor_reports.html:180 templates/vendor_reports.html:207
 msgid "Result"
 msgstr ""
 
-#: templates/report_print.html:252 templates/vendor_reports.html:180
+#: templates/report_print.html:251 templates/vendor_reports.html:180
 #, python-format
 msgid "%(s)s staff and %(u)s customer logins for this domain"
 msgstr ""
 
-#: templates/report_print.html:253 templates/vendor_reports.html:181
+#: templates/report_print.html:252 templates/vendor_reports.html:181
 msgid "Staff logins used on"
 msgstr ""
 
-#: templates/report_print.html:254 templates/vendor_reports.html:182
+#: templates/report_print.html:253 templates/vendor_reports.html:182
 msgid "Customer logins used on"
 msgstr ""
 
-#: templates/report_print.html:255 templates/vendor_reports.html:183
+#: templates/report_print.html:254 templates/vendor_reports.html:183
 msgid "Answer fingerprint"
 msgstr ""
 
-#: templates/report_print.html:256 templates/vendor_reports.html:184
+#: templates/report_print.html:255 templates/vendor_reports.html:184
 msgid "Verify yourself"
 msgstr ""
 
-#: templates/report_print.html:258 templates/vendor_reports.html:186
+#: templates/report_print.html:257 templates/vendor_reports.html:186
 msgid ""
 "This is an exposure indicator: it shows that computers of people using "
 "these logins were infected by infostealer malware. It does not prove that"
@@ -2522,202 +2526,202 @@ msgid ""
 "none are collected."
 msgstr ""
 
-#: templates/report_print.html:261 templates/vendor_reports.html:207
+#: templates/report_print.html:260 templates/vendor_reports.html:207
 msgid "Account"
 msgstr ""
 
-#: templates/report_print.html:261 templates/vendor_reports.html:207
+#: templates/report_print.html:260 templates/vendor_reports.html:207
 msgid "Details from the source"
 msgstr ""
 
-#: templates/report_print.html:262 templates/vendor_reports.html:210
+#: templates/report_print.html:261 templates/vendor_reports.html:210
 msgid "Found"
 msgstr ""
 
-#: templates/report_print.html:262 templates/vendor_reports.html:210
+#: templates/report_print.html:261 templates/vendor_reports.html:210
 msgid "Error"
 msgstr ""
 
-#: templates/report_print.html:268
+#: templates/report_print.html:267
 msgid "Remediation plan"
 msgstr ""
 
-#: templates/report_print.html:271
+#: templates/report_print.html:270
 msgid "Method and sources"
 msgstr ""
 
-#: templates/report_print.html:273
+#: templates/report_print.html:272
 msgid ""
 "Subdomains: public certificate transparency logs (crt.sh, Cert Spotter as"
 " backup)."
 msgstr ""
 
-#: templates/report_print.html:274
+#: templates/report_print.html:273
 msgid ""
 "Email, website and DNS settings: public DNS and one normal page request. "
 "Look-alike domains: public DNS only."
 msgstr ""
 
-#: templates/report_print.html:275
+#: templates/report_print.html:274
 msgid ""
 "Abuse reports against the vendor's addresses: AbuseIPDB (when a key is "
 "set)."
 msgstr ""
 
-#: templates/report_print.html:276
+#: templates/report_print.html:275
 msgid ""
 "Certificates: TLS handshake on port 443 with each live host, like a "
 "browser."
 msgstr ""
 
-#: templates/report_print.html:277
+#: templates/report_print.html:276
 msgid "TLS configuration of the main domain: Qualys SSL Labs."
 msgstr ""
 
-#: templates/report_print.html:278
+#: templates/report_print.html:277
 msgid ""
 "Open ports and software: Shodan InternetDB. Vulnerability details: NIST "
 "NVD and the CISA list of exploited vulnerabilities."
 msgstr ""
 
-#: templates/report_print.html:279
+#: templates/report_print.html:278
 msgid "Breaches: Have I Been Pwned. Stolen logins: Hudson Rock infostealer data."
 msgstr ""
 
-#: templates/report_print.html:280
+#: templates/report_print.html:279
 msgid "No intrusive testing was done: only public data and normal connections."
 msgstr ""
 
-#: templates/report_print.html:291
+#: templates/report_print.html:290
 msgid "Evidence bundle"
 msgstr ""
 
-#: templates/report_print.html:292
+#: templates/report_print.html:291
 msgid ""
 "The raw answers of every source, the findings and their proof can be "
 "downloaded as a ZIP from the Reports tab. Its fingerprint (SHA-256 of "
 "manifest.sha256) is:"
 msgstr ""
 
-#: templates/report_print.html:294
+#: templates/report_print.html:293
 msgid ""
 "Anyone can check the ZIP has not been changed: PowerShell Get-FileHash "
 "-Algorithm SHA256 manifest.sha256, or sha256sum manifest.sha256 on macOS "
 "and Linux, must give this value."
 msgstr ""
 
-#: templates/report_print.html:297
+#: templates/report_print.html:296
 msgid "Evidence appendix"
 msgstr ""
 
-#: templates/report_print.html:299
+#: templates/report_print.html:298
 #, python-format
 msgid ""
 "Explanations written by %(provider)s (%(model)s) and checked against this"
 " evidence: %(v)s of %(t)s statements verified, %(r)s removed."
 msgstr ""
 
-#: templates/report_print.html:300 templates/vendor_reports.html:42
+#: templates/report_print.html:299 templates/vendor_reports.html:42
 msgid "Built-in report: written by the app from the evidence, without AI."
 msgstr ""
 
-#: templates/report_print.html:306
+#: templates/report_print.html:305
 msgid "Summary for procurement"
 msgstr ""
 
-#: templates/report_print.html:309
+#: templates/report_print.html:308
 msgid "Approval status"
 msgstr ""
 
-#: templates/report_print.html:312
+#: templates/report_print.html:311
 msgid "Requirements before signing or renewing"
 msgstr ""
 
-#: templates/report_print.html:315
+#: templates/report_print.html:314
 msgid "Requirement"
 msgstr ""
 
-#: templates/report_print.html:315
+#: templates/report_print.html:314
 msgid "Priority"
 msgstr ""
 
-#: templates/report_print.html:315
+#: templates/report_print.html:314
 msgid "How we confirm it"
 msgstr ""
 
-#: templates/report_print.html:319
+#: templates/report_print.html:318
 msgid "Our next scan confirms it automatically."
 msgstr ""
 
-#: templates/report_print.html:319
+#: templates/report_print.html:318
 msgid "The vendor must send evidence (screenshot, report or policy)."
 msgstr ""
 
-#: templates/report_print.html:321
+#: templates/report_print.html:320
 msgid "No specific requirements arise from this scan."
 msgstr ""
 
-#: templates/report_print.html:323 templates/vendor_reports.html:163
+#: templates/report_print.html:322 templates/vendor_reports.html:163
 msgid "Questions to ask the vendor"
 msgstr ""
 
-#: templates/report_print.html:326
+#: templates/report_print.html:325
 msgid "Standard security terms to include in the contract"
 msgstr ""
 
-#: templates/report_print.html:328
+#: templates/report_print.html:327
 msgid ""
 "Notification of any security incident affecting your data, within an "
 "agreed number of hours."
 msgstr ""
 
-#: templates/report_print.html:329
+#: templates/report_print.html:328
 msgid ""
 "A named security contact and an agreed time to fix critical "
 "vulnerabilities."
 msgstr ""
 
-#: templates/report_print.html:330
+#: templates/report_print.html:329
 msgid "Multi-factor authentication for all staff and administrator access."
 msgstr ""
 
-#: templates/report_print.html:331
+#: templates/report_print.html:330
 msgid ""
 "Your right to ask for evidence of security controls, and to re-assess the"
 " vendor periodically."
 msgstr ""
 
-#: templates/report_print.html:332
+#: templates/report_print.html:331
 msgid "Return or deletion of your data at the end of the contract."
 msgstr ""
 
-#: templates/report_print.html:334
+#: templates/report_print.html:333
 msgid ""
 "These are common practice, not legal advice. Agree the exact wording with"
 " your legal team."
 msgstr ""
 
-#: templates/report_print.html:339
+#: templates/report_print.html:338
 msgid "Next steps"
 msgstr ""
 
-#: templates/report_print.html:341
+#: templates/report_print.html:340
 msgid ""
 "Send the questions and requirements to the vendor, with the technical "
 "report."
 msgstr ""
 
-#: templates/report_print.html:342
+#: templates/report_print.html:341
 msgid "Agree due dates and record them as conditions in the Approval tab."
 msgstr ""
 
-#: templates/report_print.html:343
+#: templates/report_print.html:342
 msgid ""
 "Re-scan on the due dates; items checked by scan are confirmed "
 "automatically."
 msgstr ""
 
-#: templates/report_print.html:348
+#: templates/report_print.html:347
 msgid ""
 "Based on public OSINT sources at the time of the scan. Findings are "
 "indicators to verify with the vendor, not proof of compromise."

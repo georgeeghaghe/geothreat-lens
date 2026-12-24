@@ -10,7 +10,7 @@ Score any vendor's security posture from public OSINT, weight it by what matters
 ![Docker](https://img.shields.io/badge/Docker-supported-2496ED)
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)
 
-[View the architecture diagram](docs/architecture.pdf)
+[View the architecture (original whiteboard design)](docs/ARCHITECTURE.md)
 
 ---
 
@@ -63,6 +63,34 @@ Settings live in a `.env` file, created automatically from `.env.example` on fir
 | `GEOTHREAT_KEY_FILE` | Optional. Where the key that encrypts saved API keys is kept. Default: your user profile, outside the project folder. |
 
 Breach data needs no key.
+
+## Verify your download
+
+Official releases are published on the [Releases page](https://github.com/georgeeghaghe/geothreat-lens/releases) with a `SHA256SUMS` file and a signed build provenance attestation, so you can check that what you downloaded is exactly what this repository built and was not altered.
+
+**1. Check the checksum**
+
+Windows PowerShell:
+
+```powershell
+Get-FileHash -Algorithm SHA256 geothreat-lens-v1.0.0.zip
+```
+
+Compare the result with the line for that file in `SHA256SUMS`.
+
+macOS / Linux:
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+```
+
+**2. Check the signature (optional, needs the GitHub CLI)**
+
+```bash
+gh attestation verify geothreat-lens-v1.0.0.zip --repo georgeeghaghe/geothreat-lens
+```
+
+It confirms the file was built by this repository's release workflow from the tagged source.
 
 ## Security of the app itself
 
