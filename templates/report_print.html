@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 {% import "_proof.html" as pf with context %}
+{% import "_compliance.html" as cm with context %}
 <html lang="{{ current_lang }}" dir="{{ text_dir }}" translate="no" class="notranslate">
 <head>
   <meta charset="utf-8">
@@ -48,6 +49,7 @@
     .exp { color: #8f2a22; }
     .cite { font-size: 10px; color: #8a6414; border: 1px solid #e2cf9e; border-radius: 4px; padding: 0 4px; margin-left: 2px; }
     table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .cmp-table td:first-child { width: 22%; white-space: nowrap; vertical-align: top; }
     th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid #ebe7dd; vertical-align: top; }
     th { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; font-weight: 600; }
     .cs { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
@@ -192,6 +194,14 @@
 
   <h2>{{ _('Why this matters for compliance') }}</h2>
   <p>{{ _('Managing supplier risk and keeping evidence of it is expected by ISO/IEC 27001 (supplier relationship controls 5.19 to 5.22), by NIS2 (Article 21, supply chain security) for entities in scope, and by DORA for financial entities (ICT third-party risk). This report and the approval record can serve as part of that evidence.') }}</p>
+  {% if compliance_cov %}
+  <table class="cmp-table">
+    <thead><tr><th>{{ _('Framework') }}</th><th>{{ _('Requirements these findings are evidence relevant to') }}</th></tr></thead>
+    <tbody>{% for g in compliance_cov %}<tr><td><b>{{ g.framework }}</b></td>
+      <td>{% for i in g['items'] %}{{ i.ref }} {{ label(i.topic) }} <span class="muted">({{ ngettext('%(num)d fix', '%(num)d fixes', i.fixes) }})</span>{{ '; ' if not loop.last }}{% endfor %}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="small muted">{{ label(compliance_note) }}</p>
+  {% endif %}
 
   <h2>{{ _('Recommended next steps') }}</h2>
   <ol class="plain">
@@ -219,6 +229,7 @@
       <dt>{{ _('Attack technique') }}</dt>
       <dd>{% for a in c.attack %}{{ a.id }} {{ a.name }}{{ ', ' if not loop.last }}{% else %}-{% endfor %} <span class="muted small">(MITRE ATT&amp;CK)</span></dd>
       <dt>{{ _('Exposure') }}</dt><dd class="exp">{{ label(c.impact) }}</dd>
+      <dt>{{ _('Evidence relevant to') }}</dt><dd class="small">{{ cm.refs(c.key) }}</dd>
       <dt>{{ _('Remediation') }}</dt>
       <dd><ol>{% for s in c.steps %}<li>{{ label(s) }}</li>{% endfor %}</ol>
         <span class="small muted">{{ _('Who') }}: {{ label(fix_labels_all.owner[c.owner]) }} · {{ _('Effort') }}: {{ label(fix_labels_all.effort[c.effort]) }} · {{ _('Verify') }}: {{ label(fix_labels_all.verify[c.verify]) }}</span></dd>

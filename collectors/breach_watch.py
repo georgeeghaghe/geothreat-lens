@@ -18,6 +18,7 @@ Run on its own to refresh:  python -m collectors.breach_watch
 """
 
 import json
+import os
 import sqlite3
 import threading
 from contextlib import contextmanager
@@ -98,7 +99,12 @@ def refresh(db_path, user_agent="GeoThreatLens-OSINT", session=None):
 
 
 def refresh_in_background(db_path, user_agent="GeoThreatLens-OSINT"):
-    """Refresh once if the cache is older than a day, without blocking the page."""
+    """Refresh once if the cache is older than a day, without blocking the page.
+
+    Set GEOTHREAT_OFFLINE=1 to never download the feed (tests, air-gapped machines).
+    """
+    if os.environ.get("GEOTHREAT_OFFLINE") == "1":
+        return
     if not is_stale(db_path) or not _lock.acquire(blocking=False):
         return
 

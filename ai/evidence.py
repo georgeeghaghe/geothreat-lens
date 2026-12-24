@@ -16,6 +16,7 @@ hostname and number it writes against the facts it cited.
 
 
 import checks
+import compliance
 import fixes
 import proof
 
@@ -236,7 +237,9 @@ def build(v, dims, fix_cards, approval_state=None, login_check=None):
                           "text": f"{c['title']}. Why: {c['why']} What could happen: {c['impact']} "
                                   f"Attack techniques (MITRE ATT&CK): {', '.join(t + ' ' + n for t, n in c['attack'])}. "
                                   f"Steps: {steps} Effort: {c['effort']}. "
-                                  f"Owner: {c['owner']}. Verify: {c['verify']}. Covers: {covered}."})
+                                  f"Owner: {c['owner']}. Verify: {c['verify']}. "
+                                  f"Evidence relevant to (not a compliance verdict): {compliance.as_text(c['key'])}. "
+                                  f"Covers: {covered}."})
 
     return {"domain": v["domain"], "facts": facts, "fixes": fixes_out}
 

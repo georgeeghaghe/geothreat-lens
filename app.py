@@ -27,6 +27,7 @@ from ai import evidence as ai_evidence, providers as ai_providers, reports as ai
 import changes
 import logins
 import checks
+import compliance
 import fixes
 import sample_data
 import scanner
@@ -192,6 +193,8 @@ def create_app():
             "approval_label": lambda key: i18n.label(approvals.LABELS.get(key, key)),
             "status_label": lambda key: i18n.label(approvals.STATUS_LABELS.get(key, key)),
             "fix_for": fixes.for_finding,
+            "compliance_refs": compliance.refs,
+            "compliance_note": compliance.NOTE,
             "fix_labels": {"effort": fixes.EFFORT_LABELS, "owner": fixes.OWNER_LABELS, "verify": fixes.VERIFY_LABELS},
             "approval_scope": {"data_class": approvals.DATA_CLASSES, "environment": approvals.ENVIRONMENTS,
                                "access": approvals.ACCESS_LEVELS},
@@ -469,6 +472,7 @@ def create_app():
             "cert_checked_at": cert_ev.get("checked_at"), "login_check": login_check,
             "creds_ev": (dims_now.get("credentials") or {}).get("evidence") or {},
             "cards": finding_cards,
+            "compliance_cov": compliance.coverage(finding_cards),
             "fix_labels_all": {"effort": fixes.EFFORT_LABELS, "owner": fixes.OWNER_LABELS, "verify": fixes.VERIFY_LABELS},
             "evidence_index": ai_evidence.by_id(report["pack"]), "ai_cfg": cfg, "ai_ready": ready,
             "ai_info": ai_info, "demo": using_sample(),

@@ -1,0 +1,6 @@
+{#- Compliance references for one fix key (compliance.py). Wording: "evidence relevant to", never "compliant". -#}
+{% macro refs(key) -%}
+{%- for g in compliance_refs(key) -%}
+<span class="cmp"><b>{{ g.framework }}</b> {% for i in g['items'] %}<span class="cmp-ref" title="{{ label(i.topic) }}">{{ i.ref }}</span>{{ ', ' if not loop.last }}{% endfor %}</span>{{ ' · ' if not loop.last }}
+{%- else -%}<span class="muted">-</span>{%- endfor -%}
+{%- endmacro %}

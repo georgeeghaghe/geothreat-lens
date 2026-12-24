@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "_proof.html" as pf with context %}
+{% import "_compliance.html" as cm with context %}
 {% block title %}{{ _('AI reports') }} · {{ v.domain }} · GeoThreatLens∞{% endblock %}
 
 {% macro cites(c) -%}
@@ -132,6 +133,8 @@
           <span class="muted small">MITRE ATT&amp;CK</span></dd>
         <dt>{{ _('Exposure') }}</dt>
         <dd class="exposure">{{ label(c.impact) }}</dd>
+        <dt>{{ _('Evidence relevant to') }}</dt>
+        <dd class="small">{{ cm.refs(c.key) }}</dd>
         <dt>{{ _('Remediation') }}</dt>
         <dd><ol class="fsteps">{% for s in c.steps %}<li>{{ label(s) }}</li>{% endfor %}</ol>
           <p class="fmeta"><span><em>{{ _('Who') }}</em> {{ label(fix_labels_all.owner[c.owner]) }}</span>

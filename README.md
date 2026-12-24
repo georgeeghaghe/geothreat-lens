@@ -151,6 +151,21 @@ Ports and software on **shared hosting platforms** (an address that visibly serv
 
 "What changed" never reports something as fixed when it was not looked at again: hosts missing from a shorter subdomain list, or checks that did not answer, are listed as *Not checked this time*.
 
+## Compliance references
+
+Every recommended fix shows which requirements its findings are **evidence relevant to**, in the app, the technical PDF and the evidence given to the AI. The executive PDF summarises them per framework.
+
+| Framework | References used |
+|---|---|
+| ISO/IEC 27001:2022 Annex A | Supplier controls 5.19 and 5.22 on every finding, plus the technical control concerned (for example 8.8 vulnerabilities, 8.24 cryptography, 8.20 network security) |
+| DORA (EU 2022/2554) | Art. 28, ICT third-party risk |
+| NIS2 (EU 2022/2555) | Art. 21(2)(d) supply chain security, plus (e) vulnerability handling, (h) cryptography, (j) multi-factor authentication where relevant |
+| GDPR (EU 2016/679) | Art. 28 processors and Art. 32 security of processing, when the vendor processes personal data for you |
+
+The wording is deliberate: an external scan is evidence, not an audit. GeoThreatLens never says a vendor is "compliant" or "non-compliant". The mapping lives in `compliance.py`, and the AI may not add references of its own.
+
+Set `GEOTHREAT_OFFLINE=1` to stop the app downloading the public breach feed in the background (useful on air-gapped machines).
+
 ## For developers
 
 ```

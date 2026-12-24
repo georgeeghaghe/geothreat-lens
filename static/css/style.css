@@ -596,6 +596,9 @@ section.panel { margin-bottom: 20px; }
 .fix-steps { margin: 6px 0 10px; padding-left: 20px; line-height: 1.7; font-size: .92rem; }
 .fix-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .82rem; }
 .fix-meta em { font-style: normal; color: var(--muted); margin-right: 4px; }
+.fix-compliance { margin: 8px 0 0; color: var(--text); }
+.fix-compliance em { font-style: normal; color: var(--muted); margin-right: 4px; }
+.cmp-ref { border-bottom: 1px dotted var(--muted); cursor: help; }
 .fix-findings { margin: 10px 0 0; padding-left: 18px; font-size: .82rem; color: var(--muted); line-height: 1.6; }
 .approval-form .pill input:checked + span { background: rgba(212,168,75,.16); color: #F2D79A; border-color: #D4A84B; box-shadow: none; }
 

@@ -18,6 +18,7 @@ ones: this library is the only source of remediation advice (anti-hallucination 
 """
 
 import changes
+import compliance
 import proof
 
 
@@ -361,5 +362,5 @@ def export(cards):
     """Plain English data for the JSON export."""
     return [{"fix": c["title"], "steps": c["steps"], "why": c["why"], "impact": c["impact"],
              "attack_techniques": [f"{t} {n}" for t, n in c["attack"]], "effort": c["effort"], "owner": c["owner"],
-             "verify": c["verify"],
+             "verify": c["verify"], "evidence_relevant_to": compliance.as_text(c["key"]),
              "findings": [{"finding": f["label"], **(f.get("proof") or {})} for f in c["findings"]]} for c in cards]
